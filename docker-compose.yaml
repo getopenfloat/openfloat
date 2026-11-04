@@ -1,4 +1,15 @@
+# ------------------------------------------------------------------------------
+# LBAW docker-compose configuration
+#
+# Defines local development services:
+#   - postgres  (database)
+#   - pgadmin   (web UI for managing PostgreSQL)
+#
+# This file is meant for local development only. 
+# ------------------------------------------------------------------------------
+
 services:
+
   postgres:
     image: postgres:16
     restart: always
