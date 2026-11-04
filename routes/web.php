@@ -39,7 +39,7 @@ Route::controller(LoginController::class)->group(function () {
 });
 
 Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
+    Route::post('/logout', 'logout')->name('logout');
 });
 
 Route::controller(RegisterController::class)->group(function () {

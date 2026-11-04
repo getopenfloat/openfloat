@@ -22,7 +22,11 @@
                 <h1><a href="{{ route('cards.index') }}">Thingy!</a></h1>
 
                 @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit">Logout</button>
+                    </form>
+                    <span>{{ Auth::user()->name }}</span>
                 @endauth
             </header>
 

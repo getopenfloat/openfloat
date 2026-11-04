@@ -13,9 +13,12 @@ body {
   main > header h1 {
     margin: 0;
   }
-  main > header a.button {
+  main > header form {
     margin: 1em;
     justify-self: center;
+  }
+  main > header form button {
+    margin: 0;
   }
   main > header span {
     margin: 1em;

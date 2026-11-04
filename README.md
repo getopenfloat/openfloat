@@ -44,6 +44,20 @@ Built for LBAW 2026/27 at FEUP and FCUP, University of Porto, by:
 - Viacheslav-Illia Detsyk
 - Pedro Miguel Malhão de Meireles
 
+## Development and deployment
+
+Use `composer install` to install the locked dependencies. Composer targets PHP 8.3, matching the Docker image.
+
+For production, copy `.env.example` to `.env.production`, set `APP_ENV=production`, `APP_DEBUG=false`, and `DB_SCHEMA`, `DB_DATABASE` and `DB_USERNAME` to `lbaw2621`. Fill in the course database host and password. Keep `.env.production` out of Git.
+
+Generate the group's production key once:
+
+```sh
+php artisan key:generate --env=production --force
+```
+
+Share the production environment securely with the team and keep the same key across deployments. `upload_image.sh` clears local caches before building; the container rebuilds them with the production environment.
+
 ## License
 
 [MIT](LICENSE)
