@@ -748,6 +748,16 @@ BEGIN
   IF sale.state <> 'active' OR sale.deleted_at IS NOT NULL OR seller = NEW.buyer_id THEN
     RAISE EXCEPTION 'Listing cannot be purchased';
   END IF;
+  -- The listed instance must still be available.
+  IF NOT (
+    SELECT i.available
+    FROM item_snapshot s
+    JOIN item_instance i ON i.id = s.instance_id
+    WHERE s.id = sale.snapshot_id
+    FOR UPDATE OF i
+  ) THEN
+    RAISE EXCEPTION 'Item is unavailable';
+  END IF;
   -- Match the purchase to the winning bid or asking price.
   IF sale.kind = 'auction' THEN
     SELECT * INTO winner FROM leading_bid WHERE listing_id = sale.id;
