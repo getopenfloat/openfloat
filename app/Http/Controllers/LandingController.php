@@ -11,6 +11,6 @@ class LandingController extends Controller
      */
     public function __invoke(): View
     {
-        return view("pages.landing");
+        return view('pages.landing');
     }
 }

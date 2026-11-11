@@ -1,13 +1,13 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* If the user has a light theme, show the light logo and hide the dark logo. If the user has a dark theme, do the opposite. */
 .brand-logo-dark {
     display: none;
 }
-:root[data-theme="dark"] .brand-logo-light {
+:root[data-theme='dark'] .brand-logo-light {
     display: none;
 }
-:root[data-theme="dark"] .brand-logo-dark {
+:root[data-theme='dark'] .brand-logo-dark {
     display: block;
 }
 
@@ -17,10 +17,10 @@
 
 /* Light theme */
 @plugin "daisyui/theme" {
-    name: "light";
+    name: 'light';
     default: true;
     prefersdark: false;
-    color-scheme: "light";
+    color-scheme: 'light';
 
     --color-base-100: oklch(100% 0 0);
     --color-base-200: oklch(97.6% 0.004 250);
@@ -60,10 +60,10 @@
 
 /* Dark theme */
 @plugin "daisyui/theme" {
-    name: "dark";
+    name: 'dark';
     default: false;
     prefersdark: true;
-    color-scheme: "dark";
+    color-scheme: 'dark';
 
     --color-base-100: oklch(22% 0.01 155);
     --color-base-200: oklch(18.5% 0.009 155);

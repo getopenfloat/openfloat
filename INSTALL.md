@@ -32,80 +32,81 @@ Choose your operating system:
 1. Download and install Git from [git-scm.com](https://git-scm.com).
 2. Use the default installation options.
 3. Verify the installation:
-   ```cmd
-   git --version
-   ```
+    ```cmd
+    git --version
+    ```
 
 #### Step 2: Install PHP
 
 1. Download PHP for Windows from [windows.php.net/download](https://windows.php.net/download/)
-   - Choose the **latest version available**
-   - Select the **x64 Non-Thread Safe** zip file
+    - Choose the **latest version available**
+    - Select the **x64 Non-Thread Safe** zip file
 
 2. Extract the zip file to `C:\php` (create this folder if it doesn't exist)
 
 3. Add PHP to your PATH:
-   - Open **System Properties** → **Environment Variables**
-   - Under **System variables**, find `Path` and click **Edit**
-   - Click **New** and add: `C:\php`
-   - Click **OK** on all windows
+    - Open **System Properties** → **Environment Variables**
+    - Under **System variables**, find `Path` and click **Edit**
+    - Click **New** and add: `C:\php`
+    - Click **OK** on all windows
 
 4. Configure PHP:
-   - Navigate to `C:\php`
-   - Copy `php.ini-development` and rename it to `php.ini`
-   - Open `php.ini` in a text editor
-   - Find and uncomment the following extensions (remove the `;` at the start):
-     ```ini
-     extension=curl
-     extension=fileinfo
-     extension=mbstring
-     extension=openssl
-     extension=pdo_pgsql
-     extension=pgsql
-     ```
+    - Navigate to `C:\php`
+    - Copy `php.ini-development` and rename it to `php.ini`
+    - Open `php.ini` in a text editor
+    - Find and uncomment the following extensions (remove the `;` at the start):
+        ```ini
+        extension=curl
+        extension=fileinfo
+        extension=mbstring
+        extension=openssl
+        extension=pdo_pgsql
+        extension=pgsql
+        ```
 
 5. Verify installation:
-   ```cmd
-   php -v
-   php -m
-   ```
-   Verify that PHP runs correctly and that the expected version is displayed.
-   
-   Verify that the required extensions, including mbstring, openssl, pdo_pgsql, pgsql, curl, fileinfo, dom, and xml, are available.
+
+    ```cmd
+    php -v
+    php -m
+    ```
+
+    Verify that PHP runs correctly and that the expected version is displayed.
+
+    Verify that the required extensions, including mbstring, openssl, pdo_pgsql, pgsql, curl, fileinfo, dom, and xml, are available.
 
 > **Note**: If you get an error about missing DLL files (like `VCRUNTIME140.dll`), you may need to install the [Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
-
 
 #### Step 3: Install Composer
 
 1. Download Composer installer from [getcomposer.org/download](https://getcomposer.org/download/)
-   - Use the **Composer-Setup.exe** for Windows
+    - Use the **Composer-Setup.exe** for Windows
 
 2. Run the installer
-   - It should automatically detect your PHP installation
-   - Use default settings and complete the installation
+    - It should automatically detect your PHP installation
+    - Use default settings and complete the installation
 
 3. Verify installation:
-   ```cmd
-   composer --version
-   ```
-   Verify that Composer runs correctly and that the expected version is displayed.
+    ```cmd
+    composer --version
+    ```
+    Verify that Composer runs correctly and that the expected version is displayed.
 
 #### Step 4: Install Docker Desktop
 
 1. Download **Docker Desktop for Windows** from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/)
 
 2. Run the installer
-   - Use default settings
-   - Restart your computer if required
+    - Use default settings
+    - Restart your computer if required
 
 3. Start Docker Desktop from the Start menu
 
 4. Verify installation:
-   ```cmd
-   docker --version
-   docker compose version
-   ```
+    ```cmd
+    docker --version
+    docker compose version
+    ```
 
 ---
 
@@ -139,26 +140,26 @@ php -m | grep pgsql
 ```
 
 You should see:
+
 - The installed Git version
 - The installed PHP version
 - The installed Composer version
 - `pgsql` and `pdo_pgsql` in the extensions list
 
-
 #### Step 4: Install Docker Desktop
 
 1. Download **Docker Desktop for Mac** from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/)
-   - Choose the version for your Mac (Apple silicon or Intel)
+    - Choose the version for your Mac (Apple silicon or Intel)
 
 2. Open the `.dmg` file and drag Docker to Applications
 
 3. Launch Docker from Applications
 
 4. Verify installation:
-   ```bash
-   docker --version
-   docker compose version
-   ```
+    ```bash
+    docker --version
+    docker compose version
+    ```
 
 ---
 
@@ -199,12 +200,13 @@ composer --version
 
 Install **Docker Engine** following the official instructions for your distribution:
 
-  * [Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
-  * [Debian](https://docs.docker.com/engine/install/debian/)
+- [Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
+- [Debian](https://docs.docker.com/engine/install/debian/)
 
 Make sure that the **Docker Compose plugin** is also installed.
 
 After installing Docker, add your user to the `docker` group to run Docker without `sudo`:
+
 ```bash
 sudo usermod -aG docker $USER
 ```
@@ -212,6 +214,7 @@ sudo usermod -aG docker $USER
 **Important**: Log out and log back in for the group changes to take effect.
 
 Verify Docker installation:
+
 ```bash
 docker --version
 docker compose version
@@ -244,7 +247,6 @@ php -m
 Verify that the required PHP extensions, including mbstring, openssl, pdo_pgsql, pgsql, curl, fileinfo, dom, and xml, are available.
 
 All commands should run without errors.
-
 
 ---
 

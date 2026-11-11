@@ -18,9 +18,9 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route("landing");
+            return redirect()->route('landing');
         } else {
-            return view("auth.login");
+            return view('auth.login');
         }
     }
 
@@ -34,13 +34,13 @@ class LoginController extends Controller
     public function authenticate(Request $request): RedirectResponse
     {
         if (is_string($request->email)) {
-            $request->merge(["email" => strtolower(trim($request->email))]);
+            $request->merge(['email' => strtolower(trim($request->email))]);
         }
 
         // Validate the request data.
         $credentials = $request->validate([
-            "email" => ["required", "email"],
-            "password" => ["required", "string"],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
 
         // Attempt to authenticate and log in the user.
@@ -49,14 +49,14 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             // Redirect the user to their intended destination (default: landing).
-            return redirect()->intended(route("landing"));
+            return redirect()->intended(route('landing'));
         }
 
         // Authentication failed: return back with an error message.
         return back()
             ->withErrors([
-                "email" => "The provided credentials do not match our records.",
+                'email' => 'The provided credentials do not match our records.',
             ])
-            ->onlyInput("email");
+            ->onlyInput('email');
     }
 }

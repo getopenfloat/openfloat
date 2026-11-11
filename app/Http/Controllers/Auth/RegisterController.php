@@ -19,7 +19,7 @@ class RegisterController extends Controller
     public function showRegistrationForm(): View
     {
         // Render the registration view.
-        return view("auth.register");
+        return view('auth.register');
     }
 
     /**
@@ -35,36 +35,36 @@ class RegisterController extends Controller
     public function register(Request $request)
     {
         if (is_string($request->email)) {
-            $request->merge(["email" => strtolower(trim($request->email))]);
+            $request->merge(['email' => strtolower(trim($request->email))]);
         }
 
         $request->validate([
-            "display_name" => "required|string|max:250",
-            "email" => "required|email|max:250|unique:user_account",
-            "password" => "required|string|min:8|confirmed",
+            'display_name' => 'required|string|max:250',
+            'email' => 'required|email|max:250|unique:user_account',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         try {
-            DB::select("select register_account(?, ?, ?)", [
+            DB::select('select register_account(?, ?, ?)', [
                 $request->email,
                 $request->display_name,
                 Hash::make($request->password),
             ]);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                "email" => "The email has already been taken.",
+                'email' => 'The email has already been taken.',
             ]);
         }
 
         // Attempt login for the newly registered user.
-        Auth::attempt($request->only("email", "password"));
+        Auth::attempt($request->only('email', 'password'));
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
         // Redirect to the landing page with a success message.
         return redirect()
-            ->route("landing")
-            ->withSuccess("You have successfully registered & logged in!");
+            ->route('landing')
+            ->withSuccess('You have successfully registered & logged in!');
     }
 }

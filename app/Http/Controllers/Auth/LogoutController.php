@@ -30,7 +30,7 @@ class LogoutController extends Controller
 
         // Redirect to landing route with a success flash message.
         return redirect()
-            ->route("landing")
-            ->withSuccess("You have logged out successfully!");
+            ->route('landing')
+            ->withSuccess('You have logged out successfully!');
     }
 }

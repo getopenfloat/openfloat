@@ -7,7 +7,7 @@ namespace App\Enums;
  */
 enum AccountState: string
 {
-    case Active = "active";
-    case Blocked = "blocked";
-    case Closed = "closed";
+    case Active = 'active';
+    case Blocked = 'blocked';
+    case Closed = 'closed';
 }

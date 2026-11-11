@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        if (!self::$seeded) {
+        if (! self::$seeded) {
             // DatabaseSeeder loads schema.sql (because DB_SEED_SCHEMA=true in
             // .env.testing), then the catalogue and the dummy data.
             $this->seed();
