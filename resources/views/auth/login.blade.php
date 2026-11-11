@@ -1,50 +1,33 @@
 @extends('layouts.app')
 
+@section('title', 'Sign in to OpenFloat')
+
 @section('content')
-<form method="POST" action="{{ route('login') }}">
-    @csrf
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
 
-    <label for="email">E-mail</label>
-    <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
-        required
-        autofocus
-        inputmode="email"
-        autocomplete="email"
-    >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+        <fieldset class="fieldset mx-auto w-full max-w-xs rounded-box border border-base-300 bg-base-100 p-4">
+            <legend class="fieldset-legend">Sign in</legend>
 
-    <label for="password" >Password</label>
-    <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        autocomplete="current-password"
-    >
-    @error('password')
-        <span id="password-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+            <label class="label" for="email">Email</label>
+            <input class="input w-full @error('email') input-error @enderror" id="email" name="email" type="email"
+                value="{{ old('email') }}" placeholder="you@example.com" autocomplete="email"
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror required autofocus
+                maxlength="250" inputmode="email">
+            @error('email')
+                <p id="email-error" class="text-error" role="alert">{{ $message }}</p>
+            @enderror
 
-    <label>
-        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-        Remember me
-    </label>
+            <label class="label" for="password">Password</label>
+            <input class="input w-full @error('password') input-error @enderror" id="password" name="password"
+                type="password" placeholder="Your password" autocomplete="current-password"
+                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror required>
+            @error('password')
+                <p id="password-error" class="text-error" role="alert">{{ $message }}</p>
+            @enderror
 
-    <button type="submit">Login</button>
-    <a class="button button-outline" href="{{ route('register') }}">Register</a>
-
-    @if (session('status'))
-        <p class="success" role="status">{{ session('status') }}</p>
-    @endif
-</form>
+            <button class="btn btn-neutral mt-4" type="submit">Sign in</button>
+            <a class="link link-hover py-2 text-center" href="{{ route('register') }}">Register</a>
+        </fieldset>
+    </form>
 @endsection

@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Administrator;
+use App\Models\User;
+
 return [
 
     /*
@@ -40,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Administrators's independent accounts (BR.101)!
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'administrators',
+        ],
     ],
 
     /*
@@ -62,7 +71,12 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => User::class,
+        ],
+
+        'administrators' => [
+            'driver' => 'eloquent',
+            'model' => Administrator::class,
         ],
 
         // 'users' => [

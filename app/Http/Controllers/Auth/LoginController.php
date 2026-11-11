@@ -1,28 +1,26 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-
     /**
      * Show the login form.
      *
      * If the user is already authenticated, redirect them
-     * to the cards dashboard instead of showing the form.
+     * to the landing page instead of showing the form.
      */
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('cards.index');
+            return redirect()->route("landing");
         } else {
-            return view('auth.login');
+            return view("auth.login");
         }
     }
 
@@ -35,24 +33,30 @@ class LoginController extends Controller
      */
     public function authenticate(Request $request): RedirectResponse
     {
+        if (is_string($request->email)) {
+            $request->merge(["email" => strtolower(trim($request->email))]);
+        }
+
         // Validate the request data.
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            "email" => ["required", "email"],
+            "password" => ["required", "string"],
         ]);
- 
+
         // Attempt to authenticate and log in the user.
-        if (Auth::attempt($credentials, $request->filled('remember'))) {
+        if (Auth::attempt($credentials)) {
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
- 
-            // Redirect the user to their intended destination (default: /cards).
-            return redirect()->intended(route('cards.index'));
+
+            // Redirect the user to their intended destination (default: landing).
+            return redirect()->intended(route("landing"));
         }
- 
+
         // Authentication failed: return back with an error message.
-        return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+        return back()
+            ->withErrors([
+                "email" => "The provided credentials do not match our records.",
+            ])
+            ->onlyInput("email");
     }
 }

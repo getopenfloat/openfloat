@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-
-use App\Models\User;
 
 class RegisterController extends Controller
 {
@@ -20,7 +19,7 @@ class RegisterController extends Controller
     public function showRegistrationForm(): View
     {
         // Render the registration view.
-        return view('auth.register');
+        return view("auth.register");
     }
 
     /**
@@ -31,33 +30,41 @@ class RegisterController extends Controller
      * - Creates a new user with a hashed password.
      * - Logs the user in automatically after registration.
      * - Regenerates the session to prevent fixation attacks.
-     * - Redirects the user to the cards page with a success message.
+     * - Redirects the user to the landing page with a success message.
      */
     public function register(Request $request)
     {
-        // Validate registration input.
+        if (is_string($request->email)) {
+            $request->merge(["email" => strtolower(trim($request->email))]);
+        }
+
         $request->validate([
-            'name' => 'required|string|max:250',
-            'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
+            "display_name" => "required|string|max:250",
+            "email" => "required|email|max:250|unique:user_account",
+            "password" => "required|string|min:8|confirmed",
         ]);
 
-        // Create the new user.
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-        ]);
+        try {
+            DB::select("select register_account(?, ?, ?)", [
+                $request->email,
+                $request->display_name,
+                Hash::make($request->password),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                "email" => "The email has already been taken.",
+            ]);
+        }
 
         // Attempt login for the newly registered user.
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+        Auth::attempt($request->only("email", "password"));
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
-            ->withSuccess('You have successfully registered & logged in!');
+        // Redirect to the landing page with a success message.
+        return redirect()
+            ->route("landing")
+            ->withSuccess("You have successfully registered & logged in!");
     }
 }

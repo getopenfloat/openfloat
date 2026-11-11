@@ -1,11 +1,107 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* If the user has a light theme, show the light logo and hide the dark logo. If the user has a dark theme, do the opposite. */
+.brand-logo-dark {
+    display: none;
 }
+:root[data-theme="dark"] .brand-logo-light {
+    display: none;
+}
+:root[data-theme="dark"] .brand-logo-dark {
+    display: block;
+}
+
+@plugin "daisyui" {
+    themes: false;
+}
+
+/* Light theme */
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    prefersdark: false;
+    color-scheme: "light";
+
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(97.6% 0.004 250);
+    --color-base-300: oklch(92.8% 0.007 250);
+    --color-base-content: oklch(20.5% 0.03 265);
+
+    --color-primary: oklch(68% 0.205 143);
+    --color-primary-content: oklch(99% 0.01 143);
+
+    --color-secondary: oklch(50% 0.145 148);
+    --color-secondary-content: oklch(98% 0.01 148);
+
+    --color-accent: oklch(70% 0.19 46);
+    --color-accent-content: oklch(21% 0.05 46);
+
+    --color-neutral: oklch(26% 0.03 265);
+    --color-neutral-content: oklch(97% 0.005 265);
+
+    --color-info: oklch(62% 0.17 250);
+    --color-info-content: oklch(98% 0.01 250);
+    --color-success: oklch(66% 0.19 145);
+    --color-success-content: oklch(18% 0.05 145);
+    --color-warning: oklch(82% 0.17 85);
+    --color-warning-content: oklch(24% 0.06 85);
+    --color-error: oklch(62% 0.22 25);
+    --color-error-content: oklch(98% 0.01 25);
+
+    --radius-selector: 0.5rem;
+    --radius-field: 0.5rem;
+    --radius-box: 0.875rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+/* Dark theme */
+@plugin "daisyui/theme" {
+    name: "dark";
+    default: false;
+    prefersdark: true;
+    color-scheme: "dark";
+
+    --color-base-100: oklch(22% 0.01 155);
+    --color-base-200: oklch(18.5% 0.009 155);
+    --color-base-300: oklch(15.5% 0.008 155);
+    --color-base-content: oklch(92% 0.006 155);
+
+    --color-primary: oklch(77% 0.215 142);
+    --color-primary-content: oklch(19% 0.05 142);
+
+    --color-secondary: oklch(60% 0.16 148);
+    --color-secondary-content: oklch(98% 0.01 148);
+
+    --color-accent: oklch(74% 0.17 50);
+    --color-accent-content: oklch(20% 0.05 50);
+
+    --color-neutral: oklch(30% 0.014 155);
+    --color-neutral-content: oklch(90% 0.006 155);
+
+    --color-info: oklch(72% 0.15 240);
+    --color-info-content: oklch(18% 0.04 240);
+    --color-success: oklch(72% 0.19 145);
+    --color-success-content: oklch(18% 0.05 145);
+    --color-warning: oklch(84% 0.17 85);
+    --color-warning-content: oklch(22% 0.06 85);
+    --color-error: oklch(70% 0.2 25);
+    --color-error-content: oklch(18% 0.05 25);
+
+    --radius-selector: 0.5rem;
+    --radius-field: 0.5rem;
+    --radius-box: 0.875rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";

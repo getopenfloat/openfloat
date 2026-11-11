@@ -11,6 +11,14 @@
 # Entrypoint script starts php-fpm and nginx.
 # -----------------------------------------------------------------------------
     
+FROM node:22-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY resources ./resources
+COPY vite.config.js ./
+RUN npm run build
+
 FROM php:8.3-fpm
 
 # Install system dependencies and required PHP extensions
@@ -42,6 +50,7 @@ RUN composer install --optimize-autoloader --prefer-dist --no-progress --no-inte
 
 # Copy application source into the image (owned by www-data)
 COPY --chown=www-data:www-data . .
+COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
 
 # Copy configuration files into container
 # - PHP overrides (php.ini)
