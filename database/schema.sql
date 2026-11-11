@@ -68,19 +68,15 @@ CREATE TABLE collection (
 
 CREATE TABLE item (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, catalogue_code nonempty NOT NULL UNIQUE, name nonempty NOT NULL, description nonempty,
-  image nonempty, category_id bigint NOT NULL REFERENCES category, rarity_id bigint REFERENCES rarity, definition_index nonempty,
+  image nonempty, category_id bigint NOT NULL REFERENCES category, rarity_id bigint REFERENCES rarity, collection_id bigint REFERENCES collection, definition_index nonempty,
   paint_index nonempty, phase nonempty, effect nonempty, tint nonempty,
   team nonempty, video nonempty, min_float fraction, max_float fraction,
-  enclosed_sticker_id bigint REFERENCES item, CHECK ((min_float IS NULL) = (max_float IS NULL)), CHECK (min_float <= max_float), CHECK (enclosed_sticker_id <> id)
+  enclosed_sticker_id bigint UNIQUE REFERENCES item, CHECK ((min_float IS NULL) = (max_float IS NULL)), CHECK (min_float <= max_float), CHECK (enclosed_sticker_id <> id)
 );
 
 CREATE TABLE item_variant (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, item_id bigint NOT NULL REFERENCES item, edition special_variant NOT NULL DEFAULT 'normal', image nonempty,
   UNIQUE (item_id, edition)
-);
-
-CREATE TABLE item_collection (
-  item_id bigint REFERENCES item, collection_id bigint REFERENCES collection, PRIMARY KEY (item_id, collection_id)
 );
 
 CREATE TABLE container_content (
@@ -892,9 +888,7 @@ CREATE FUNCTION build_listing_search_document (target_snapshot bigint, listing_t
   SELECT setweight(to_tsvector('simple', o.observed_name), 'A')
     || setweight(to_tsvector('simple', concat_ws(' ', d.name,
       (SELECT string_agg(p.name, ' ') FROM get_category_ancestors (d.category_id) p),
-      (SELECT string_agg(c.name, ' ') FROM item_collection ic
-        JOIN collection c ON c.id = ic.collection_id
-       WHERE ic.item_id = d.id))), 'B')
+      (SELECT c.name FROM collection c WHERE c.id = d.collection_id))), 'B')
     || setweight(to_tsvector('simple', COALESCE(listing_title, '')), 'C')
     || setweight(to_tsvector('simple', COALESCE(listing_description, '')), 'D')
   FROM item_snapshot o

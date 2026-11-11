@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ListingKind;
+use App\Enums\ListingState;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+
+class Listing extends Model
+{
+    protected $table = 'listing';
+
+    public $timestamps = false;
+
+    protected $fillable = ['kind', 'title', 'description', 'price', 'deadline'];
+
+    protected function casts(): array
+    {
+        return [
+            'kind' => ListingKind::class,
+            'state' => ListingState::class,
+            'price' => 'decimal:2',
+            'deadline' => 'datetime',
+            'created_at' => 'datetime',
+            'published_at' => 'datetime',
+            'ended_at' => 'datetime',
+            'deleted_at' => 'datetime',
+            'redacted_at' => 'datetime',
+        ];
+    }
+
+    public function currentPrice(): ?string
+    {
+        return $this->leadingBid?->amount ?? $this->price;
+    }
+
+    public function snapshot(): BelongsTo
+    {
+        return $this->belongsTo(ItemSnapshot::class, 'snapshot_id');
+    }
+
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class, 'listing_id');
+    }
+
+    public function leadingBid(): HasOne
+    {
+        return $this->hasOne(Bid::class, 'listing_id')->ofMany('amount', 'max');
+    }
+
+    public function purchase(): HasOne
+    {
+        return $this->hasOne(Purchase::class, 'listing_id');
+    }
+
+    public function search(): HasOne
+    {
+        return $this->hasOne(ListingSearch::class, 'listing_id');
+    }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'auction_follow', 'listing_id', 'user_id')->using(AuctionFollow::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ListingReport::class, 'listing_id');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class, 'listing_id');
+    }
+
+    public function moderationActions(): HasMany
+    {
+        return $this->hasMany(ModerationAction::class, 'listing_id');
+    }
+
+    public function instance(): HasOneThrough
+    {
+        return $this->hasOneThrough(ItemInstance::class, ItemSnapshot::class, 'id', 'id', 'snapshot_id', 'instance_id');
+    }
+
+    public function seller(): HasOneThrough
+    {
+        return $this->hasOneThrough(User::class, ListingOwner::class, 'listing_id', 'id', 'id', 'seller_id');
+    }
+}

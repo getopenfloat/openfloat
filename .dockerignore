@@ -1,3 +1,11 @@
+# -----------------------------------------------------------------------------
+# LBAW Docker build exclusions
+#
+# Lists the files that "docker build" does not send to the build.
+# Files listed here are not copied into the image by "COPY . .".
+# This keeps the image small and keeps local files out of it.
+# -----------------------------------------------------------------------------
+
 # Ignore Git
 .git
 .gitignore
@@ -13,8 +21,17 @@ yarn-error.log
 vendor
 
 # Laravel runtime artifacts
-storage/framework/*
+# Sessions, compiled views, cache and logs are generated on your machine.
+# Configuration caches in bootstrap/cache are built from your local .env.
+# None of these files belong in the image.
+#
+# The folders are kept, because Laravel expects them to exist.
+# Each one has a .gitignore, which the "!" rule keeps, so the image has
+# the same folder structure that Git stores.
+storage/framework/**
+!storage/framework/**/.gitignore
 storage/logs/*
+bootstrap/cache/*.php
 public/storage
 
 # Environment files (exclude all but .env.production)

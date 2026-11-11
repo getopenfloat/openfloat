@@ -3,7 +3,6 @@
 # LBAW Laravel Image Build & Upload Script
 #
 # Purpose:
-#   - Installs PHP dependencies (via Composer) and clears Laravel caches
 #   - Builds a multi-architecture Docker image (amd64 + arm64)
 #   - Pushes the image to GitLab’s Container Registry
 #
@@ -16,6 +15,11 @@
 #   - Fails immediately on errors (set -euo pipefail)
 #   - Uses ./Dockerfile to define the build
 #   - Requires Docker Buildx to be enabled
+#   - No Composer or Artisan steps run on your machine:
+#     PHP dependencies are installed inside the image (see Dockerfile),
+#     so your local vendor/ folder is not copied.
+#     Laravel caches are not copied into the image (see .dockerignore);
+#     the container builds them on startup (see docker_run.sh).
 # -----------------------------------------------------------------------------
 
 # Stop execution if a step fails
@@ -23,11 +27,6 @@ set -euo pipefail
 
 # Replace with your group's image name
 IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbaw2627/lbaw2621
-
-# Ensure that dependencies are available
-composer install
-# The container rebuilds its caches using the production environment.
-php artisan optimize:clear
 
 # Build & push image
 docker buildx build \

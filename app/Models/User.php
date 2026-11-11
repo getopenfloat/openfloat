@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use App\Enums\AccountState;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    protected $table = "user_account";
+    protected $table = 'user_account';
 
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps = false;
@@ -20,7 +24,7 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $fillable = ["display_name", "email", "biography", "picture"];
+    protected $fillable = ['display_name', 'email', 'biography', 'picture'];
 
     /**
      * The attributes that should be hidden when serializing the model
@@ -29,13 +33,13 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        "password_hash",
-        "reset_token_hash",
-        "reset_expires_at",
+        'password_hash',
+        'reset_token_hash',
+        'reset_expires_at',
     ];
 
     // No remember-me column.
-    protected $rememberTokenName = "";
+    protected $rememberTokenName = '';
 
     /**
      * The attributes that should be cast to a specific type.
@@ -45,20 +49,81 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            "state" => AccountState::class,
-            "created_at" => "datetime",
-            "closed_at" => "datetime",
-            "reset_expires_at" => "datetime",
+            'state' => AccountState::class,
+            'created_at' => 'datetime',
+            'closed_at' => 'datetime',
+            'reset_expires_at' => 'datetime',
         ];
     }
 
     // For the auth guard:
-    public function getAuthPassword(): string
+    public function getAuthPassword(): ?string
     {
         return $this->password_hash;
     }
+
     public function getAuthPasswordName(): string
     {
-        return "password_hash";
+        return 'password_hash';
+    }
+
+    public function steamConnection(): HasOne
+    {
+        return $this->hasOne(SteamConnection::class, 'user_id');
+    }
+
+    public function notificationSettings(): HasOne
+    {
+        return $this->hasOne(NotificationSettings::class, 'user_id');
+    }
+
+    public function instances(): HasMany
+    {
+        return $this->hasMany(ItemInstance::class, 'user_id');
+    }
+
+    public function listings(): HasManyThrough
+    {
+        return $this->hasManyThrough(Listing::class, ListingOwner::class, 'seller_id', 'id', 'id', 'listing_id');
+    }
+
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class, 'bidder_id');
+    }
+
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class, 'buyer_id');
+    }
+
+    public function creditMovements(): HasMany
+    {
+        return $this->hasMany(CreditMovement::class, 'user_id');
+    }
+
+    public function followedAuctions(): BelongsToMany
+    {
+        return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class);
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'recipient_id');
+    }
+
+    public function events(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class, 'notification', 'recipient_id', 'event_id')->using(Notification::class)->withPivot('read_at');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ListingReport::class, 'reporter_id');
+    }
+
+    public function moderationActions(): HasMany
+    {
+        return $this->hasMany(ModerationAction::class, 'user_id');
     }
 }
