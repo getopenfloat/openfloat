@@ -1,6 +1,6 @@
 // Adapted from https://www.w3schools.com/howto/howto_js_countdown.asp
 // Display each auction as HH:MM:SS.
-function updateCountdowns() {
+export function updateCountdowns() {
     document.querySelectorAll('[data-deadline]').forEach((countdown) => {
         const deadline = Date.parse(countdown.dataset.deadline);
 
