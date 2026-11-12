@@ -48,7 +48,7 @@
         <p>
             @if ($edition)
                 <span
-                    @if ($variant->edition === \App\Enums\SpecialVariant::StatTrak) class="text-orange-700 tooltip dark:text-orange-400" data-tip="This skin tracks its kills" @endif>{{ $edition }}</span>
+                    @if ($variant->edition === SpecialVariant::StatTrak) class="text-orange-700 tooltip dark:text-orange-400" data-tip="This skin tracks its kills" @endif>{{ $edition }}</span>
             @endif
             @if ($subtitle)
                 <span class="text-foreground/60">{{ $subtitle }}</span>

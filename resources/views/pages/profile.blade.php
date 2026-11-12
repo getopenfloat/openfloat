@@ -1,3 +1,6 @@
+@use('Illuminate\Support\Str')
+@use('App\Enums\AccountState')
+
 @extends('layouts.app')
 
 @section('title', $user->display_name . ' | OpenFloat')
@@ -13,7 +16,7 @@
                 @else
                     <div class="bg-card flex size-24 shrink-0 items-center justify-center rounded-full text-3xl font-bold"
                         aria-hidden="true">
-                        {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($user->display_name, 0, 1)) }}
+                        {{ Str::upper(Str::substr($user->display_name, 0, 1)) }}
                     </div>
                 @endif
                 <div class="min-w-0 flex-1">
@@ -21,7 +24,7 @@
                     <p class="text-foreground/60 mt-2 text-sm">Joined {{ $user->created_at->format('F Y') }}</p>
                 </div>
             </div>
-            @if (auth()->id() === $user->id && $user->state === \App\Enums\AccountState::Active)
+            @if (auth()->id() === $user->id && $user->state === AccountState::Active)
                 <a class="btn border-border bg-card hover:bg-border border shadow-sm"
                     href="{{ route('profile.edit') }}">Edit profile</a>
             @endif
@@ -47,7 +50,7 @@
         <h2 class="text-2xl font-bold" id="ratings-heading">Seller ratings</h2>
         @if ($ratingCount)
             <p class="mb-6 mt-2">{{ number_format($averageRating, 1) }}/5 · {{ $ratingCount }}
-                {{ \Illuminate\Support\Str::plural('rating', $ratingCount) }}</p>
+                {{ Str::plural('rating', $ratingCount) }}</p>
         @endif
         <div class="space-y-4">
             @forelse ($ratings as $rating)
