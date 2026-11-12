@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminHomeController;
 use App\Http\Controllers\AttachmentInfoController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
@@ -41,9 +42,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/login', 'authenticate');
     });
 
-    Route::view('/home', 'admin.home')->middleware('auth:admin')->name('home');
-
-    Route::controller(AdminLogoutController::class)->group(function () {
-        Route::post('/logout', 'logout')->middleware('auth:admin')->name('logout');
+    Route::middleware('auth:admin')->group(function () {
+        Route::get('/home', AdminHomeController::class)->name('home');
+        Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
     });
 });

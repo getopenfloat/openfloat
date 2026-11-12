@@ -30,22 +30,45 @@
 </head>
 
 <body class="bg-background text-foreground flex min-h-screen flex-col">
+    @php
+        $isAdminPage = request()->routeIs('admin.*') && auth('admin')->check();
+    @endphp
     <a class="btn btn-primary absolute -top-20 left-4 z-50 focus:top-4" href="#content">Skip to content</a>
 
     <header class="border-border bg-card border-b">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-6 py-4">
             <div class="flex items-center gap-3">
-                <a href="{{ route('landing') }}" aria-label="OpenFloat landing">
+                <a href="{{ route($isAdminPage ? 'admin.home' : 'landing') }}"
+                    aria-label="{{ $isAdminPage ? 'OpenFloat administration home' : 'OpenFloat landing' }}">
                     <img class="h-8 w-auto dark:hidden" src="{{ asset('images/logo-full.png') }}" alt=""
                         width="384" height="95">
                     <img class="hidden h-8 w-auto dark:block" src="{{ asset('images/logo-full-dark.svg') }}"
                         alt="" width="384" height="95">
                 </a>
-                <a class="btn btn-ghost btn-sm" href="{{ route('market') }}"
-                    @if (request()->routeIs('market')) aria-current="page" @endif>Market</a>
+                @unless ($isAdminPage)
+                    <a class="btn btn-ghost btn-sm" href="{{ route('market') }}"
+                        @if (request()->routeIs('market')) aria-current="page" @endif>Market</a>
+                @endunless
             </div>
 
-            <nav class="ml-auto flex items-center gap-2" aria-label="Main">
+            @if ($isAdminPage)
+                <nav class="flex flex-wrap items-center gap-1" aria-label="Administration">
+                    @foreach (['home' => 'Home', 'users' => 'Users', 'listings' => 'Listings', 'reports' => 'Reports'] as $page => $label)
+                        @if (Route::has('admin.' . $page))
+                            <a @class([
+                                'btn btn-ghost btn-sm',
+                                'bg-background' => request()->routeIs('admin.' . $page),
+                            ]) href="{{ route('admin.' . $page) }}"
+                                @if (request()->routeIs('admin.' . $page)) aria-current="page" @endif>{{ $label }}</a>
+                        @else
+                            <span class="px-3 py-1.5 text-sm font-semibold opacity-50"
+                                aria-disabled="true">{{ $label }}</span>
+                        @endif
+                    @endforeach
+                </nav>
+            @endif
+
+            <nav class="ml-auto flex items-center gap-2" aria-label="Account">
                 {{-- Icons from https://daisyui.com/components/theme-controller/ --}}
                 <button class="btn btn-ghost btn-sm btn-square" type="button" data-theme-toggle>
                     <svg class="h-5 w-5 fill-current dark:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
@@ -68,13 +91,15 @@
                 @endguest
 
                 @auth
-                    <button class="btn btn-ghost btn-sm btn-square" type="button" aria-label="Notifications">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                            <path d="M10 21h4" />
-                        </svg>
-                    </button>
+                    @unless ($isAdminPage)
+                        <button class="btn btn-ghost btn-sm btn-square" type="button" aria-label="Notifications">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                                <path d="M10 21h4" />
+                            </svg>
+                        </button>
+                    @endunless
                     <form method="POST"
                         action="{{ route(auth()->getDefaultDriver() === 'admin' ? 'admin.logout' : 'logout') }}">
                         @csrf
