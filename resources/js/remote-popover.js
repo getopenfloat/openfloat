@@ -1,0 +1,59 @@
+// We should just use HTMX for this...
+
+// Adapted from https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
+export function initializeRemotePopovers() {
+    document.querySelectorAll('[data-remote-popover]').forEach((element) => {
+        const trigger = element.querySelector('[data-popover-trigger]');
+        const panel = element.querySelector('[data-popover-panel]');
+        const content = element.querySelector('[data-popover-content]');
+        let loaded = false;
+
+        // Adapted from https://javascript.info/coordinates#using-for-fixed-positioning
+        // Keep the panel inside the viewport as well.
+        function position() {
+            const coords = trigger.getBoundingClientRect();
+            let left = coords.left;
+            if (left + panel.offsetWidth > window.innerWidth - 16) {
+                left = window.innerWidth - panel.offsetWidth - 16;
+            }
+            if (left < 16) left = 16;
+
+            let top = coords.top - panel.offsetHeight;
+            if (top < 16) top = coords.bottom;
+
+            panel.style.left = left + 'px';
+            panel.style.top = top + 'px';
+        }
+
+        async function load() {
+            if (loaded) return;
+            loaded = true;
+            content.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(element.dataset.popoverUrl);
+                if (!response.ok) throw new Error();
+                content.innerHTML = await response.text();
+            } catch {
+                loaded = false;
+                content.textContent =
+                    'Could not load details. Open again to retry.';
+            }
+            position();
+        }
+
+        panel.addEventListener('toggle', (event) => {
+            // Here to handle keyboard etc. (but yeah mainly opened via the pointerenter)
+            if (event.newState === 'open') {
+                position();
+                load();
+            }
+        });
+        element.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') panel.showPopover();
+        });
+        element.addEventListener('pointerleave', () => {
+            if (!element.contains(document.activeElement)) panel.hidePopover();
+        });
+    });
+}

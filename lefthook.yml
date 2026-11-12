@@ -1,4 +1,21 @@
 pre-commit:
   commands:
+    format-php:
+      priority: 1
+      glob: '*.php'
+      exclude: '*.blade.php'
+      run: php vendor/bin/pint {staged_files}
+      stage_fixed: true
+    format-blade:
+      priority: 2
+      glob: '*.blade.php'
+      run: npx --no-install blade-formatter --write {staged_files}
+      stage_fixed: true
+    format-web:
+      priority: 3
+      glob: '*.{js,mjs,cjs,css,json,yml,yaml,md,html}'
+      run: npx --no-install prettier --write {staged_files}
+      stage_fixed: true
     test:
+      priority: 4
       run: php artisan test

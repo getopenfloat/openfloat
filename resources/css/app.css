@@ -1,107 +1,141 @@
 @import 'tailwindcss';
+@config '../../tailwind.config.js';
 
-/* If the user has a light theme, show the light logo and hide the dark logo. If the user has a dark theme, do the opposite. */
-.brand-logo-dark {
-    display: none;
-}
-:root[data-theme='dark'] .brand-logo-light {
-    display: none;
-}
-:root[data-theme='dark'] .brand-logo-dark {
-    display: block;
+@font-face {
+    font-family: 'Geist';
+    src: url('../fonts/Geist.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
 }
 
-@plugin "daisyui" {
-    themes: false;
+/* Apply `dark:` classes when our theme sets data-theme='dark' */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+.rarity-color {
+    color: oklch(from var(--rarity-color) min(l, 0.45) c h);
 }
 
-/* Light theme */
-@plugin "daisyui/theme" {
-    name: 'light';
-    default: true;
-    prefersdark: false;
-    color-scheme: 'light';
-
-    --color-base-100: oklch(100% 0 0);
-    --color-base-200: oklch(97.6% 0.004 250);
-    --color-base-300: oklch(92.8% 0.007 250);
-    --color-base-content: oklch(20.5% 0.03 265);
-
-    --color-primary: oklch(68% 0.205 143);
-    --color-primary-content: oklch(99% 0.01 143);
-
-    --color-secondary: oklch(50% 0.145 148);
-    --color-secondary-content: oklch(98% 0.01 148);
-
-    --color-accent: oklch(70% 0.19 46);
-    --color-accent-content: oklch(21% 0.05 46);
-
-    --color-neutral: oklch(26% 0.03 265);
-    --color-neutral-content: oklch(97% 0.005 265);
-
-    --color-info: oklch(62% 0.17 250);
-    --color-info-content: oklch(98% 0.01 250);
-    --color-success: oklch(66% 0.19 145);
-    --color-success-content: oklch(18% 0.05 145);
-    --color-warning: oklch(82% 0.17 85);
-    --color-warning-content: oklch(24% 0.06 85);
-    --color-error: oklch(62% 0.22 25);
-    --color-error-content: oklch(98% 0.01 25);
-
-    --radius-selector: 0.5rem;
-    --radius-field: 0.5rem;
-    --radius-box: 0.875rem;
-    --size-selector: 0.25rem;
-    --size-field: 0.25rem;
-    --border: 1px;
-    --depth: 0;
-    --noise: 0;
+:root[data-theme='dark'] .rarity-color {
+    color: oklch(from var(--rarity-color) max(l, 0.8) c h);
 }
 
-/* Dark theme */
-@plugin "daisyui/theme" {
-    name: 'dark';
-    default: false;
-    prefersdark: true;
-    color-scheme: 'dark';
-
-    --color-base-100: oklch(22% 0.01 155);
-    --color-base-200: oklch(18.5% 0.009 155);
-    --color-base-300: oklch(15.5% 0.008 155);
-    --color-base-content: oklch(92% 0.006 155);
-
-    --color-primary: oklch(77% 0.215 142);
-    --color-primary-content: oklch(19% 0.05 142);
-
-    --color-secondary: oklch(60% 0.16 148);
-    --color-secondary-content: oklch(98% 0.01 148);
-
-    --color-accent: oklch(74% 0.17 50);
-    --color-accent-content: oklch(20% 0.05 50);
-
-    --color-neutral: oklch(30% 0.014 155);
-    --color-neutral-content: oklch(90% 0.006 155);
-
-    --color-info: oklch(72% 0.15 240);
-    --color-info-content: oklch(18% 0.04 240);
-    --color-success: oklch(72% 0.19 145);
-    --color-success-content: oklch(18% 0.05 145);
-    --color-warning: oklch(84% 0.17 85);
-    --color-warning-content: oklch(22% 0.06 85);
-    --color-error: oklch(70% 0.2 25);
-    --color-error-content: oklch(18% 0.05 25);
-
-    --radius-selector: 0.5rem;
-    --radius-field: 0.5rem;
-    --radius-box: 0.875rem;
-    --size-selector: 0.25rem;
-    --size-field: 0.25rem;
-    --border: 1px;
-    --depth: 0;
-    --noise: 0;
+/* These color names are heavily inspired by Shadcn's color naming conventions 😁 */
+@theme inline {
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --color-card: var(--card);
+    --color-background: var(--background);
+    --color-border: var(--border);
+    --color-foreground: var(--foreground);
+    --color-input: var(--input);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
 }
 
-@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
-@source "../../storage/framework/views/*.php";
-@source "../**/*.blade.php";
-@source "../**/*.js";
+:root {
+    color-scheme: light;
+    --card: oklch(100% 0 0);
+    --background: oklch(97.6% 0.004 250);
+    --border: oklch(88% 0.007 250);
+    --input: oklch(76% 0.012 250);
+    --foreground: oklch(20.5% 0.03 265);
+
+    --primary: oklch(68% 0.205 143);
+    --primary-foreground: oklch(99% 0.01 143);
+
+    --info: oklch(62% 0.17 250);
+    --info-foreground: oklch(98% 0.01 250);
+    --success: oklch(66% 0.19 145);
+    --success-foreground: oklch(18% 0.05 145);
+    --destructive: oklch(62% 0.22 25);
+    --destructive-foreground: oklch(98% 0.01 25);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --card: oklch(22% 0.01 155);
+    --background: oklch(18.5% 0.009 155);
+    --border: oklch(32% 0.012 155);
+    --input: oklch(46% 0.015 155);
+    --foreground: oklch(92% 0.006 155);
+
+    --primary: oklch(77% 0.215 142);
+    --primary-foreground: oklch(19% 0.05 142);
+
+    --info: oklch(72% 0.15 240);
+    --info-foreground: oklch(18% 0.04 240);
+    --success: oklch(72% 0.19 145);
+    --success-foreground: oklch(18% 0.05 145);
+    --destructive: oklch(70% 0.2 25);
+    --destructive-foreground: oklch(18% 0.05 25);
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-background px-4 py-2 font-semibold text-foreground;
+    }
+    .btn:focus-visible,
+    .input:focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary;
+    }
+    .btn:disabled {
+        @apply cursor-not-allowed opacity-50;
+    }
+    .btn-primary {
+        @apply bg-primary text-primary-foreground;
+    }
+    .btn-ghost {
+        @apply bg-transparent hover:bg-background;
+    }
+    .btn-xs {
+        @apply px-2 py-1 text-xs;
+    }
+    .btn-sm {
+        @apply px-3 py-1.5 text-sm;
+    }
+    .btn-square {
+        @apply size-8 p-0;
+    }
+    .btn-square.btn-xs {
+        @apply size-6;
+    }
+    .input {
+        @apply rounded-lg border border-input bg-card px-3 py-2 text-foreground;
+    }
+    .alert {
+        @apply flex items-center gap-3 rounded-lg p-4;
+    }
+    .alert-success {
+        @apply bg-success text-success-foreground;
+    }
+    .alert-error {
+        @apply bg-destructive text-destructive-foreground;
+    }
+    .alert-info {
+        @apply bg-info text-info-foreground;
+    }
+    /* Adapted from https://handoff.design/js-for-css-devs/data-attributes/#css-only-tooltip-using-attr-for-content */
+    .tooltip {
+        @apply relative;
+    }
+    .tooltip[data-tip]::after,
+    .popover-content {
+        @apply rounded-md bg-foreground px-2 py-1.5 text-xs font-normal text-background;
+    }
+    .tooltip[data-tip]::after {
+        @apply pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-56 -translate-x-1/2 text-center opacity-0;
+        content: attr(data-tip);
+    }
+    .tooltip[data-tip]:hover::after,
+    .tooltip[data-tip]:focus-within::after {
+        @apply opacity-100;
+    }
+    .tooltip-end[data-tip]::after {
+        @apply right-0 left-auto translate-x-0;
+    }
+}

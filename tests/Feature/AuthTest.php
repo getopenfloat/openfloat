@@ -32,26 +32,7 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_a_visitor_can_register(): void
-    {
-        $email = Str::lower(Str::random(8)).'@example.com';
-
-        $this->post('/register', [
-            'display_name' => 'New Collector',
-            'email' => $email,
-            'password' => 'secret-password',
-            'password_confirmation' => 'secret-password',
-        ])->assertRedirect('/');
-
-        $this->assertDatabaseHas('user_account', [
-            'email' => $email,
-            'display_name' => 'New Collector',
-        ]);
-
-        $this->assertAuthenticatedAs(User::where('email', $email)->first());
-    }
-
-    public function test_registration_normalises_the_email_address(): void
+    public function test_registration_normalises_email_and_signs_in_the_new_account(): void
     {
         $email = Str::lower(Str::random(8)).'@example.com';
         $mixedCase = Str::upper($email);

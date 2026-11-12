@@ -1,0 +1,10 @@
+{
+    "indentSize": 4,
+    "useTabs": false,
+    "wrapLineLength": 120,
+    "endOfLine": "LF",
+    "noSingleQuote": false,
+    "sortTailwindcssClasses": true,
+    "phpVersion": "8.3",
+    "endWithNewLine": true
+}

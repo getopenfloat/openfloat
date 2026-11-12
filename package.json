@@ -4,14 +4,22 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "format:php": "php vendor/bin/pint app bootstrap config database public routes tests",
+        "format:blade": "blade-formatter --write \"resources/**/*.blade.php\"",
+        "format:web": "prettier --write .",
+        "format": "npm run format:php && npm run format:blade && npm run format:web",
+        "format:check": "php vendor/bin/pint --test app bootstrap config database public routes tests && blade-formatter --check-formatted \"resources/**/*.blade.php\" && prettier --check .",
+        "hooks:install": "lefthook install"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
+        "blade-formatter": "1.44.6",
         "concurrently": "^9.0.1",
-        "daisyui": "^5.7.50",
         "laravel-vite-plugin": "^2.0.0",
-        "lefthook": "^2.2.2",
+        "lefthook": "2.2.2",
+        "prettier": "3.7.4",
+        "prettier-plugin-tailwindcss": "0.8.1",
         "tailwindcss": "^4.0.0",
         "vite": "^7.0.4"
     }

@@ -1,0 +1,13 @@
+/.devenv/
+/.direnv/
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage/
+/storage/
+/bootstrap/cache/
+*.blade.php
+*.php
+composer.lock
+package-lock.json

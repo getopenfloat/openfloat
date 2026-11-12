@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Exterior;
 use App\Enums\ItemOrigin;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,21 @@ class ItemInstance extends Model
             'available' => 'boolean',
             'created_at' => 'datetime',
         ];
+    }
+
+    public function exterior(): ?Exterior
+    {
+        if ($this->float_value === null) {
+            return null;
+        }
+
+        return match (true) {
+            $this->float_value < 0.07 => Exterior::FactoryNew,
+            $this->float_value < 0.15 => Exterior::MinimalWear,
+            $this->float_value < 0.38 => Exterior::FieldTested,
+            $this->float_value < 0.45 => Exterior::WellWorn,
+            default => Exterior::BattleScarred,
+        };
     }
 
     public function owner(): BelongsTo

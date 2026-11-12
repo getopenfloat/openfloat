@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "open-southeners.laravel-pint",
+        "shufo.vscode-blade-formatter",
+        "esbenp.prettier-vscode",
+        "EditorConfig.EditorConfig"
+    ]
+}

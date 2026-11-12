@@ -3,6 +3,7 @@
 # LBAW Laravel Image Build & Upload Script
 #
 # Purpose:
+#   - Builds frontend assets locally
 #   - Builds a multi-architecture Docker image (amd64 + arm64)
 #   - Pushes the image to GitLab’s Container Registry
 #
@@ -27,6 +28,10 @@ set -euo pipefail
 
 # Replace with your group's image name
 IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbaw2627/lbaw2621
+
+# Build frontend assets before creating the image
+npm ci
+npm run build
 
 # Build & push image
 docker buildx build \

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ListingKind;
 use App\Enums\ListingState;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -18,6 +19,19 @@ class Listing extends Model
     public $timestamps = false;
 
     protected $fillable = ['kind', 'title', 'description', 'price', 'deadline'];
+
+    public static function activeForMarket(): Builder
+    {
+        return static::query()->where('state', ListingState::Active)
+            ->whereNull('deleted_at')
+            ->where(function (Builder $query) {
+                $query->where('kind', ListingKind::FixedPrice)
+                    ->orWhere(function (Builder $query) {
+                        $query->where('kind', ListingKind::Auction)
+                            ->whereRaw('deadline > clock_timestamp()');
+                    });
+            });
+    }
 
     protected function casts(): array
     {
