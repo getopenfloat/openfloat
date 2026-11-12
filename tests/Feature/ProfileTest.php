@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -59,6 +61,58 @@ class ProfileTest extends TestCase
         $this->get('/profile/invalid')->assertNotFound();
     }
 
+    public function test_guests_cannot_edit_profiles(): void
+    {
+        $this->get('/profile')->assertRedirect('/login');
+        $this->patch('/profile', ['display_name' => 'Changed'])->assertRedirect('/login');
+    }
+
+    public function test_owner_can_save_and_preview_their_profile_without_changing_private_fields(): void
+    {
+        $ada = User::findOrFail(1);
+        $this->actingAs($ada)->get('/profile')->assertOk()
+            ->assertSee('Edit profile')->assertSee('Preview')
+            ->assertSee('href="'.route('profile.show', $ada).'" data-profile-preview', false);
+
+        $this->patch('/profile', [
+            'display_name' => 'Ada Collector',
+            'biography' => 'My collection.',
+            'id' => 2,
+            'email' => 'changed@example.com',
+            'state' => 'blocked',
+        ])->assertRedirect('/profile/1');
+
+        $ada->refresh();
+        $this->assertSame('Ada Collector', $ada->display_name);
+        $this->assertSame('ada@example.com', $ada->email);
+        $this->assertSame('active', $ada->state->value);
+        $this->assertSame('Bruno', User::findOrFail(2)->display_name);
+        $this->get('/profile/1')->assertOk()->assertSee('My collection.')->assertSee('Edit profile');
+    }
+
+    public function test_save_redirects_to_public_profile_and_optional_fields_can_be_cleared(): void
+    {
+        $ada = User::findOrFail(1);
+        $this->actingAs($ada)->patch('/profile', [
+            'display_name' => 'Ada', 'biography' => '',
+        ])->assertRedirect('/profile/1');
+
+        $this->assertNull($ada->fresh()->biography);
+        $this->assertNull($ada->fresh()->picture);
+    }
+
+    public function test_invalid_fields_are_rejected_and_input_is_preserved(): void
+    {
+        $this->actingAs(User::findOrFail(1))->from('/profile')->patch('/profile', [
+            'display_name' => ' ',
+            'biography' => str_repeat('a', 2001),
+            'picture' => UploadedFile::fake()->create('avatar.svg', 1, 'image/svg+xml'),
+        ])->assertRedirect('/profile')->assertSessionHasErrors(['display_name', 'biography', 'picture'])
+            ->assertSessionHasInput('biography', str_repeat('a', 2001));
+
+        $this->assertSame('Ada', User::findOrFail(1)->display_name);
+    }
+
     public function test_redacted_ratings_keep_the_score_with_a_removed_comment_message(): void
     {
         DB::update('UPDATE seller_rating SET comment = NULL, redacted_at = clock_timestamp() WHERE purchase_id = 1');
@@ -66,12 +120,14 @@ class ProfileTest extends TestCase
             ->assertSee('Comment removed.')->assertDontSee('Smooth transaction.');
     }
 
-    public function test_closed_accounts_have_an_anonymised_public_profile(): void
+    public function test_closed_accounts_have_an_anonymised_public_profile_and_cannot_edit(): void
     {
         DB::select('SELECT close_account(?)', [1]);
         $this->get('/profile/1')->assertOk()->assertSee('Deleted user')
             ->assertSee('No active listings.')->assertDontSee('ada@example.com');
 
+        $this->actingAs(User::findOrFail(1))->get('/profile')->assertForbidden();
+        $this->patch('/profile', ['display_name' => 'Restored'])->assertForbidden();
     }
 
     public function test_biographies_and_comments_are_escaped_and_listing_links_to_seller(): void
@@ -104,6 +160,58 @@ class ProfileTest extends TestCase
         $this->get('/profile/1?ratings_page=2')->assertOk()
             ->assertViewHas('ratings', fn ($ratings) => $ratings->count() === 1 && $ratings->total() === 11)
             ->assertSee('Smooth transaction.')->assertSee('1.4/5');
+    }
+
+    public function test_profile_picture_can_be_uploaded_replaced_and_kept_when_no_file_is_selected(): void
+    {
+        Storage::fake('public');
+        $ada = User::findOrFail(1);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1kAAAAASUVORK5CYII=');
+
+        $this->actingAs($ada)->post('/profile', [
+            '_method' => 'PATCH',
+            'display_name' => 'Ada',
+            'picture' => UploadedFile::fake()->createWithContent('avatar.png', $png),
+        ])->assertRedirect('/profile/1')->assertSessionHasNoErrors();
+
+        $picture = $ada->fresh()->picture;
+        $path = substr($picture, strlen('/storage/'));
+        Storage::disk('public')->assertExists($path);
+        $this->get('/profile/1')->assertOk()->assertSee('src="'.$picture.'"', false);
+
+        $this->patch('/profile', ['display_name' => 'Ada Updated'])->assertSessionHasNoErrors();
+        $this->assertSame($picture, $ada->fresh()->picture);
+        Storage::disk('public')->assertExists($path);
+
+        $this->patch('/profile', [
+            'display_name' => 'Ada',
+            'picture' => UploadedFile::fake()->createWithContent('replacement.png', $png),
+        ])->assertSessionHasNoErrors();
+        $this->assertNotSame($picture, $ada->fresh()->picture);
+        Storage::disk('public')->assertMissing($path);
+        Storage::disk('public')->assertExists(substr($ada->fresh()->picture, strlen('/storage/')));
+    }
+
+    public function test_invalid_and_oversized_picture_uploads_do_not_change_the_saved_profile(): void
+    {
+        Storage::fake('public');
+        $ada = User::findOrFail(1);
+        $ada->update(['picture' => '/storage/profile-pictures/1/existing.png']);
+
+        foreach ([
+            'https://example.com/avatar.png',
+            UploadedFile::fake()->create('avatar.png', 1, 'text/plain'),
+            UploadedFile::fake()->create('avatar.png', 2049, 'image/png'),
+        ] as $picture) {
+            $this->actingAs($ada)->from('/profile')->patch('/profile', [
+                'display_name' => 'Changed',
+                'picture' => $picture,
+            ])->assertRedirect('/profile')->assertSessionHasErrors('picture');
+        }
+
+        $this->assertSame('Ada', $ada->fresh()->display_name);
+        $this->assertSame('/storage/profile-pictures/1/existing.png', $ada->fresh()->picture);
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     private function createListing(): int

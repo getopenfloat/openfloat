@@ -18,6 +18,10 @@ Route::get('/listings/{listing}', ListingController::class)->whereNumber('listin
 Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
 Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
 
 // Authentication.

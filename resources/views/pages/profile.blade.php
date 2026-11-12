@@ -21,6 +21,10 @@
                     <p class="text-foreground/60 mt-2 text-sm">Joined {{ $user->created_at->format('F Y') }}</p>
                 </div>
             </div>
+            @if (auth()->id() === $user->id && $user->state === \App\Enums\AccountState::Active)
+                <a class="btn border-border bg-card hover:bg-border border shadow-sm"
+                    href="{{ route('profile.edit') }}">Edit profile</a>
+            @endif
         </div>
         @if ($user->biography)
             <p class="mt-6 whitespace-pre-line break-words">{{ $user->biography }}</p>
