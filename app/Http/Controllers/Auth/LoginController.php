@@ -13,12 +13,12 @@ class LoginController extends Controller
      * Show the login form.
      *
      * If the user is already authenticated, redirect them
-     * to the landing page instead of showing the form.
+     * to their public profile instead of showing the form.
      */
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('landing');
+            return redirect()->route('profile.show', Auth::user());
         } else {
             return view('auth.login');
         }
@@ -48,8 +48,7 @@ class LoginController extends Controller
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
 
-            // Redirect the user to their intended destination (default: landing).
-            return redirect()->intended(route('landing'));
+            return redirect()->route('profile.show', Auth::user());
         }
 
         // Authentication failed: return back with an error message.

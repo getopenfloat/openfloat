@@ -214,6 +214,31 @@ class ProfileTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
+    public function test_notification_popup_only_shows_the_viewers_latest_notifications(): void
+    {
+        for ($index = 0; $index < 10; $index++) {
+            $event = DB::selectOne("INSERT INTO event (reference, kind, summary) VALUES (?, 'new_bid', ?) RETURNING id", [
+                'header-test-'.$index, 'Private notice '.$index,
+            ])->id;
+            DB::insert('INSERT INTO notification (recipient_id, event_id) VALUES (1, ?)', [$event]);
+        }
+
+        $unreadCount = User::findOrFail(1)->notifications()->whereNull('read_at')->count();
+        $this->actingAs(User::findOrFail(1))->get('/profile/2')->assertOk()
+            ->assertSee('Private notice 9')->assertSee('Private notice 2')
+            ->assertDontSee('Private notice 1')->assertDontSee('Private notice 0');
+        $this->assertSame($unreadCount, User::findOrFail(1)->notifications()->whereNull('read_at')->count());
+
+        $this->actingAs(User::findOrFail(2))->get('/profile/1')->assertOk()->assertDontSee('Private notice');
+    }
+
+    public function test_notification_popup_has_an_empty_state_and_is_hidden_from_guests(): void
+    {
+        $this->actingAs(User::findOrFail(4))->get('/profile/1')->assertOk()->assertSee('No notifications yet.');
+        auth()->logout();
+        $this->get('/profile/1')->assertOk()->assertDontSee('data-dropdown', false);
+    }
+
     private function createListing(): int
     {
         $instance = DB::selectOne('SELECT create_local_item(1, (SELECT variant_id FROM item_instance WHERE id = 3)) AS id')->id;
