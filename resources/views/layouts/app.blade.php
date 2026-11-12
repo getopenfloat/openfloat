@@ -75,7 +75,8 @@
                             <path d="M10 21h4" />
                         </svg>
                     </button>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST"
+                        action="{{ route(auth()->getDefaultDriver() === 'admin' ? 'admin.logout' : 'logout') }}">
                         @csrf
                         <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
                     </form>

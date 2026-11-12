@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AttachmentInfoController;
+use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\AdminLogoutController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -30,4 +32,18 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+// Administration.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::controller(AdminLoginController::class)->group(function () {
+        Route::get('/login', 'showLoginForm')->name('login');
+        Route::post('/login', 'authenticate');
+    });
+
+    Route::view('/home', 'admin.home')->middleware('auth:admin')->name('home');
+
+    Route::controller(AdminLogoutController::class)->group(function () {
+        Route::post('/logout', 'logout')->middleware('auth:admin')->name('logout');
+    });
 });
