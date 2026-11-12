@@ -7,6 +7,7 @@
 @php
     $snapshot = $listing->snapshot;
     $instance = $snapshot->instance;
+    $isOwner = (string) auth()->id() === (string) $instance->user_id;
     $variant = $instance->variant;
     $item = $variant->item;
     $image = $variant->image ?: $item->image;
@@ -123,13 +124,15 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-xl font-bold tabular-nums">{{ $listing->currentPrice() }} <span
                     class="text-sm font-normal">USD</span></p>
-            @if ($linked)
-                <a class="btn btn-xs" href="{{ route('listings.show', $listing) }}">
-                    {{ $isAuction ? 'Place bid' : 'Buy now' }}
-                </a>
-            @else
-                <button class="btn btn-xs" type="button" disabled>{{ $isAuction ? 'Place bid' : 'Buy now' }}</button>
-            @endif
+            @unless ($isOwner)
+                @if ($linked)
+                    <a class="btn btn-xs" href="{{ route('listings.show', $listing) }}">
+                        {{ $isAuction ? 'Place bid' : 'Buy now' }}
+                    </a>
+                @else
+                    <button class="btn btn-xs" type="button" disabled>{{ $isAuction ? 'Place bid' : 'Buy now' }}</button>
+                @endif
+            @endunless
         </div>
 
         @if ($instance->float_value !== null)
