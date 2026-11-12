@@ -67,6 +67,11 @@ class User extends Authenticatable
         return 'password_hash';
     }
 
+    public function hasProfilePicture(): bool
+    {
+        return str_starts_with($this->picture ?? '', '/storage/profile-pictures/');
+    }
+
     public function steamConnection(): HasOne
     {
         return $this->hasOne(SteamConnection::class, 'user_id');
