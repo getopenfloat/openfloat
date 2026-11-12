@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Str')
+
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 
@@ -80,7 +82,7 @@
                                 <span
                                     class="bg-primary/15 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
                                     aria-hidden="true">
-                                    {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->display_name, 0, 1)) }}
+                                    {{ Str::upper(Str::substr(auth()->user()->display_name, 0, 1)) }}
                                 </span>
                             @endif
                             <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
