@@ -63,9 +63,7 @@ class ProfileController extends Controller
             ->whereHas('seller', fn ($query) => $query->where('user_account.id', $user->id))
             ->with([
                 'leadingBid',
-                'snapshot.instance.variant.item.rarity',
-                'snapshot.instance.variant.item.category.parent',
-                'snapshot.attachments.variant.item.category',
+                ...Listing::ITEM_RELATIONS,
             ])
             ->withCount(['bids', 'followers'])
             ->orderByDesc('published_at')->orderByDesc('id')

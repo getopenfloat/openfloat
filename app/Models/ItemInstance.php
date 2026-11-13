@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\Exterior;
 use App\Enums\ItemOrigin;
+use App\Enums\ListingState;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class ItemInstance extends Model
 {
@@ -69,5 +71,13 @@ class ItemInstance extends Model
     public function listings(): HasManyThrough
     {
         return $this->hasManyThrough(Listing::class, ItemSnapshot::class, 'instance_id', 'snapshot_id');
+    }
+
+    public function activeListing(): HasOneThrough
+    {
+        return $this->hasOneThrough(Listing::class, ItemSnapshot::class, 'instance_id', 'snapshot_id')
+            ->where('listing.state', ListingState::Active)
+            ->whereNull('listing.deleted_at')
+            ->orderByDesc('listing.id')->limit(1);
     }
 }

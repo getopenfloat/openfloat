@@ -94,6 +94,8 @@
                             <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
                                 <a class="btn btn-ghost btn-sm w-full justify-start"
                                     href="{{ route('profile.show', auth()->user()) }}">My profile</a>
+                                <a class="btn btn-ghost btn-sm w-full justify-start" href="{{ route('inventory') }}"
+                                    @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
                                 <form class="border-border mt-1 border-t pt-1" method="POST"
                                     action="{{ route('logout') }}">
                                     @csrf
