@@ -8,6 +8,7 @@ use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingDraftController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,11 @@ Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listi
 
 Route::middleware('auth')->group(function () {
     Route::get('/inventory', InventoryController::class)->name('inventory');
+    Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->whereNumber('instance')->name('listing-drafts.create');
+    Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->whereNumber('instance')->name('listing-drafts.store');
+    Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->whereNumber('listing')->name('listing-drafts.edit');
+    Route::patch('/listing-drafts/{listing}', [ListingDraftController::class, 'update'])->whereNumber('listing')->name('listing-drafts.update');
+    Route::delete('/listing-drafts/{listing}', [ListingDraftController::class, 'destroy'])->whereNumber('listing')->name('listing-drafts.destroy');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });

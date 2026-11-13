@@ -7,7 +7,8 @@
         $hasPicture = $user->hasProfilePicture();
     @endphp
     <form class="mx-auto max-w-xl" method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data"
-        data-profile-edit data-saved-profile="{{ json_encode($user->only(['display_name', 'biography'])) }}">
+        data-profile-edit data-unsaved-form
+        data-saved-values="{{ json_encode($user->only(['display_name', 'biography'])) }}">
         @csrf
         @method('PATCH')
 
@@ -60,7 +61,7 @@
 
             <div class="flex flex-wrap gap-3">
                 <button class="btn btn-primary" type="submit">Save changes</button>
-                <a class="btn" href="{{ route('profile.show', $user) }}" data-profile-preview>Preview</a>
+                <a class="btn" href="{{ route('profile.show', $user) }}" data-confirm-discard>Preview</a>
             </div>
         </div>
     </form>

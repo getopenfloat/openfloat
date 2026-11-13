@@ -73,6 +73,14 @@ class ItemInstance extends Model
         return $this->hasManyThrough(Listing::class, ItemSnapshot::class, 'instance_id', 'snapshot_id');
     }
 
+    public function latestDraft(): HasOneThrough
+    {
+        return $this->hasOneThrough(Listing::class, ItemSnapshot::class, 'instance_id', 'snapshot_id')
+            ->where('listing.state', ListingState::Draft)
+            ->whereNull('listing.deleted_at')
+            ->orderByDesc('listing.id')->limit(1);
+    }
+
     public function activeListing(): HasOneThrough
     {
         return $this->hasOneThrough(Listing::class, ItemSnapshot::class, 'instance_id', 'snapshot_id')

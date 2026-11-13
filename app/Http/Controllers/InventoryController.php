@@ -14,6 +14,7 @@ class InventoryController extends Controller
             ->where('available', true)
             ->with([
                 'activeListing',
+                'latestDraft',
                 'currentSnapshot.attachments.variant.item.category',
                 'variant.item.rarity',
                 'variant.item.category.parent',

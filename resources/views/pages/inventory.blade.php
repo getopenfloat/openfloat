@@ -4,12 +4,7 @@
 
 @section('content')
     <h1 class="mb-3 text-3xl font-bold">Inventory</h1>
-    <p class="text-foreground/60 mb-3">Items you currently own, including items listed for sale. Sold items leave your
-        inventory when the sale completes.</p>
-    <p class="text-foreground/60 mb-8 text-sm">Active means listed for sale; Draft means unpublished; Ended and Stopped mean
-        the listing is closed.
-        Not listed means there is no listing. Your active listing is shown first; otherwise, the latest listing is shown.
-    </p>
+    <p class="text-foreground/60 mb-3">Manage your items and create listings for the marketplace.</p>
 
     <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         @forelse ($instances as $instance)

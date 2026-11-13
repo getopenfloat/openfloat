@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\AccountState;
+use App\Enums\ListingKind;
+use App\Enums\ListingState;
+use App\Models\ItemInstance;
+use App\Models\Listing;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class ListingDraftController extends Controller
+{
+    public function create(Request $request, int $instance): View
+    {
+        return $this->form($this->ownedItem($request, $instance));
+    }
+
+    public function store(Request $request, int $instance): RedirectResponse
+    {
+        $item = $this->ownedItem($request, $instance);
+        $data = $this->validatedDraft($request);
+
+        try {
+            $draft = DB::selectOne('SELECT create_listing_draft(?, ?, ?, ?, ?, ?, ?) AS id', [
+                $request->user()->id,
+                $item->id,
+                $data['kind'],
+                $data['title'],
+                $data['price'],
+                $data['deadline'],
+                $data['description'],
+            ]);
+        } catch (QueryException $exception) {
+            if (($exception->errorInfo[0] ?? null) !== 'P0001') {
+                throw $exception;
+            }
+
+            throw ValidationException::withMessages([
+                'draft' => 'This item can no longer be used for a draft. Return to your inventory and try again.',
+            ]);
+        }
+
+        return redirect()->route('listing-drafts.edit', $draft->id)
+            ->withSuccess('Listing draft saved. It has not been published.');
+    }
+
+    public function edit(Request $request, int $listing): View
+    {
+        $draft = $this->ownedDrafts($request)
+            ->whereRelation('instance', 'available', true)
+            ->findOrFail($listing);
+
+        return $this->form($draft->instance, $draft);
+    }
+
+    public function update(Request $request, int $listing): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $listing) {
+            $draft = $this->ownedDrafts($request)
+                ->whereRelation('instance', 'available', true)
+                ->lockForUpdate()->findOrFail($listing);
+            $draft->update($this->validatedDraft($request));
+        });
+
+        return redirect()->route('listing-drafts.edit', $listing)
+            ->withSuccess('Listing draft saved. It has not been published.');
+    }
+
+    public function destroy(Request $request, int $listing): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $listing) {
+            $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
+            DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $draft->id]);
+        });
+
+        return redirect()->route('inventory')->withSuccess('Draft deleted.');
+    }
+
+    private function ownedItem(Request $request, int $instance): ItemInstance
+    {
+        abort_unless($request->user()->state === AccountState::Active, 403);
+
+        return $request->user()->instances()->where('available', true)
+            ->has('currentSnapshot')->findOrFail($instance);
+    }
+
+    private function ownedDrafts(Request $request): HasManyThrough
+    {
+        abort_unless($request->user()->state === AccountState::Active, 403);
+
+        return $request->user()->listings()
+            ->where('listing.state', ListingState::Draft)
+            ->whereNull('listing.deleted_at');
+    }
+
+    private function validatedDraft(Request $request): array
+    {
+        $data = $request->validate([
+            'kind' => ['required', Rule::enum(ListingKind::class)],
+            'title' => ['required', 'string', 'max:250'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
+            'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i', 'after:now'],
+        ]);
+
+        $data['description'] ??= '';
+        $data['deadline'] = isset($data['deadline'])
+            ? Carbon::parse($data['deadline'], config('app.timezone'))->toIso8601String()
+            : null;
+
+        return $data;
+    }
+
+    private function form(ItemInstance $instance, ?Listing $draft = null): View
+    {
+        $instance->load(['variant.item.rarity', 'variant.item.category.parent']);
+        $snapshot = $draft?->snapshot ?? $instance->currentSnapshot;
+        $snapshot->load('attachments.variant.item.category');
+        $referencePrice = Listing::activeForMarket()->where('kind', ListingKind::FixedPrice)
+            ->whereHas('snapshot.instance', fn ($query) => $query->where('variant_id', $instance->variant_id)
+                ->whereRaw('get_exterior_from_float(float_value) IS NOT DISTINCT FROM ?', [$instance->exterior()?->value]))
+            ->min('price');
+
+        return view('pages.listing-draft', compact('instance', 'draft', 'snapshot', 'referencePrice'));
+    }
+}
