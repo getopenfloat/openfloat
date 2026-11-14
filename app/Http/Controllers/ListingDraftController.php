@@ -64,12 +64,32 @@ class ListingDraftController extends Controller
 
     public function update(Request $request, int $listing): RedirectResponse
     {
-        DB::transaction(function () use ($request, $listing) {
-            $draft = $this->ownedDrafts($request)
-                ->whereRelation('instance', 'available', true)
-                ->lockForUpdate()->findOrFail($listing);
-            $draft->update($this->validatedDraft($request));
-        });
+        $publish = $request->input('action') === 'publish';
+
+        try {
+            DB::transaction(function () use ($request, $listing, $publish) {
+                $draft = $this->ownedDrafts($request)
+                    ->whereRelation('instance', 'available', true)
+                    ->lockForUpdate()->findOrFail($listing);
+                $draft->update($this->validatedDraft($request));
+
+                if ($publish) {
+                    DB::select('SELECT publish_listing(?, ?)', [$request->user()->id, $draft->id]);
+                }
+            });
+        } catch (QueryException $exception) {
+            if (! $publish || ($exception->errorInfo[0] ?? null) !== 'P0001') {
+                throw $exception;
+            }
+
+            throw ValidationException::withMessages([
+                'draft' => 'This draft cannot be published. Check your inventory: the item may already be listed or unavailable. If its details changed, create a new draft.',
+            ]);
+        }
+
+        if ($publish) {
+            return redirect()->route('listings.show', $listing)->withSuccess('Listing published.');
+        }
 
         return redirect()->route('listing-drafts.edit', $listing)
             ->withSuccess('Listing draft saved. It has not been published.');

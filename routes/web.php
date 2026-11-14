@@ -21,6 +21,10 @@ Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name(
 Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/my-listings', [ListingController::class, 'index'])->name('listings.index');
+    Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->whereNumber('listing')->name('listings.edit');
+    Route::patch('/listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');
+    Route::post('/listings/{listing}/withdraw', [ListingController::class, 'withdraw'])->whereNumber('listing')->name('listings.withdraw');
     Route::get('/inventory', InventoryController::class)->name('inventory');
     Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->whereNumber('instance')->name('listing-drafts.create');
     Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->whereNumber('instance')->name('listing-drafts.store');

@@ -72,6 +72,9 @@
 
                 <div class="flex flex-wrap gap-3">
                     <button class="btn btn-primary" type="submit">Save draft</button>
+                    @if ($draft)
+                        <button class="btn" type="submit" name="action" value="publish">Publish listing</button>
+                    @endif
                     <a class="btn" href="{{ route('inventory') }}" data-confirm-discard>Back to inventory</a>
                 </div>
             </form>

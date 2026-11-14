@@ -96,6 +96,8 @@
                                     href="{{ route('profile.show', auth()->user()) }}">My profile</a>
                                 <a class="btn btn-ghost btn-sm w-full justify-start" href="{{ route('inventory') }}"
                                     @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
+                                <a class="btn btn-ghost btn-sm w-full justify-start" href="{{ route('listings.index') }}"
+                                    @if (request()->routeIs('listings.index')) aria-current="page" @endif>Listings</a>
                                 <form class="border-border mt-1 border-t pt-1" method="POST"
                                     action="{{ route('logout') }}">
                                     @csrf
