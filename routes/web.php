@@ -11,6 +11,7 @@ use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingDraftController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
 
 // Public landing page.
@@ -21,6 +22,9 @@ Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name(
 Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->whereNumber('purchase')->name('purchases.rate');
+    Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->whereNumber('purchase')->name('purchases.rating.store');
     Route::get('/my-listings', [ListingController::class, 'index'])->name('listings.index');
     Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->whereNumber('listing')->name('listings.edit');
     Route::patch('/listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');

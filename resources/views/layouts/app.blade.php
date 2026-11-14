@@ -98,6 +98,8 @@
                                     @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
                                 <a class="btn btn-ghost btn-sm w-full justify-start" href="{{ route('listings.index') }}"
                                     @if (request()->routeIs('listings.index')) aria-current="page" @endif>Listings</a>
+                                <a class="btn btn-ghost btn-sm w-full justify-start" href="{{ route('purchases.index') }}"
+                                    @if (request()->routeIs('purchases.*')) aria-current="page" @endif>Purchases</a>
                                 <form class="border-border mt-1 border-t pt-1" method="POST"
                                     action="{{ route('logout') }}">
                                     @csrf
