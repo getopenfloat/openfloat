@@ -5,9 +5,7 @@
 @section('content')
     <form method="POST" action="{{ route('login') }}">
         @csrf
-
         <x-form-fieldset legend="Sign in">
-
             <x-form-field name="email" label="Email" type="email" placeholder="you@example.com" autocomplete="email"
                 required autofocus maxlength="250" inputmode="email" />
             <x-form-field name="password" label="Password" type="password" placeholder="Your password"

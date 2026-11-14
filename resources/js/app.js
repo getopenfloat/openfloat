@@ -3,5 +3,7 @@ import './theme';
 import './auction-countdown';
 import './profile-edit';
 import './dropdown';
+import { initializeMarketScroll } from './market-scroll';
 
 initializeRemotePopovers();
+initializeMarketScroll();
