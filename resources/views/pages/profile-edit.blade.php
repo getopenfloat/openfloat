@@ -53,7 +53,7 @@
             <div class="flex flex-col gap-2">
                 <label class="text-sm font-medium" for="biography">Biography</label>
                 <textarea class="input @error('biography') border-destructive @enderror" id="biography" name="biography" rows="5"
-                    maxlength="2000" @error('biography') aria-invalid="true" aria-describedby="biography-error" @enderror>{{ old('biography', $user->biography) }}</textarea>
+                    maxlength="2000" @error('biography') aria-invalid="true" aria-describedby="biography-error" @enderror>{{ is_scalar(old('biography', $user->biography)) ? old('biography', $user->biography) : '' }}</textarea>
                 @error('biography')
                     <x-alert type="error" id="biography-error">{{ $message }}</x-alert>
                 @enderror
