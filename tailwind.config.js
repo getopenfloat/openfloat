@@ -1,3 +1,7 @@
 export default {
-    content: ['./resources/**/*.blade.php', './resources/**/*.js'],
+    content: [
+        './resources/**/*.blade.php',
+        './resources/**/*.js',
+        './app/**/*.php',
+    ],
 };

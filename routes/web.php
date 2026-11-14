@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public landing page.
 Route::get('/', LandingController::class)->name('landing');
+Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::get('/market', MarketController::class)->name('market');
 Route::get('/listings/{listing}', ListingController::class)->whereNumber('listing')->name('listings.show');
 Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');

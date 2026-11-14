@@ -26,9 +26,16 @@
     --color-background: var(--background);
     --color-border: var(--border);
     --color-foreground: var(--foreground);
+    --color-foreground-muted: var(--foreground-muted);
     --color-input: var(--input);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-secondary-active: var(--secondary-active);
     --color-info: var(--info);
     --color-info-foreground: var(--info-foreground);
     --color-success: var(--success);
@@ -44,9 +51,17 @@
     --border: oklch(88% 0.007 250);
     --input: oklch(76% 0.012 250);
     --foreground: oklch(20.5% 0.03 265);
+    --foreground-muted: oklch(45% 0.02 265);
+
+    --secondary: oklch(92% 0.006 250);
+    --secondary-foreground: var(--foreground);
+    --secondary-hover: oklch(88% 0.008 250);
+    --secondary-active: oklch(84% 0.01 250);
 
     --primary: oklch(68% 0.205 143);
     --primary-foreground: oklch(99% 0.01 143);
+    --primary-hover: oklch(63% 0.195 143);
+    --primary-active: oklch(58% 0.18 143);
 
     --info: oklch(62% 0.17 250);
     --info-foreground: oklch(98% 0.01 250);
@@ -63,9 +78,17 @@
     --border: oklch(32% 0.012 155);
     --input: oklch(46% 0.015 155);
     --foreground: oklch(92% 0.006 155);
+    --foreground-muted: oklch(70% 0.01 155);
+
+    --secondary: oklch(30% 0.012 155);
+    --secondary-foreground: var(--foreground);
+    --secondary-hover: oklch(35% 0.014 155);
+    --secondary-active: oklch(39% 0.016 155);
 
     --primary: oklch(77% 0.215 142);
     --primary-foreground: oklch(19% 0.05 142);
+    --primary-hover: oklch(82% 0.205 142);
+    --primary-active: oklch(86% 0.19 142);
 
     --info: oklch(72% 0.15 240);
     --info-foreground: oklch(18% 0.04 240);
@@ -77,7 +100,13 @@
 
 @layer components {
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-background px-4 py-2 font-semibold text-foreground;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-background px-4 py-2 font-semibold text-foreground transition-colors duration-150 motion-reduce:transition-none;
+    }
+    .btn:not(:disabled):hover {
+        @apply bg-foreground/8;
+    }
+    .btn:not(:disabled):active {
+        @apply bg-foreground/12;
     }
     .btn:focus-visible,
     .input:focus-visible {
@@ -89,8 +118,30 @@
     .btn-primary {
         @apply bg-primary text-primary-foreground;
     }
+    .btn-primary:not(:disabled):hover {
+        @apply bg-primary-hover;
+    }
+    .btn-primary:not(:disabled):active {
+        @apply bg-primary-active;
+    }
     .btn-ghost {
-        @apply bg-transparent hover:bg-background;
+        @apply bg-transparent;
+    }
+    .btn-secondary {
+        @apply bg-secondary text-secondary-foreground;
+    }
+    .btn-secondary:not(:disabled):hover {
+        @apply bg-secondary-hover;
+    }
+    .btn-secondary:not(:disabled):active {
+        @apply bg-secondary-active;
+    }
+    .btn[aria-current='page'] {
+        @apply ring-1 ring-primary/35 ring-inset;
+    }
+    .btn-ghost[aria-current='page'],
+    .btn-ghost[aria-current='page']:hover {
+        @apply bg-primary/12;
     }
     .btn-xs {
         @apply px-2 py-1 text-xs;
@@ -137,5 +188,42 @@
     }
     .tooltip-end[data-tip]::after {
         @apply right-0 left-auto translate-x-0;
+    }
+}
+
+/* Skin guide text and figures */
+@layer components {
+    .guide h2 {
+        @apply mt-14 scroll-mt-8 text-2xl font-bold;
+    }
+    .guide h3 {
+        @apply mt-8 font-semibold;
+    }
+    .guide p {
+        @apply mt-3 text-foreground-muted;
+    }
+    .guide dt {
+        @apply font-semibold;
+    }
+    .guide dd {
+        @apply text-foreground-muted;
+    }
+    .wear-row {
+        @apply flex justify-between border-b border-border py-2;
+    }
+    .wear-row span:last-child {
+        @apply text-foreground-muted;
+    }
+    .dot {
+        @apply inline-block size-2 rounded-full;
+    }
+    .guide-figure {
+        @apply overflow-hidden rounded-xl border border-border bg-card;
+    }
+    .guide-figure img {
+        @apply w-full;
+    }
+    .guide-figure figcaption {
+        @apply border-t border-border px-3 py-2 text-xs text-foreground-muted;
     }
 }

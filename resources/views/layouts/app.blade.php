@@ -45,6 +45,8 @@
                 </a>
                 <a class="btn btn-ghost btn-sm" href="{{ route('market') }}"
                     @if (request()->routeIs('market')) aria-current="page" @endif>Market</a>
+                <a class="btn btn-ghost btn-sm" href="{{ route('skin-guide') }}"
+                    @if (request()->routeIs('skin-guide')) aria-current="page" @endif>Skin guide</a>
             </div>
 
             <nav class="ml-auto flex items-center gap-2" aria-label="Main">
