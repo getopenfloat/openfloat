@@ -18,6 +18,8 @@ class PurchaseController extends Controller
             'listing' => ['seller', ...Listing::ITEM_RELATIONS],
         ])->orderByDesc('created_at')->orderByDesc('id')->paginate(12);
 
+        abort_if($purchases->currentPage() > $purchases->lastPage(), 404);
+
         return view('pages.purchases', compact('purchases'));
     }
 

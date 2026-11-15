@@ -11,4 +11,5 @@
                 active listings right now.</p>
         @endforelse
     </div>
+    <div class="mt-6">{{ $listings->links() }}</div>
 @endsection

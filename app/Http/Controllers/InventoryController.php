@@ -25,6 +25,8 @@ class InventoryController extends Controller
             ->orderByDesc('id')
             ->paginate(12);
 
+        abort_if($instances->currentPage() > $instances->lastPage(), 404);
+
         return view('pages.inventory', compact('instances'));
     }
 }

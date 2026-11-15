@@ -69,6 +69,8 @@ class ProfileController extends Controller
             ->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(12, ['*'], 'listings_page')->withQueryString();
 
+        abort_if($listings->currentPage() > $listings->lastPage(), 404);
+
         $ratingsQuery = SellerRating::query()
             ->whereHas('purchase.listing.seller', fn ($query) => $query->where('user_account.id', $user->id));
 
@@ -76,6 +78,7 @@ class ProfileController extends Controller
         $ratings = $ratingsQuery->with('purchase.buyer')
             ->orderByDesc('created_at')->orderByDesc('purchase_id')
             ->paginate(10, ['*'], 'ratings_page')->withQueryString();
+        abort_if($ratings->currentPage() > $ratings->lastPage(), 404);
         $ratingCount = $ratings->total();
 
         return view('pages.profile', compact('user', 'listings', 'ratings', 'ratingCount', 'averageRating'));

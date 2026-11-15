@@ -29,6 +29,8 @@ class ListingController extends Controller
             ->orderByDesc('listing.id')
             ->paginate(12)->withQueryString();
 
+        abort_if($listings->currentPage() > $listings->lastPage(), 404);
+
         return view('pages.my-listings', compact('listings', 'status'));
     }
 

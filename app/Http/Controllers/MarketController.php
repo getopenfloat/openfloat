@@ -17,9 +17,10 @@ class MarketController extends Controller
             ->withCount(['bids', 'followers'])
             ->orderByDesc('published_at')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(12);
 
-        // TODO: Add pagination /or infinite scrolling
+        abort_if($listings->currentPage() > $listings->lastPage(), 404);
+
         return view('pages.market', compact('listings'));
     }
 }
