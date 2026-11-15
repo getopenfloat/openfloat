@@ -16,9 +16,14 @@ class LandingController extends Controller
                 'snapshot.instance.variant.item.category.parent',
                 'snapshot.attachments.variant.item.category',
             ])
+            ->whereHas('snapshot.instance.variant.item.category.parent.parent', function ($query) {
+                $query->where('code', 'weapon'); // Only weapons!
+            })
             ->withCount(['bids', 'followers'])
+            // Auctions first; random order within each kind.
+            ->orderBy('kind')
             ->inRandomOrder()
-            ->firstOrFail();
+            ->first();
 
         return view('pages.landing', compact('featuredListing'));
     }
