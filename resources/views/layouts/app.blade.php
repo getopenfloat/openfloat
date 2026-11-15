@@ -76,8 +76,7 @@
                             aria-expanded="false" aria-controls="account-panel">
                             @if (auth()->user()->hasProfilePicture())
                                 <img class="block size-7 shrink-0 rounded-full object-cover"
-                                    src="{{ auth()->user()->picture }}" alt="" width="28" height="28"
-                                    referrerpolicy="no-referrer">
+                                    src="{{ auth()->user()->picture }}" alt="" width="28" height="28">
                             @else
                                 <span
                                     class="bg-primary/15 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
