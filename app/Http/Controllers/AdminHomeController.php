@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AccountState;
 use App\Enums\ReportState;
+use App\Models\CreditMovement;
 use App\Models\Listing;
 use App\Models\ListingReport;
 use App\Models\ModerationAction;
@@ -17,11 +18,14 @@ class AdminHomeController extends Controller
     {
         $now = now();
 
+        $totalUsers = User::whereIn('state', [AccountState::Active, AccountState::Blocked])->count();
+
         return view('admin.home', [
-            'totalUsers' => User::whereIn('state', [AccountState::Active, AccountState::Blocked])->count(),
+            'totalUsers' => $totalUsers,
             'activeListings' => Listing::activeForMarket()->count(),
+            'totalBalance' => CreditMovement::sum('amount'),
             'pendingReportsCount' => ListingReport::where('state', ReportState::Open)->count(),
-            'registrationTrend' => $this->weeklyRegistrationTrend($now),
+            'userCountTrend' => $this->weeklyUserCountTrend($now, $totalUsers),
             'pendingReports' => ListingReport::with('listing')
                 ->where('state', ReportState::Open)
                 ->oldest('created_at')->orderBy('id')->limit(5)->get(),
@@ -31,16 +35,19 @@ class AdminHomeController extends Controller
     }
 
     /**
-     * Compare registrations in two adjacent seven-day periods.
+     * Compare the number of users now with the number seven days ago.
+     *
+     * An account counted seven days ago had been created by then and was not yet closed.
+     * Blocking has no timestamp, so blocked accounts are counted like active ones in both periods.
      *
      * @return array{current: int, previous: int, percentage: float}
      */
-    private function weeklyRegistrationTrend(CarbonInterface $now): array
+    private function weeklyUserCountTrend(CarbonInterface $now, int $current): array
     {
         $weekAgo = $now->copy()->subDays(7);
-        $current = User::whereBetween('created_at', [$weekAgo, $now])->count();
-        $previous = User::where('created_at', '>=', $now->copy()->subDays(14))
-            ->where('created_at', '<', $weekAgo)->count();
+        $previous = User::where('created_at', '<', $weekAgo)
+            ->where(fn ($query) => $query->whereNull('closed_at')->orWhere('closed_at', '>=', $weekAgo))
+            ->count();
 
         return [
             'current' => $current,

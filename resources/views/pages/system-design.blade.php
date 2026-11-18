@@ -177,6 +177,41 @@
         </div>
     </section>
 
+    {{-- Tables --}}
+    <section class="mt-12" aria-labelledby="tables-title">
+        <h2 id="tables-title" class="text-xl font-semibold">Tables</h2>
+        <div class="mt-4 grid gap-6 xl:grid-cols-2">
+            <div>
+                <x-table-compact title="Latest bids" :columns="['Bidder', 'Amount', 'When']">
+                    <x-slot:action>
+                        <button class="btn btn-ghost btn-sm" type="button">See all</button>
+                    </x-slot:action>
+                    <x-table-compact.row>
+                        <x-table-compact.cell>
+                            <p class="font-medium">Clara</p>
+                            <p class="mt-1 opacity-70">Leading bid</p>
+                        </x-table-compact.cell>
+                        <x-table-compact.cell class="tabular-nums" nowrap>50.00 USD</x-table-compact.cell>
+                        <x-table-compact.cell nowrap>2 minutes ago</x-table-compact.cell>
+                    </x-table-compact.row>
+                    <x-table-compact.row>
+                        <x-table-compact.cell>
+                            <p class="font-medium">Rui</p>
+                            <p class="mt-1 opacity-70">Outbid</p>
+                        </x-table-compact.cell>
+                        <x-table-compact.cell class="tabular-nums" nowrap>45.00 USD</x-table-compact.cell>
+                        <x-table-compact.cell nowrap>1 hour ago</x-table-compact.cell>
+                    </x-table-compact.row>
+                </x-table-compact>
+                <p class="text-foreground/70 mt-2 font-mono text-xs uppercase">&lt;x-table-compact&gt; · .row · .cell</p>
+            </div>
+            <div>
+                <x-table-compact title="Empty state" :columns="['Listing', 'Reported']" empty="No reports are awaiting review." />
+                <p class="text-foreground/70 mt-2 font-mono text-xs uppercase">empty="…"</p>
+            </div>
+        </div>
+    </section>
+
     {{-- Messages --}}
     <section class="mt-12" aria-labelledby="messages-title">
         <h2 id="messages-title" class="text-xl font-semibold">Messages</h2>
