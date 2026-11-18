@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\AdminHomeController;
 use App\Http\Controllers\AttachmentInfoController;
+use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\AdminLogoutController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -18,6 +21,9 @@ Route::get('/market', MarketController::class)->name('market');
 Route::get('/listings/{listing}', ListingController::class)->whereNumber('listing')->name('listings.show');
 Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
 Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
+
+// Reference of the shared Blade components. Public for now.
+Route::view('/system-design', 'pages.system-design')->name('system-design');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -38,4 +44,24 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+// Administration.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::redirect('/', '/admin/login')->name('index');
+
+    Route::controller(AdminLoginController::class)->group(function () {
+        Route::get('/login', 'showLoginForm')->name('login');
+        Route::post('/login', 'authenticate');
+    });
+
+    Route::middleware('auth:admin')->group(function () {
+        Route::get('/home', AdminHomeController::class)->name('home');
+
+        // Not built yet: named so the admin menu links them, 404 until they exist.
+        Route::get('/users', fn () => abort(404))->name('users');
+        Route::get('/listings', fn () => abort(404))->name('listings');
+        Route::get('/reports', fn () => abort(404))->name('reports');
+        Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
+    });
 });
