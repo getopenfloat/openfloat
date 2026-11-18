@@ -3,6 +3,8 @@
     (styles: .navbar-menu in app.css, toggling: resources/js/navbar.js).
     Props: links (route name => label), home (route the logo goes to).
 --}}
+@use('Illuminate\Support\Str')
+
 @props(['links' => [], 'home' => 'landing'])
 
 @php
@@ -37,10 +39,8 @@
                     class="max-md:border-border flex gap-3 max-md:mt-4 max-md:flex-col max-md:border-t max-md:pt-3 md:flex-1 md:items-center">
                     <nav class="flex gap-1 max-md:flex-col" aria-label="Main">
                         @foreach ($links as $route => $label)
-                            <a @class([
-                                'btn btn-ghost btn-sm',
-                                'bg-background' => request()->routeIs($route),
-                            ]) href="{{ route($route) }}"
+                            {{-- The highlight comes from .btn-ghost[aria-current='page'] in app.css. --}}
+                            <a class="btn btn-ghost btn-sm" href="{{ route($route) }}"
                                 @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
                     </nav>
@@ -69,20 +69,49 @@
                         @endguest
 
                         @auth
-                            @unless ($isAdmin)
-                                <button class="btn btn-ghost btn-sm btn-square" type="button" aria-label="Notifications">
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                                        <path d="M10 21h4" />
-                                    </svg>
-                                    <span class="md:hidden">Notifications</span>
-                                </button>
-                            @endunless
-                            <form method="POST" action="{{ route($isAdmin ? 'admin.logout' : 'logout') }}">
-                                @csrf
-                                <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
-                            </form>
+                            @if ($isAdmin)
+                                <form method="POST" action="{{ route('admin.logout') }}">
+                                    @csrf
+                                    <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
+                                </form>
+                            @else
+                                <x-notifications-popover />
+                                <div class="relative" data-dropdown>
+                                    <button class="btn btn-ghost btn-sm" type="button" data-dropdown-trigger
+                                        aria-label="Account menu" aria-expanded="false" aria-controls="account-panel">
+                                        @if (auth()->user()->hasProfilePicture())
+                                            <img class="block size-7 shrink-0 rounded-full object-cover"
+                                                src="{{ auth()->user()->picture }}" alt="" width="28"
+                                                height="28" referrerpolicy="no-referrer">
+                                        @else
+                                            <span
+                                                class="bg-primary/15 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                                                aria-hidden="true">
+                                                {{ Str::upper(Str::substr(auth()->user()->display_name, 0, 1)) }}
+                                            </span>
+                                        @endif
+                                        <span class="md:hidden">Account</span>
+                                        <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                                            aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6" />
+                                        </svg>
+                                    </button>
+                                    <div class="absolute right-0 top-full z-50 w-48 pt-2" id="account-panel"
+                                        data-dropdown-panel hidden>
+                                        <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
+                                            <a class="btn btn-ghost btn-sm w-full justify-start"
+                                                href="{{ route('profile.show', auth()->user()) }}">My profile</a>
+                                            <form class="border-border mt-1 border-t pt-1" method="POST"
+                                                action="{{ route('logout') }}">
+                                                @csrf
+                                                <button class="btn btn-ghost btn-sm w-full justify-start"
+                                                    type="submit">Logout</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                         @endauth
                     </nav>
                 </div>

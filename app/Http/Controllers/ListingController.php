@@ -13,6 +13,7 @@ class ListingController extends Controller
         abort_if($listing->state === ListingState::Draft || $listing->deleted_at !== null, 404);
 
         $listing->load([
+            'seller',
             'leadingBid',
             'snapshot.instance.variant.item.rarity',
             'snapshot.instance.variant.item.category.parent',

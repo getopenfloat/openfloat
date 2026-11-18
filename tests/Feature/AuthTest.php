@@ -16,7 +16,7 @@ class AuthTest extends TestCase
             'password' => 'openfloat',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/profile/1');
         $this->assertAuthenticatedAs(
             User::where('email', 'ada@example.com')->first(),
         );
@@ -30,6 +30,19 @@ class AuthTest extends TestCase
         ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
+    }
+
+    public function test_login_redirects_to_profile_even_with_a_previous_intended_destination(): void
+    {
+        $this->withSession(['url.intended' => url('/market')])->post('/login', [
+            'email' => 'bruno@example.com',
+            'password' => 'openfloat',
+        ])->assertRedirect('/profile/2');
+    }
+
+    public function test_signed_in_users_visiting_login_are_redirected_to_their_profile(): void
+    {
+        $this->actingAs(User::findOrFail(2))->get('/login')->assertRedirect('/profile/2');
     }
 
     public function test_registration_normalises_email_and_signs_in_the_new_account(): void

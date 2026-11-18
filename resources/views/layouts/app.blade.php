@@ -34,7 +34,7 @@
 
     {{-- Layouts that extend this one (e.g. layouts/admin) can replace the navbar and footer. --}}
     @section('navbar')
-        <x-navbar :links="['market' => 'Market']" />
+        <x-navbar :links="['market' => 'Market', 'skin-guide' => 'Skin guide']" />
     @show
 
     <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-12 sm:py-16">
@@ -46,9 +46,39 @@
     </main>
 
     @section('footer')
-        <footer class="border-border bg-card border-t py-6 text-sm">
-            <div class="mx-auto max-w-6xl px-6">
-                OpenFloat, LBAW 2026/27, Group 2621.
+        <footer class="border-border bg-card border-t text-sm">
+            <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <a class="inline-block" href="{{ route('landing') }}">
+                        <img class="h-8 w-auto dark:hidden" src="{{ asset('images/logo-full.png') }}" alt="OpenFloat logo"
+                            width="384" height="95">
+                        <img class="hidden h-8 w-auto dark:block" src="{{ asset('images/logo-full-dark.svg') }}"
+                            alt="OpenFloat logo dark" width="384" height="95">
+                    </a>
+                    <p class="text-foreground-muted mt-4 max-w-xs">Buy, sell and auction Counter-Strike 2
+                        items.</p>
+                    <p class="text-foreground-muted/70 mt-4 text-xs">LBAW 2026/27 · Group 2621</p>
+                </div>
+
+                <nav>
+                    <h2 class="font-semibold">Explore</h2>
+                    <ul class="text-foreground-muted mt-4 space-y-3">
+                        <li><a class="hover:text-foreground hover:underline" href="{{ route('landing') }}">Home</a></li>
+                        <li><a class="hover:text-foreground hover:underline" href="{{ route('market') }}">Market</a></li>
+                        <li><a class="hover:text-foreground hover:underline" href="{{ route('skin-guide') }}">Skin
+                                guide</a></li>
+                    </ul>
+                </nav>
+
+                <nav>
+                    <h2 class="font-semibold">Project</h2>
+                    <ul class="text-foreground-muted mt-4 space-y-3">
+                        <li><a class="hover:text-foreground hover:underline"
+                                href="https://github.com/getopenfloat/openfloat">Source code</a></li>
+                        <li><a class="hover:text-foreground hover:underline"
+                                href="https://gitlab.up.pt/lbaw/lbaw2627/lbaw2621/-/wikis/home">Project wiki</a></li>
+                    </ul>
+                </nav>
             </div>
         </footer>
     @show

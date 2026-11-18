@@ -11,10 +11,12 @@ use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MarketController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Public landing page.
 Route::get('/', LandingController::class)->name('landing');
+Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::get('/market', MarketController::class)->name('market');
 Route::get('/listings/{listing}', ListingController::class)->whereNumber('listing')->name('listings.show');
 Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
@@ -22,6 +24,12 @@ Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listi
 
 // Reference of the shared Blade components. Public for now.
 Route::view('/system-design', 'pages.system-design')->name('system-design');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
+Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
 
 // Authentication.
 Route::controller(LoginController::class)->group(function () {
