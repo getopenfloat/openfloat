@@ -104,6 +104,22 @@
     .btn-square.btn-xs {
         @apply size-6;
     }
+    /* Header menu on small screens (<x-navbar>): slides open via grid rows 0fr -> 1fr,
+       invisible while closed so its links can't be tabbed to. Buttons become full-width rows. */
+    @media (width < 48rem) {
+        .navbar-menu {
+            @apply invisible grid basis-full grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none;
+        }
+        .navbar-menu[data-open] {
+            @apply visible grid-rows-[1fr] opacity-100;
+        }
+        .navbar-menu .btn {
+            @apply h-auto w-full justify-start px-3 py-3 text-base;
+        }
+        .navbar-menu .btn-ghost[aria-current='page'] {
+            @apply bg-background;
+        }
+    }
     .input {
         @apply rounded-lg border border-input bg-card px-3 py-2 text-foreground;
     }
