@@ -20,6 +20,9 @@ Route::get('/listings/{listing}', ListingController::class)->whereNumber('listin
 Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
 Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
 
+// Reference of the shared Blade components. Public for now.
+Route::view('/system-design', 'pages.system-design')->name('system-design');
+
 // Authentication.
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
@@ -37,6 +40,8 @@ Route::controller(RegisterController::class)->group(function () {
 
 // Administration.
 Route::prefix('admin')->name('admin.')->group(function () {
+    Route::redirect('/', '/admin/login')->name('index');
+
     Route::controller(AdminLoginController::class)->group(function () {
         Route::get('/login', 'showLoginForm')->name('login');
         Route::post('/login', 'authenticate');
