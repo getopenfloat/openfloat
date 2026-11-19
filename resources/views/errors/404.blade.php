@@ -1,4 +1,13 @@
-@extends('layouts.app')
+@php
+    // Admin 404s (e.g. /admin/users) keep the admin layout and link back into the admin area.
+    $isAdmin = request()->is('admin/*') && auth('admin')->check();
+    $home = route($isAdmin ? 'admin.home' : 'landing');
+
+    // "Go back" returns to the page that linked here; without one (URL typed directly), it goes home.
+    $back = request()->headers->get('referer', $home);
+@endphp
+
+@extends($isAdmin ? 'layouts.admin' : 'layouts.app')
 
 @section('title', 'Page not found | OpenFloat')
 
@@ -15,9 +24,12 @@
         </p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a class="btn btn-primary" href="{{ route('market') }}">Explore the
-                market</a>
-            <a class="btn btn-secondary" href="{{ route('landing') }}">Back to home</a>
+            <a class="btn btn-primary" href="{{ $back }}">Go back</a>
+            @if ($isAdmin)
+                <a class="btn btn-secondary" href="{{ $home }}">Admin home</a>
+            @else
+                <a class="btn btn-secondary" href="{{ route('market') }}">Explore the market</a>
+            @endif
         </div>
     </section>
 @endsection
