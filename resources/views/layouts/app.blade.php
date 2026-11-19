@@ -75,6 +75,8 @@
                     <ul class="text-foreground-muted mt-4 space-y-3">
                         <li><a class="hover:text-foreground hover:underline"
                                 href="https://github.com/getopenfloat/openfloat">Source code</a></li>
+                        <li><a class="hover:text-foreground hover:underline" href="{{ route('about') }}">About</a></li>
+                        <li><a class="hover:text-foreground hover:underline" href="{{ route('contact') }}">Contact</a></li>
                         <li><a class="hover:text-foreground hover:underline"
                                 href="https://gitlab.up.pt/lbaw/lbaw2627/lbaw2621/-/wikis/home">Project wiki</a></li>
                     </ul>
