@@ -1,0 +1,1343 @@
+# yaml-language-server: $schema=https://spec.openapis.org/oas/3.0/schema/2024-10-18
+openapi: 3.0.0
+info:
+  title: 'LBAW OpenFloat Web API'
+  version: 1.0.0
+servers:
+  - url: http://lbaw.fe.up.pt
+    description: Production server
+externalDocs:
+  description: Read the full documentation here.
+  url: https://gitlab.up.pt/lbaw/lbaw2627/lbaw2621/-/wikis/home
+tags:
+  - name: m01-authentication
+    description: User registration, sign-in, sign-out and account recovery.
+  - name: m02-marketplace
+    description: Browsing, searching and viewing marketplace listings and public pages.
+  - name: m03-trading
+    description: Inventory, listings, bids, purchases and transaction-related actions.
+  - name: m04-user-account
+    description: Profile, settings, credit and notifications.
+  - name: m05-administration
+    description: User management, listing moderation and reports.
+paths:
+  /login:
+    get:
+      tags:
+        - m01-authentication
+      summary: User login page
+      description: 'Display the shared login page for users and administrators. Access: PUB.'
+      responses:
+        '200':
+          description: Login page displayed successfully
+        '302':
+          description: Redirect to application page
+    post:
+      tags:
+        - m01-authentication
+      summary: User login
+      description: 'Authenticate a user or administrator through the shared sign-in form. Administrator accounts remain independent of marketplace user accounts. Access: PUB.'
+      requestBody:
+        description: User credentials
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - email
+                - password
+      responses:
+        '200':
+          description: Login successful
+        '302':
+          description: Redirect to application page
+        '401':
+          description: Invalid credentials
+  /register:
+    get:
+      tags:
+        - m01-authentication
+      summary: User registration page
+      description: Display the registration page for a new user.
+      responses:
+        '200':
+          description: Registration page displayed successfully
+        '302':
+          description: Redirect to application page
+    post:
+      tags:
+        - m01-authentication
+      summary: User registration
+      description: Register a new user and create an account.
+      requestBody:
+        description: User registration details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                confirm_password:
+                  type: string
+              required:
+                - display_name
+                - email
+                - password
+                - confirm_password
+      responses:
+        '201':
+          description: Registration successful
+        '400':
+          description: Invalid registration details
+        '409':
+          description: Email already in use
+
+  /logout:
+    post:
+      tags:
+        - m01-authentication
+      summary: User logout
+      description: 'End the current authenticated user or administrator session. Access: USR, ADM.'
+      responses:
+        '200':
+          description: Logout successful
+        '302':
+          description: Redirect to login page
+
+  /password/setup/{token}:
+    get:
+      tags:
+        - m01-authentication
+      summary: Password setup page
+      description: Display the password setup page for a user with a valid token.
+      parameters:
+        - name: token
+          in: path
+          description: Token for password setup
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Password setup page displayed successfully
+        '400':
+          description: Invalid or expired token
+    post:
+      tags:
+        - m01-authentication
+      summary: Password setup
+      description: Set up a new password for a user with a valid token.
+      parameters:
+        - name: token
+          in: path
+          description: Token for password setup
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: New password details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                confirm_password:
+                  type: string
+              required:
+                - password
+                - confirm_password
+      responses:
+        '200':
+          description: Password setup successful
+        '400':
+          description: Invalid or expired token
+
+  # Password reset and recovery are NOT covered by the prototype
+
+  /:
+    get:
+      tags:
+        - m02-marketplace
+      summary: Home page
+      description: Display the home page with featured listings, information about OpenFloat and some statistics.
+      responses:
+        '200':
+          description: Home page displayed successfully
+
+  /market:
+    get:
+      tags:
+        - m02-marketplace
+      summary: Marketplace page
+      description: Display the marketplace page with listings, search and filter options.
+      responses:
+        '200':
+          description: Marketplace page displayed successfully
+      parameters:
+        - name: query
+          in: query
+          description: Search query for listings. By default interpreted as semantic search but can also be full-text search.
+          required: false
+          schema:
+            type: string
+        - name: fulltext
+          in: query
+          description: If true, the search query is interpreted as full-text search. Otherwise, it is interpreted as semantic search.
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - name: kind
+          in: query
+          description: Filter listings by kind. Can be one of "auction", "fixed-price". By default it's all.
+          required: false
+          schema:
+            type: string
+            enum:
+              - auction
+              - fixed-price
+        - name: category
+          in: query
+          description: Category path, e.g. weapons, weapons/rifles or weapons/rifles/ak47.
+          required: false
+          schema:
+            type: string
+        - name: min_price
+          in: query
+          description: Minimum listing price.
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+        - name: max_price
+          in: query
+          description: Maximum listing price.
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+        - name: edition
+          in: query
+          description: Filter listings by edition.
+          style: form
+          explode: false
+          required: false
+          schema:
+            type: array
+            enum:
+              - normal
+              - stattrak
+              - souvenir
+              - genuine
+        - name: min_float
+          in: query
+          description: Minimum listing float value.
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            maximum: 1
+        - name: max_float
+          in: query
+          description: Maximum listing float value.
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            maximum: 1
+        - name: pattern_seed
+          in: query
+          description: Filter listings by pattern seed.
+          style: form
+          explode: false
+          required: false
+          schema:
+            type: array
+            items:
+              type: integer
+              minimum: 1
+              maximum: 1000
+        - name: rarity
+          in: query
+          description: Filter listings by rarity. By default it's all.
+          style: form
+          explode: false
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: collection
+          in: query
+          description: Filter listings by collection. Can be multiple.
+          required: false
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: Sort listings by a field.
+          required: false
+          schema:
+            type: string
+            enum:
+              - relevance
+              - price_asc
+              - price_desc
+              - float_asc
+              - float_desc
+              - newest
+              - deadline
+        - name: page
+          in: query
+          description: Page number for pagination. By default it's 1.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+  /listings/{id}:
+    get:
+      tags:
+        - m02-marketplace
+      summary: Listing page
+      description: Display the listing page with details, images, and actions.
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Listing page displayed successfully
+        '404':
+          description: Listing not found
+    patch:
+      tags:
+        - m03-trading
+      operationId: R309
+      summary: 'R309: Update listing'
+      description: 'Update a listing owned by the current user. Drafts can change title, description, price and deadline. An active listing can only change title, description and price, and only while it has no bids or purchase and its auction deadline has not passed. The posted deadline and the sale kind can never be edited. Access: OWN.'
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+                description:
+                  type: string
+                price:
+                  type: number
+                  format: double
+                  multipleOf: 0.01
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Starting price (USD).
+                deadline:
+                  type: string
+                  format: date-time
+                  description: Auction deadline, in the future. Only editable while the listing is a draft.
+      responses:
+        '302':
+          description: Redirect to the listing after updating it.
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: The listing is not owned by the current user, or the account cannot trade.
+        '404':
+          description: Listing not found.
+        '409':
+          description: The listing can no longer be edited (it has bids or a purchase, has ended, was stopped or was removed).
+        '422':
+          description: Validation error.
+    delete:
+      tags:
+        - m03-trading
+      operationId: R310
+      summary: 'R310: Remove listing'
+      description: 'Remove an unsold listing owned by the current user that has no bids or purchase. An active listing is first stopped as withdrawn by the seller; the listing is kept in history but no longer shown. Access: OWN.'
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '302':
+          description: Redirect to My listings after removing the listing.
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: The listing is not owned by the current user.
+        '404':
+          description: Listing not found.
+        '409':
+          description: The listing has bids or a purchase and cannot be removed.
+  '/api/listings/{id}/bids':
+    get:
+      tags:
+        - m02-marketplace
+      operationId: R204
+      summary: 'R204: Auction bids API'
+      description: 'Return the public bid history of an auction, newest first. Bidders from closed accounts appear as Deleted user. Access: PUB.'
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Auction bid history.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bid'
+        '404':
+          description: Listing not found, not an auction, or a draft the current user cannot see.
+  '/inventory':
+    get:
+      tags:
+        - m03-trading
+      operationId: R301
+      summary: 'R301: View inventory'
+      description: 'Show the items owned by the current user and their OpenFloat sale status. Access: USR.'
+      parameters:
+        - name: query
+          in: query
+          description: Item name search text.
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          description: Category path using category codes, e.g. weapon/rifles. Includes all subcategories.
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Sale status. Available means not listed and not sold; listed means it has an active listing; sold means it was sold on OpenFloat. Omitted means all items.
+          required: false
+          schema:
+            type: string
+            enum:
+              - available
+              - listed
+              - sold
+      responses:
+        '200':
+          description: Inventory page displayed successfully
+    post:
+      tags:
+        - m03-trading
+      operationId: R304
+      summary: 'R304: Add inventory item'
+      description: "Add a catalogue item to the current user's local inventory. The float value and pattern seed are generated automatically where applicable. Access: USR."
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                variant_id:
+                  type: integer
+                  format: int64
+                  description: Catalogue item variant ID (the id returned by R303).
+              required:
+                - variant_id
+      responses:
+        '302':
+          description: Redirect to the inventory after adding the item.
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: The account cannot trade (blocked or closed).
+        '422':
+          description: Validation error, e.g. unknown catalogue variant.
+  '/inventory/new':
+    get:
+      tags:
+        - m03-trading
+      operationId: R302
+      summary: 'R302: New item page'
+      description: 'Show the catalogue search page used to add an item to the inventory. Access: USR.'
+      responses:
+        '200':
+          description: New item page displayed successfully
+  '/api/catalogue/items':
+    get:
+      tags:
+        - m03-trading
+      operationId: R303
+      summary: 'R303: Catalogue search API'
+      description: 'Search the catalogue by item name, returning one entry per item edition, for adding items to the inventory. Access: USR.'
+      parameters:
+        - name: query
+          in: query
+          description: Catalogue search text.
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: Result page number. Each page holds a fixed number of items.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Matching catalogue items.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CatalogueItem'
+        '401':
+          description: The user is not signed in.
+  '/my-listings':
+    get:
+      tags:
+        - m03-trading
+      operationId: R305
+      summary: 'R305: My listings page'
+      description: "Show the current user's drafts and published listings. Removed listings are not shown. Access: USR."
+      responses:
+        '200':
+          description: My listings page displayed successfully
+  '/listings/create/{item}':
+    get:
+      tags:
+        - m03-trading
+      operationId: R306
+      summary: 'R306: Create listing page'
+      description: 'Show the auction draft form for an inventory item owned by the current user. Access: OWN.'
+      parameters:
+        - name: item
+          in: path
+          description: Inventory item ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Create listing page displayed successfully
+        '403':
+          description: The inventory item is not owned by the current user, or the account cannot trade.
+        '404':
+          description: Inventory item not found.
+        '409':
+          description: The item is unavailable (already sold).
+  '/listings':
+    post:
+      tags:
+        - m03-trading
+      operationId: R307
+      summary: 'R307: Create auction draft'
+      description: "Save a new auction listing as a draft for an inventory item owned by the current user. The draft keeps a sealed copy of the item's properties and attachments. Price and deadline may be omitted until publishing. Access: OWN."
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                item_instance_id:
+                  type: integer
+                  format: int64
+                  description: Inventory item ID.
+                title:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+                description:
+                  type: string
+                price:
+                  type: number
+                  format: double
+                  multipleOf: 0.01
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Starting price (USD).
+                deadline:
+                  type: string
+                  format: date-time
+                  description: Auction deadline, in the future.
+              required:
+                - item_instance_id
+      responses:
+        '302':
+          description: Redirect to the newly created draft.
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: The inventory item is not owned by the current user, or the account cannot trade.
+        '409':
+          description: The item is unavailable (already sold).
+        '422':
+          description: Validation error.
+  '/listings/{id}/edit':
+    get:
+      tags:
+        - m03-trading
+      operationId: R308
+      summary: 'R308: Edit listing page'
+      description: 'Show the editor for an editable listing owned by the current user. Access: OWN.'
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Edit listing page displayed successfully
+        '403':
+          description: The listing is not owned by the current user.
+        '404':
+          description: Listing not found.
+        '409':
+          description: The listing can no longer be edited.
+  '/listings/{id}/publish':
+    post:
+      tags:
+        - m03-trading
+      operationId: R311
+      summary: 'R311: Publish listing'
+      description: 'Publish a draft owned by the current user. Requires a title, a positive price, a future deadline, an available item with no other active listing, and an item unchanged since the draft was saved. Access: OWN.'
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '302':
+          description: Redirect to the published listing.
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: The listing is not owned by the current user, or the account cannot trade.
+        '404':
+          description: Listing not found.
+        '409':
+          description: The listing is not a draft, the item is unavailable or already listed, or the item changed since the draft was saved (a new draft is needed).
+        '422':
+          description: The draft is incomplete or invalid, e.g. missing price or deadline, or the deadline is not in the future.
+  '/listings/{id}/bids':
+    post:
+      tags:
+        - m03-trading
+      operationId: R312
+      summary: 'R312: Place bid'
+      description: 'Place a bid on an active auction. The amount must be at least the starting price for the first bid, or at least USD 1 above the highest bid, and the user must have enough available credit. A bid in the last 15 minutes extends the deadline by 30 minutes. Access: USR.'
+      parameters:
+        - name: id
+          in: path
+          description: Listing ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  format: double
+                  multipleOf: 0.01
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Bid amount (USD).
+              required:
+                - amount
+      responses:
+        '302':
+          description: Redirect to the listing after an accepted bid.
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: The user is the seller or the account cannot trade.
+        '404':
+          description: Listing not found.
+        '409':
+          description: The auction is not accepting bids (not active or past its deadline), or the user already has the highest bid.
+        '422':
+          description: The bid is invalid, below the minimum, or exceeds the user's available credit.
+  /admin:
+    get:
+      tags:
+        - m05-administration
+      operationId: R504
+      summary: 'R504: Administrator overview'
+      description: 'Show the administration overview. Administrators authenticate through the shared /login form and end their session through /logout. Access: ADM.'
+      responses:
+        '200':
+          description: Show the administration overview.
+
+  /admin/users:
+    get:
+      tags:
+        - m05-administration
+      operationId: R505
+      summary: 'R505: Find users'
+      description: 'Search and list user accounts. Access: ADM.'
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Result page number. Each page contains a fixed number of results.
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Email or display-name search text.
+      responses:
+        '200':
+          description: Show matching user accounts.
+
+    post:
+      tags:
+        - m05-administration
+      operationId: R508
+      summary: 'R508: Create user account'
+      description: 'Create a user account and issue an initial-password setup flow. Access: ADM.'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                display_name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+              required:
+                - display_name
+                - email
+      responses:
+        '302':
+          description: Redirect to the created user account.
+          headers:
+            Location:
+              schema:
+                type: string
+        '422':
+          description: Validation error.
+
+  /admin/users/create:
+    get:
+      tags:
+        - m05-administration
+      operationId: R507
+      summary: 'R507: Create user form'
+      description: 'Show the administrator user-creation form. Access: ADM.'
+      responses:
+        '200':
+          description: Show the user-creation form.
+
+  /admin/users/{id}:
+    get:
+      tags:
+        - m05-administration
+      operationId: R506
+      summary: 'R506: Inspect user'
+      description: 'Show a user account and relevant activity to an administrator. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Show the user account.
+        '404':
+          description: User not found.
+
+    patch:
+      tags:
+        - m05-administration
+      operationId: R510
+      summary: 'R510: Edit user account'
+      description: "Update a non-closed user's display name and/or email address and record the moderation reason. Supply at least one editable field. Access: ADM."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                display_name:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+                email:
+                  type: string
+                  format: email
+                  minLength: 1
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+              anyOf:
+                - required:
+                    - display_name
+                - required:
+                    - email
+      responses:
+        '302':
+          description: Redirect after updating the user.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: User not found.
+        '422':
+          description: Account state or submitted data is invalid.
+
+  /admin/users/{id}/edit:
+    get:
+      tags:
+        - m05-administration
+      operationId: R509
+      summary: 'R509: Edit user form'
+      description: 'Show the administrator user-editing form. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Show the user-editing form.
+        '404':
+          description: User not found.
+
+  /admin/users/{id}/block:
+    post:
+      tags:
+        - m05-administration
+      operationId: R511
+      summary: 'R511: Block user'
+      description: "Block a user's trading access, stop all active listings where the user is the seller or leading bidder, release their active bid reservations, and record the moderation reason while preserving history. Access: ADM."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+      responses:
+        '302':
+          description: Redirect after blocking the user.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: User not found.
+        '422':
+          description: Account state or submitted data is invalid.
+
+  /admin/users/{id}/unblock:
+    post:
+      tags:
+        - m05-administration
+      operationId: R512
+      summary: 'R512: Unblock user'
+      description: 'Restore trading access for a blocked user and record the moderation reason. Previously stopped listings remain stopped. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+      responses:
+        '302':
+          description: Redirect after unblocking the user.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: User not found.
+        '422':
+          description: Account state or submitted data is invalid.
+
+  /admin/users/{id}/close:
+    post:
+      tags:
+        - m05-administration
+      operationId: R513
+      summary: 'R513: Close user account'
+      description: 'Anonymize a user account, stop affected active listings, preserve shared trading history, and record the administrative action. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+      responses:
+        '302':
+          description: Redirect to the administrator user list after account closure.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: User not found.
+        '422':
+          description: Account cannot be closed or reason is invalid.
+
+  /admin/listings:
+    get:
+      tags:
+        - m05-administration
+      operationId: R514
+      summary: 'R514: Find listings for moderation'
+      description: 'Search and list marketplace listings, including stopped and deleted listings, for administrative inspection. Access: ADM.'
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Result page number. Each page contains a fixed number of results.
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search by listing title or identifier.
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - active
+              - ended
+              - stopped
+          description: Filter by listing state.
+        - name: deleted
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Omit to include all listings; true selects deleted listings and false selects listings that are not deleted, independently of state.
+      responses:
+        '200':
+          description: Show listings available for moderation.
+
+  /admin/listings/{id}:
+    get:
+      tags:
+        - m05-administration
+      operationId: R515
+      summary: 'R515: Inspect listing'
+      description: 'Show a listing, its seller, sale state and moderation history to an administrator. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Show the listing moderation page.
+        '404':
+          description: Listing not found.
+
+  /admin/listings/{id}/stop:
+    post:
+      tags:
+        - m05-administration
+      operationId: R516
+      summary: 'R516: Stop listing'
+      description: 'Stop an active listing for a moderation reason, release any active bid reservation, and log the action. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+      responses:
+        '302':
+          description: Redirect to the stopped listing.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: Listing not found.
+        '422':
+          description: Listing cannot be stopped or reason is invalid.
+
+  /admin/listings/{id}/redact:
+    post:
+      tags:
+        - m05-administration
+      operationId: R517
+      summary: 'R517: Redact listing text'
+      description: 'Clear the listing description without changing the price, bids or purchase history, and record the moderation reason. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+      responses:
+        '302':
+          description: Redirect to the redacted listing.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: Listing not found.
+        '422':
+          description: Listing cannot be redacted or reason is invalid.
+
+  /admin/reports:
+    get:
+      tags:
+        - m05-administration
+      operationId: R518
+      summary: 'R518: Find listing reports'
+      description: 'Show listing reports awaiting review or previously decided. Access: ADM.'
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Result page number. Each page contains a fixed number of results.
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - open
+              - resolved
+              - dismissed
+          description: Filter reports by their moderation state.
+      responses:
+        '200':
+          description: Show listing reports.
+
+  /admin/reports/{id}:
+    get:
+      tags:
+        - m05-administration
+      operationId: R519
+      summary: 'R519: Inspect listing report'
+      description: 'Show the report, reported listing, reason and previous review decision. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Show the report review page.
+        '404':
+          description: Report not found.
+
+  /admin/reports/{id}/review:
+    post:
+      tags:
+        - m05-administration
+      operationId: R520
+      summary: 'R520: Review listing report'
+      description: 'Resolve or dismiss an open listing report, save the reviewer and decision reason, and create a moderation audit record. Access: ADM.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                    - resolved
+                    - dismissed
+                decision_reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - decision
+                - decision_reason
+      responses:
+        '302':
+          description: Redirect to the reviewed report.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: Report not found.
+        '422':
+          description: Report is not open or review data is invalid.
+
+  /admin/ratings/{purchase_id}/redact:
+    post:
+      tags:
+        - m05-administration
+      operationId: R521
+      summary: 'R521: Redact seller rating'
+      description: 'Remove a seller rating comment while preserving its score, associated purchase, and rating history, and record the moderation action. Access: ADM.'
+      parameters:
+        - name: purchase_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: The purchase identifier, which is also the seller rating primary key.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+              required:
+                - reason
+      responses:
+        '302':
+          description: Redirect after redacting the rating comment.
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          description: Seller rating not found.
+        '422':
+          description: Rating cannot be redacted or reason is invalid.
+
+components:
+  schemas:
+    Bid:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        bidder:
+          type: string
+          description: Bidder display name.
+        amount:
+          type: number
+          format: double
+        placed_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - bidder
+        - amount
+        - placed_at
+    CatalogueItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Catalogue item variant ID, as expected by R304.
+        name:
+          type: string
+        edition:
+          type: string
+          enum:
+            - normal
+            - stattrak
+            - souvenir
+            - genuine
+        image:
+          type: string
+          nullable: true
+        category:
+          type: string
+          description: Category label shown next to the item.
+        rarity:
+          type: string
+          nullable: true
+      required:
+        - id
+        - name
+        - edition
+        - category
