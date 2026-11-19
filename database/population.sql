@@ -86,6 +86,29 @@ SELECT publish_listing(2, 6);
 SELECT create_listing_draft(3, 7, 'fixed_price', 'USP-S Kill Confirmed', 200);
 SELECT publish_listing(3, 7);
 
+-- More auctions with longer deadlines, so there is always something to bid on and follow.
+-- Bruno's instances 10 and 11: Talon Knife Slaughter and Glock-18 Umbral Rabbit.
+SELECT create_local_item(2, (
+  SELECT id FROM item_variant WHERE item_id = (
+    SELECT id FROM item WHERE catalogue_code = 'skin-39fd4dd08be3') AND edition = 'normal'));
+SELECT create_local_item(2, (
+  SELECT id FROM item_variant WHERE item_id = (
+    SELECT id FROM item WHERE catalogue_code = 'skin-99526dbb85e6') AND edition = 'normal'));
+
+-- Listings 8 to 11: auctions by Clara, Diego and Bruno.
+SELECT create_listing_draft(3, 8, 'auction', 'Sport Gloves Vice auction', 300,
+  clock_timestamp() + interval '14 days');
+SELECT publish_listing(3, 8);
+SELECT create_listing_draft(4, 9, 'auction', 'AK-47 Asiimov auction', 120,
+  clock_timestamp() + interval '7 days');
+SELECT publish_listing(4, 9);
+SELECT create_listing_draft(2, 10, 'auction', 'Talon Knife Slaughter auction', 400,
+  clock_timestamp() + interval '30 days');
+SELECT publish_listing(2, 10);
+SELECT create_listing_draft(2, 11, 'auction', 'Glock-18 Umbral Rabbit auction', 25,
+  clock_timestamp() + interval '21 days');
+SELECT publish_listing(2, 11);
+
 INSERT INTO auction_follow (user_id, listing_id) VALUES
   (2, 1), -- Bruno follows Ada's Redline auction.
   (3, 1), -- Clara follows Ada's Redline auction.
