@@ -44,7 +44,7 @@ class LoginController extends Controller
         ]);
 
         // Attempt to authenticate and log in the user.
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
 
