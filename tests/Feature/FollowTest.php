@@ -40,6 +40,19 @@ class FollowTest extends TestCase
         $this->get('/following')->assertOk()->assertSee('You are not following any auctions yet.');
     }
 
+    public function test_following_from_javascript_returns_the_new_state(): void
+    {
+        $ada = User::where('email', 'ada@example.com')->firstOrFail();
+
+        $this->actingAs($ada)->postJson('/listings/5/follow')
+            ->assertOk()
+            ->assertJson(['following' => true]);
+
+        $this->actingAs($ada)->postJson('/listings/5/follow')
+            ->assertOk()
+            ->assertJson(['following' => false]);
+    }
+
     public function test_fixed_price_listings_and_drafts_cannot_be_followed(): void
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
