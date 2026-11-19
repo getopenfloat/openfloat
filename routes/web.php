@@ -11,6 +11,7 @@ use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MarketController;
+use App\Http\Controllers\NewItemController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,8 @@ Route::view('/system-design', 'pages.system-design')->name('system-design');
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
+    Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
 });
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
 
