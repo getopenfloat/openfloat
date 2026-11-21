@@ -112,8 +112,6 @@
                                                 href="{{ route('purchases.index') }}"
                                                 @if (request()->routeIs('purchases.*')) aria-current="page" @endif>Purchases</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('inventory.new') }}">New item</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('following') }}">Following</a>
                                             <form class="border-border mt-1 border-t pt-1" method="POST"
                                                 action="{{ route('logout') }}">

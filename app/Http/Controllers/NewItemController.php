@@ -41,6 +41,6 @@ class NewItemController extends Controller
 
         $name = ItemVariant::with('item')->find($data['variant_id'])->item->name;
 
-        return back()->with('success', $name.' was added to your inventory.');
+        return redirect()->route('inventory')->with('success', $name.' was added to your inventory.');
     }
 }
