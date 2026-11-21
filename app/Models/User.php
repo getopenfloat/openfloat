@@ -110,6 +110,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class);
     }
 
+    private ?array $followedIds = null;
+
+    // Loaded once per request, so item cards do not query one by one.
+    public function follows(Listing $listing): bool
+    {
+        $this->followedIds ??= $this->followedAuctions()->pluck('listing.id')->all();
+
+        return in_array($listing->id, $this->followedIds);
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class, 'recipient_id');
