@@ -1,5 +1,9 @@
 @php
-    $events = auth()->user()->events()->with('purchase')->orderByDesc('event.id')->limit(8)->get();
+    $events = auth()->user()->events()
+        ->with(['listing.snapshot', 'listing.purchase.buyer', 'purchase.buyer', 'purchase.listing.snapshot'])
+        ->orderByDesc('event.id')
+        ->limit(8)
+        ->get();
     $unreadCount = auth()->user()->notifications()->whereNull('read_at')->count();
     $snoozedUntil = auth()->user()->notificationSettings?->snoozed_until;
     $snoozed = $snoozedUntil?->isFuture() ?? false;
@@ -44,10 +48,10 @@
                         @if ($listingId)
                             {{-- Stretched over the whole item, so the summary and time are clickable. --}}
                             <a class="absolute inset-0" href="{{ route('listings.show', $listingId) }}"
-                                aria-label="{{ $event->summary }}"></a>
+                                aria-label="{{ $event->message(auth()->user()) }}"></a>
                         @endif
                         <p class="{{ $event->pivot->read_at ? 'text-foreground/60' : 'font-medium' }} text-sm">
-                            {{ $event->summary }}</p>
+                            {{ $event->message(auth()->user()) }}</p>
                         <time class="text-foreground/60 mt-1 block text-xs"
                             datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->diffForHumans() }}</time>
                         @unless ($event->pivot->read_at)

@@ -24,6 +24,26 @@ class Event extends Model
         ];
     }
 
+    // The database only stores the kind, so the text is built here for whoever reads it.
+    public function message(User $reader): string
+    {
+        $purchase = $this->purchase ?? $this->listing?->purchase;
+        $listing = $this->listing ?? $purchase?->listing;
+        $item = $listing?->snapshot?->observed_name ?? 'An item';
+        $price = $purchase ? number_format((float) $purchase->amount, 2).' credits' : '';
+        $buyer = $purchase && (int) $purchase->buyer_id === (int) $reader->id ? 'you' : $purchase?->buyer->display_name;
+
+        return match ($this->kind) {
+            NotificationKind::NewBid => "New bid on {$item}.",
+            NotificationKind::Ending => "{$item} ends in less than 15 minutes.",
+            NotificationKind::Ended => $purchase ? "{$item} ended. Won by {$buyer} for {$price}." : "{$item} ended without bids.",
+            NotificationKind::Winner => $buyer === 'you' ? "You won {$item} for {$price}." : "{$item} was won by {$buyer} for {$price}.",
+            NotificationKind::Deleted => "{$item} was deleted.",
+            NotificationKind::Stopped => "{$item} was stopped.",
+            NotificationKind::Purchase => $buyer === 'you' ? "You bought {$item} for {$price}." : "{$buyer} bought your {$item} for {$price}.",
+        };
+    }
+
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class, 'listing_id');

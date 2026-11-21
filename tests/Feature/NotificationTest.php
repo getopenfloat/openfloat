@@ -37,6 +37,15 @@ class NotificationTest extends TestCase
         $this->assertFalse($bruno->notifications()->whereNull('read_at')->exists());
     }
 
+    public function test_notifications_are_shown_as_sentences(): void
+    {
+        $bruno = User::where('email', 'bruno@example.com')->firstOrFail();
+
+        $this->actingAs($bruno)->get('/market')->assertOk()
+            ->assertDontSee('new_bid')
+            ->assertDontSee('Sale completed');
+    }
+
     public function test_users_can_snooze_and_resume_notifications(): void
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
