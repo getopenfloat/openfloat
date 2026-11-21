@@ -3,7 +3,10 @@
 @section('title', 'Inventory | OpenFloat')
 
 @section('content')
-    <h1 class="mb-3 text-3xl font-bold">Inventory</h1>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-3xl font-bold">Inventory</h1>
+        <a class="btn btn-primary btn-sm" href="{{ route('inventory.new') }}">New item</a>
+    </div>
     <p class="text-foreground/60 mb-3">Manage your items and create listings for the marketplace.</p>
 
     <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
