@@ -17,6 +17,7 @@ function setActiveDropdown(dropdown) {
         dropdown
             .querySelector('[data-dropdown-trigger]')
             .setAttribute('aria-expanded', 'true');
+        dropdown.dispatchEvent(new Event('dropdown-open'));
     }
 }
 
