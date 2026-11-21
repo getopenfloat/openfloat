@@ -1,7 +1,7 @@
 @extends('errors.minimal')
 
 @section('title', 'Page not found | OpenFloat')
-@section('message', 'This page is in camouflage 🫣')
+@section('message', 'This page is camouflaged 🫣')
 @section('description', "We couldn't find the page you're looking for. Let's get you back to shopping for some skins.")
 
 @section('image')
