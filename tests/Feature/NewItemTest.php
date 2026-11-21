@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SpecialVariant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -31,11 +32,16 @@ class NewItemTest extends TestCase
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
 
-        $this->actingAs($ada)->get('/inventory/new?query=asiimov')
+        $response = $this->actingAs($ada)->get('/inventory/new?query=asiimov')
             ->assertOk()
-            ->assertSee('AK-47 | Asiimov')
-            ->assertSee('StatTrak™')
-            ->assertDontSee('AK-47 | Redline');
+            ->assertSee('AK-47 | Asiimov');
+
+        $variants = $response->viewData('variants')->getCollection();
+        $asiimovEditions = $variants->where('item.name', 'AK-47 | Asiimov')->pluck('edition');
+
+        $this->assertContains(SpecialVariant::Normal, $asiimovEditions);
+        $this->assertContains(SpecialVariant::StatTrak, $asiimovEditions);
+        $this->assertNotContains('AK-47 | Redline', $variants->pluck('item.name'));
     }
 
     public function test_adding_an_item_generates_its_float_and_pattern(): void
