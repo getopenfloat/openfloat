@@ -10,11 +10,12 @@ class ListingController extends Controller
 {
     public function __invoke(Listing $listing): View
     {
-        abort_if($listing->state === ListingState::Draft || $listing->deleted_at !== null, 404);
+        abort_if($listing->state === ListingState::Draft, 404);
 
         $listing->load([
             'seller',
             'leadingBid',
+            'purchase.buyer',
             'snapshot.instance.variant.item.rarity',
             'snapshot.instance.variant.item.category.parent',
             'snapshot.attachments.variant.item.category',

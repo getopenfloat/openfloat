@@ -1,7 +1,7 @@
 // We should just use HTMX for this...
 
 // Adapted from https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
-const initialized = new Set();
+const initialized = new WeakSet();
 
 export function initializeRemotePopovers() {
     document.querySelectorAll('[data-remote-popover]').forEach((element) => {

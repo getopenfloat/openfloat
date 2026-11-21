@@ -910,6 +910,33 @@ $$;
 CREATE TRIGGER listing_search_update AFTER INSERT OR UPDATE OF snapshot_id, title, description ON listing
   FOR EACH ROW EXECUTE FUNCTION update_listing_search_document ();
 
+-- Wake connected listing feeds after commit, carrying only the affected listing ID.
+CREATE FUNCTION notify_listing_feed () RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE target bigint;
+BEGIN
+  IF TG_TABLE_NAME = 'listing' THEN
+    IF TG_OP = 'DELETE' THEN target := OLD.id;
+    ELSE target := NEW.id;
+    END IF;
+  ELSE
+    IF TG_OP = 'DELETE' THEN target := OLD.listing_id;
+    ELSE target := NEW.listing_id;
+    END IF;
+  END IF;
+  PERFORM pg_notify ('openfloat_listing_changed', target::text);
+  RETURN NULL;
+END
+$$;
+
+CREATE TRIGGER listing_feed_change AFTER UPDATE OR DELETE ON listing
+  FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
+
+CREATE TRIGGER listing_feed_bid AFTER INSERT ON bid
+  FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
+
+CREATE TRIGGER listing_feed_follow AFTER INSERT OR DELETE ON auction_follow
+  FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
+
 -- Indexes IDX01 to IDX04 (see A6).
 CREATE INDEX listing_deadline_idx ON listing (deadline, id)
 WHERE kind = 'auction' AND state = 'active';
@@ -1204,7 +1231,7 @@ BEGIN
 END
 $$;
 
--- TRAN18. Runs every minute: closes due auctions and sends the 'ending soon' notifications.
+-- TRAN18. Runs every 5 seconds: closes due auctions and sends the 'ending soon' notifications.
 CREATE FUNCTION process_due_events () RETURNS void LANGUAGE plpgsql AS $$
 DECLARE target bigint; due timestamptz;
 BEGIN

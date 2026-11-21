@@ -5,6 +5,8 @@ import './auction-countdown';
 import './profile-edit';
 import './dropdown';
 import { initializeMarketScroll } from './market-scroll';
+import { initializeLiveListings } from './listing-live';
 
 initializeRemotePopovers();
 initializeMarketScroll();
+initializeLiveListings();

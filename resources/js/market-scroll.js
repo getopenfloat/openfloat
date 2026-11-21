@@ -28,6 +28,7 @@ export function initializeMarketScroll() {
             if (!response.ok) throw new Error('Could not load listings');
             const { html, next_page_url: nextUrl } = await response.json();
             items.insertAdjacentHTML('beforeend', html);
+            items.dispatchEvent(new Event('market:loaded', { bubbles: true }));
             scrollTrigger.dataset.nextUrl = nextUrl || '';
             initializeRemotePopovers();
             updateCountdowns();
