@@ -9,8 +9,8 @@ if (draftForm) {
     const updateFields = () => {
         const isAuction = kind.value === 'auction';
         priceLabel.textContent = isAuction
-            ? 'Starting bid (USD)'
-            : 'Selling price (USD)';
+            ? 'Starting bid (credits)'
+            : 'Selling price (credits)';
         deadline.hidden = !isAuction;
         deadlineInput.disabled = !isAuction;
         deadlineInput.required = isAuction;
