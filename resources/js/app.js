@@ -7,6 +7,8 @@ import './unsaved-changes';
 import './listing-draft';
 import './dropdown';
 import { initializeMarketScroll } from './market-scroll';
+import { initializeLiveListings } from './listing-live';
 
 initializeRemotePopovers();
 initializeMarketScroll();
+initializeLiveListings();

@@ -46,10 +46,12 @@ COPY --chown=www-data:www-data public/build ./public/build
 
 # Copy configuration files into container
 # - PHP overrides (php.ini)
+# - PHP-FPM pool for the live listing feeds
 # - Nginx site config
 # - Production .env for Laravel
 # - Entrypoint script to launch php-fpm + nginx
 COPY ./etc/php/php.ini /usr/local/etc/php/conf.d/php.ini
+COPY ./etc/php/php-fpm.d/zz-live.conf /usr/local/etc/php-fpm.d/zz-live.conf
 COPY ./etc/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY .env.production /var/www/.env
 COPY docker_run.sh /docker_run.sh

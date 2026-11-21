@@ -29,7 +29,7 @@ CREATE TYPE notification_kind AS ENUM ('new_bid', 'ending', 'ended', 'deleted', 
 
 -- Accounts, preferences and the optional Steam connection.
 CREATE TABLE user_account (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, email nonempty UNIQUE CHECK (email = lower(btrim(email))), password_hash nonempty, reset_token_hash text UNIQUE,
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, email nonempty UNIQUE CHECK (email = lower(btrim(email))), password_hash nonempty, remember_token varchar(100), reset_token_hash text UNIQUE,
   reset_expires_at timestamptz, display_name nonempty NOT NULL, biography nonempty, picture nonempty,
   state account_state NOT NULL DEFAULT 'active', created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, closed_at timestamptz, CHECK ((state = 'closed') = (closed_at IS NOT NULL)),
   CHECK ((reset_token_hash IS NULL) = (reset_expires_at IS NULL)), CHECK ((state = 'closed' AND email IS NULL AND password_hash IS NULL AND reset_token_hash IS NULL AND reset_expires_at IS NULL) OR (state <> 'closed' AND email IS NOT NULL AND password_hash IS NOT NULL)), CHECK (closed_at >= created_at), CHECK (reset_expires_at >= created_at)
@@ -910,6 +910,33 @@ $$;
 CREATE TRIGGER listing_search_update AFTER INSERT OR UPDATE OF snapshot_id, title, description ON listing
   FOR EACH ROW EXECUTE FUNCTION update_listing_search_document ();
 
+-- Wake connected listing feeds after commit, carrying only the affected listing ID.
+CREATE FUNCTION notify_listing_feed () RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE target bigint;
+BEGIN
+  IF TG_TABLE_NAME = 'listing' THEN
+    IF TG_OP = 'DELETE' THEN target := OLD.id;
+    ELSE target := NEW.id;
+    END IF;
+  ELSE
+    IF TG_OP = 'DELETE' THEN target := OLD.listing_id;
+    ELSE target := NEW.listing_id;
+    END IF;
+  END IF;
+  PERFORM pg_notify ('openfloat_listing_changed', target::text);
+  RETURN NULL;
+END
+$$;
+
+CREATE TRIGGER listing_feed_change AFTER UPDATE OR DELETE ON listing
+  FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
+
+CREATE TRIGGER listing_feed_bid AFTER INSERT ON bid
+  FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
+
+CREATE TRIGGER listing_feed_follow AFTER INSERT OR DELETE ON auction_follow
+  FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
+
 -- Indexes IDX01 to IDX04 (see A6).
 CREATE INDEX listing_deadline_idx ON listing (deadline, id)
 WHERE kind = 'auction' AND state = 'active';
@@ -955,7 +982,7 @@ CREATE FUNCTION set_password (target bigint, token text, password text) RETURNS 
 LANGUAGE plpgsql AS $$
 BEGIN
   UPDATE user_account
-  SET password_hash = password, reset_token_hash = NULL, reset_expires_at = NULL
+  SET password_hash = password, remember_token = NULL, reset_token_hash = NULL, reset_expires_at = NULL
   WHERE id = target
     AND state <> 'closed'
     AND reset_token_hash = token
@@ -1186,7 +1213,7 @@ BEGIN
   -- Remove the account details while keeping its history.
   UPDATE user_account
   SET state = 'closed', closed_at = COALESCE(closed_at, clock_timestamp()), display_name = 'Deleted user',
-    email = NULL, password_hash = NULL, reset_token_hash = NULL, reset_expires_at = NULL,
+    email = NULL, password_hash = NULL, remember_token = NULL, reset_token_hash = NULL, reset_expires_at = NULL,
     biography = NULL, picture = NULL
   WHERE id = target;
   -- Remove connections, notifications and follows.
@@ -1204,7 +1231,7 @@ BEGIN
 END
 $$;
 
--- TRAN18. Runs every minute: closes due auctions and sends the 'ending soon' notifications.
+-- TRAN18. Runs every 5 seconds: closes due auctions and sends the 'ending soon' notifications.
 CREATE FUNCTION process_due_events () RETURNS void LANGUAGE plpgsql AS $$
 DECLARE target bigint; due timestamptz;
 BEGIN

@@ -60,7 +60,8 @@
                 <p class="text-foreground-muted mt-2 text-sm">Pay the asking price or join an auction. A bid in the last 15
                     minutes adds 30 more minutes, so no sniping!</p>
                 <div class="border-border mt-5 flex items-center justify-between rounded-lg border px-3 py-2 text-sm">
-                    <span><span class="text-foreground-muted">Leading bid</span> <strong>140.00 USD</strong></span>
+                    <span><span class="text-foreground-muted">Leading bid</span> <strong><x-credit amount="140.00"
+                                icon="text-primary" /></strong></span>
                     <span class="text-primary font-semibold">+30 min</span>
                 </div>
             </div>

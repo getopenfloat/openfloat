@@ -41,6 +41,7 @@ class ListingController extends Controller
         $listing->load([
             'seller',
             'leadingBid',
+            'purchase.buyer',
             ...Listing::ITEM_RELATIONS,
         ])->loadCount(['bids', 'followers']);
 
@@ -48,7 +49,7 @@ class ListingController extends Controller
             && (string) $request->user()->id === (string) $listing->seller->id
             && $listing->state === ListingState::Active
             && $listing->bids_count === 0
-            && ! $listing->purchase()->exists();
+            && $listing->purchase === null;
         $canEdit = $canWithdraw && ($listing->kind !== ListingKind::Auction || $listing->deadline->isFuture());
 
         return view('pages.listing', compact('listing', 'canWithdraw', 'canEdit'));
