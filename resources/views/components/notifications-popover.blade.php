@@ -1,5 +1,5 @@
 @php
-    $events = auth()->user()->events()->orderByDesc('event.id')->limit(8)->get();
+    $events = auth()->user()->events()->with('purchase')->orderByDesc('event.id')->limit(8)->get();
     $unreadCount = auth()->user()->notifications()->whereNull('read_at')->count();
 @endphp
 
@@ -28,7 +28,13 @@
             </h2>
             <ul class="divide-border max-h-80 divide-y overflow-y-auto">
                 @forelse ($events as $event)
-                    <li class="px-4 py-3">
+                    @php($listingId = $event->listing_id ?? $event->purchase?->listing_id)
+                    <li class="relative px-4 py-3 hover:bg-foreground/5">
+                        @if ($listingId)
+                            {{-- Stretched over the whole item, so the summary and time are clickable. --}}
+                            <a class="absolute inset-0" href="{{ route('listings.show', $listingId) }}"
+                                aria-label="{{ $event->summary }}"></a>
+                        @endif
                         <p class="{{ $event->pivot->read_at ? 'text-foreground/60' : 'font-medium' }} text-sm">
                             {{ $event->summary }}</p>
                         <time class="text-foreground/60 mt-1 block text-xs"
