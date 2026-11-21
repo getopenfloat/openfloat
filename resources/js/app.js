@@ -2,6 +2,7 @@ import { initializeRemotePopovers } from './remote-popover';
 import './theme';
 import './navbar';
 import './follow';
+import './notifications';
 import './auction-countdown';
 import './profile-edit';
 import './unsaved-changes';
