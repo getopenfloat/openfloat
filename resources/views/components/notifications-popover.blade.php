@@ -3,7 +3,8 @@
     $unreadCount = auth()->user()->notifications()->whereNull('read_at')->count();
 @endphp
 
-<div class="relative" data-dropdown>
+<div class="relative" data-dropdown data-notifications data-read-url="{{ route('notifications.read') }}"
+    data-csrf="{{ csrf_token() }}">
     <button class="btn btn-ghost btn-sm btn-square" type="button" data-dropdown-trigger
         aria-label="Notifications{{ $unreadCount ? ', ' . $unreadCount . ' unread' : '' }}" aria-expanded="false"
         aria-controls="notifications-panel">
@@ -14,7 +15,7 @@
                 <path d="M10 21h4" />
             </svg>
             @if ($unreadCount)
-                <span class="bg-primary absolute -right-0.5 -top-0.5 size-2 rounded-full"></span>
+                <span class="bg-primary absolute -right-0.5 -top-0.5 size-2 rounded-full" data-unread-dot></span>
             @endif
         </span>
         <span class="md:hidden">Notifications</span>
