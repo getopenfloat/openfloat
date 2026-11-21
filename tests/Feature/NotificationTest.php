@@ -24,6 +24,7 @@ class NotificationTest extends TestCase
     public function test_guests_are_redirected_to_sign_in(): void
     {
         $this->post('/notifications/read')->assertRedirect('/login');
+        $this->post('/notifications/snooze', ['hours' => 1])->assertRedirect('/login');
     }
 
     public function test_opening_the_panel_marks_notifications_as_read(): void
@@ -34,5 +35,25 @@ class NotificationTest extends TestCase
         $this->actingAs($bruno)->post('/notifications/read')->assertNoContent();
 
         $this->assertFalse($bruno->notifications()->whereNull('read_at')->exists());
+    }
+
+    public function test_users_can_snooze_and_resume_notifications(): void
+    {
+        $ada = User::where('email', 'ada@example.com')->firstOrFail();
+
+        $this->actingAs($ada)->from('/market')->post('/notifications/snooze', ['hours' => 8])->assertRedirect('/market');
+        $this->assertTrue($ada->notificationSettings()->first()->snoozed_until->isFuture());
+        $this->get('/market')->assertSee('Snoozed until');
+
+        $this->post('/notifications/snooze', ['hours' => 0]);
+        $this->assertNull($ada->notificationSettings()->first()->snoozed_until);
+        $this->get('/market')->assertSee('Snooze for');
+    }
+
+    public function test_only_the_offered_durations_are_accepted(): void
+    {
+        $ada = User::where('email', 'ada@example.com')->firstOrFail();
+
+        $this->actingAs($ada)->post('/notifications/snooze', ['hours' => 5])->assertSessionHasErrors('hours');
     }
 }
