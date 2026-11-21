@@ -1,6 +1,6 @@
 <p>
     @if ($minimumBuyNowPrice !== null)
-        {{ $minimumBuyNowPrice }}+ USD
+        <x-credit :amount="$minimumBuyNowPrice . '+'" />
     @else
         No instant buy listings
     @endif

@@ -2,7 +2,7 @@
     @forelse ($bids as $bid)
         <li class="flex items-center justify-between gap-4">
             <span>{{ $bid->bidder->display_name }}</span>
-            <span class="tabular-nums">{{ $bid->amount }} USD</span>
+            <x-credit :amount="$bid->amount" />
         </li>
     @empty
         <li class="opacity-60">No bids yet.</li>

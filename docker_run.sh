@@ -4,7 +4,7 @@
 #
 # This script builds Laravel's caches from the configuration in the
 # image, gives the web server write access to the runtime folders,
-# and starts both PHP-FPM (background) and Nginx (foreground).
+# and starts PHP-FPM and the scheduler (background) and Nginx (foreground).
 # -------------------------------------------------------------------
 set -euo pipefail
 
@@ -24,6 +24,9 @@ chown -R www-data:www-data storage bootstrap/cache
 
 # Start PHP-FPM in background
 php-fpm -D
+
+# Run the scheduler that closes due auctions, while restarting it if it ever stops.
+su -s /bin/sh www-data -c 'while true; do php artisan schedule:work; sleep 1; done' &
 
 # Start nginx in foreground (keeps container alive)
 exec nginx -g "daemon off;"
