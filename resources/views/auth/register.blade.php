@@ -5,9 +5,7 @@
 @section('content')
     <form method="POST" action="{{ route('register') }}">
         @csrf
-
         <x-form-fieldset legend="Create an account">
-
             <x-form-field name="display_name" label="Display name" :value="old('display_name')"
                 placeholder="The name other users will see" autocomplete="nickname" required autofocus maxlength="80" />
             <x-form-field name="email" label="Email" type="email" :value="old('email')" placeholder="you@example.com"

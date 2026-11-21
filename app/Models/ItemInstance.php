@@ -39,13 +39,7 @@ class ItemInstance extends Model
             return null;
         }
 
-        return match (true) {
-            $this->float_value < 0.07 => Exterior::FactoryNew,
-            $this->float_value < 0.15 => Exterior::MinimalWear,
-            $this->float_value < 0.38 => Exterior::FieldTested,
-            $this->float_value < 0.45 => Exterior::WellWorn,
-            default => Exterior::BattleScarred,
-        };
+        return Exterior::forFloat($this->float_value);
     }
 
     public function owner(): BelongsTo

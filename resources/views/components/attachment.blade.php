@@ -13,7 +13,7 @@
             <span class="relative block">
                 @if ($attachment->wear > 0)
                     <span
-                        class="bg-border/80 text-foreground/70 absolute right-0 top-0 z-10 h-3 rounded px-0.5 text-[8px]">{{ round($attachment->wear * 100, 2) }}%</span>
+                        class="bg-border/80 text-foreground-muted absolute right-0 top-0 z-10 h-3 rounded px-0.5 text-[8px]">{{ round($attachment->wear * 100, 2) }}%</span>
                 @endif
                 @if ($attachmentImage)
                     <img class="aspect-square w-full object-contain" src="{{ $attachmentImage }}"

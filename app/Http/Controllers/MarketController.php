@@ -3,23 +3,34 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class MarketController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View|JsonResponse
     {
+        // Adapted from https://laravel.com/docs/12.x/pagination#cursor-pagination
         $listings = Listing::activeForMarket()
+            ->select('listing.*', 'published_at as published_order')
             ->with([
                 'leadingBid',
                 ...Listing::ITEM_RELATIONS,
             ])
             ->withCount(['bids', 'followers'])
-            ->orderByDesc('published_at')
+            // Preserve timestamp precision in cursors by avoiding the published_at datetime cast.
+            ->orderByDesc('published_order')
             ->orderByDesc('id')
-            ->paginate(12);
+            ->cursorPaginate(16)
+            ->withQueryString();
 
-        abort_if($listings->currentPage() > $listings->lastPage(), 404);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'html' => view('partials.market-listings', compact('listings'))->render(),
+                'next_page_url' => $listings->nextPageUrl(),
+            ]);
+        }
 
         return view('pages.market', compact('listings'));
     }

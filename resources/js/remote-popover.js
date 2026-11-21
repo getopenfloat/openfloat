@@ -1,8 +1,12 @@
 // We should just use HTMX for this...
 
 // Adapted from https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
+const initialized = new Set();
+
 export function initializeRemotePopovers() {
     document.querySelectorAll('[data-remote-popover]').forEach((element) => {
+        if (initialized.has(element)) return;
+        initialized.add(element);
         const trigger = element.querySelector('[data-popover-trigger]');
         const panel = element.querySelector('[data-popover-panel]');
         const content = element.querySelector('[data-popover-content]');

@@ -46,7 +46,7 @@
                     @if ($variant->edition === SpecialVariant::StatTrak) class="text-orange-700 tooltip dark:text-orange-400" data-tip="This skin tracks its kills" @endif>{{ $edition }}</span>
             @endif
             @if ($subtitle)
-                <span class="text-foreground/60">{{ $subtitle }}</span>
+                <span class="text-foreground-muted">{{ $subtitle }}</span>
             @endif
         </p>
         <div class="h-42 relative flex">
@@ -55,7 +55,7 @@
                     <img class="h-full w-full object-contain" src="{{ $image }}" alt="{{ $name }}"
                         width="256" height="168" loading="lazy" decoding="async">
                 @else
-                    <span class="text-foreground/60">No image available</span>
+                    <span class="text-foreground-muted">No image available</span>
                 @endif
             </a>
             {{ $imageActions ?? '' }}
@@ -108,21 +108,8 @@
         {{ $actions ?? '' }}
 
         @if ($instance->float_value !== null)
-            <div class="tooltip relative h-2"
-                data-tip="Float range: {{ $item->min_float }} to {{ $item->max_float }}">
-                <div class="h-full overflow-hidden rounded-full">
-                    <div class="flex h-full"
-                        style="clip-path: inset(0 {{ (1 - $item->max_float) * 100 }}% 0 {{ $item->min_float * 100 }}%)">
-                        <div class="w-[7%] bg-green-500" title="Factory New"></div>
-                        <div class="w-[8%] bg-lime-500" title="Minimal Wear"></div>
-                        <div class="w-[23%] bg-yellow-400" title="Field-Tested"></div>
-                        <div class="w-[7%] bg-orange-500" title="Well-Worn"></div>
-                        <div class="w-[55%] bg-red-500" title="Battle-Scarred"></div>
-                    </div>
-                </div>
-                <div class="bg-foreground ring-card absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2"
-                    style="left: {{ $instance->float_value * 100 }}%"></div>
-            </div>
+            <x-wear-bar class="tooltip" :float="$instance->float_value" :min="$item->min_float" :max="$item->max_float"
+                data-tip="Float range: {{ $item->min_float }} to {{ $item->max_float }}" />
         @endif
 
         @if ($instance->float_value !== null || $instance->pattern_seed !== null)
