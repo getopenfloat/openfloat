@@ -9,11 +9,15 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\FollowController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingDraftController;
+use App\Http\Controllers\ListingLiveController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
 
 // Public landing page.
@@ -22,6 +26,7 @@ Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/contact', 'pages.contact')->name('contact');
 Route::get('/market', MarketController::class)->name('market');
+Route::get('/listings/live/events', [ListingLiveController::class, 'events'])->name('listings.live.events');
 Route::get('/listings/{listing}', ListingController::class)->whereNumber('listing')->name('listings.show');
 Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
 Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
@@ -30,6 +35,19 @@ Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listi
 Route::view('/system-design', 'pages.system-design')->name('system-design');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->whereNumber('purchase')->name('purchases.rate');
+    Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->whereNumber('purchase')->name('purchases.rating.store');
+    Route::get('/my-listings', [ListingController::class, 'index'])->name('listings.index');
+    Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->whereNumber('listing')->name('listings.edit');
+    Route::patch('/listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');
+    Route::post('/listings/{listing}/withdraw', [ListingController::class, 'withdraw'])->whereNumber('listing')->name('listings.withdraw');
+    Route::get('/inventory', InventoryController::class)->name('inventory');
+    Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->whereNumber('instance')->name('listing-drafts.create');
+    Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->whereNumber('instance')->name('listing-drafts.store');
+    Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->whereNumber('listing')->name('listing-drafts.edit');
+    Route::patch('/listing-drafts/{listing}', [ListingDraftController::class, 'update'])->whereNumber('listing')->name('listing-drafts.update');
+    Route::delete('/listing-drafts/{listing}', [ListingDraftController::class, 'destroy'])->whereNumber('listing')->name('listing-drafts.destroy');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
