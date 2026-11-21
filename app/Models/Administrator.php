@@ -29,7 +29,7 @@ class Administrator extends Authenticatable
      */
     protected $hidden = ['password_hash'];
 
-    /** Administrator accounts also have no remember-me column. */
+    // Administrator sessions cannot be remembered.
     protected $rememberTokenName = '';
 
     /**

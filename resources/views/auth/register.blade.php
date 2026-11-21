@@ -6,10 +6,10 @@
     <form method="POST" action="{{ route('register') }}">
         @csrf
         <x-form-fieldset legend="Create an account">
-            <x-form-field name="display_name" label="Display name" placeholder="The name other users will see"
-                autocomplete="nickname" required autofocus maxlength="80" />
-            <x-form-field name="email" label="Email" type="email" placeholder="you@example.com" autocomplete="email"
-                required maxlength="250" inputmode="email" />
+            <x-form-field name="display_name" label="Display name" :value="old('display_name')"
+                placeholder="The name other users will see" autocomplete="nickname" required autofocus maxlength="80" />
+            <x-form-field name="email" label="Email" type="email" :value="old('email')" placeholder="you@example.com"
+                autocomplete="email" required maxlength="250" inputmode="email" />
             <x-form-field name="password" label="Password" type="password" placeholder="At least 8 characters"
                 autocomplete="new-password" required minlength="8" />
             <x-form-field name="password_confirmation" label="Confirm password" type="password"

@@ -20,7 +20,9 @@ class BidHistoryController extends Controller
             ->with('bidder')
             ->orderByDesc('amount')
             ->orderByDesc('id')
-            ->get();
+            ->simplePaginate(10);
+
+        abort_if($bids->currentPage() > 1 && $bids->isEmpty(), 404);
 
         return view('partials.bid-history', compact('bids'));
     }

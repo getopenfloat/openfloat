@@ -1,8 +1,8 @@
 <?php
 
-// use Illuminate\Foundation\Inspiring;
-// use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 
-// Artisan::command("inspire", function () {
-//     $this->comment(Inspiring::quote());
-// })->purpose("Display an inspiring quote");
+// TRAN18: close due auctions and send 'ending soon' notifications.
+Schedule::call(fn () => DB::select('SELECT process_due_events()'))
+    ->name('process-due-events')->everyFiveSeconds()->withoutOverlapping(1);

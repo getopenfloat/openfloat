@@ -1,3 +1,3 @@
 @foreach ($listings as $listing)
-    <x-item-card :listing="$listing" />
+    @include('partials.live-listing', ['listing' => $listing, 'linked' => true])
 @endforeach

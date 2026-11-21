@@ -5,9 +5,13 @@
 @section('content')
     @php
         $hasPicture = $user->hasProfilePicture();
+        $hasPictureError = $errors->has('picture');
+        $hasBiographyError = $errors->has('biography');
+        $biography = old('biography', $user->biography);
     @endphp
     <form class="mx-auto max-w-xl" method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data"
-        data-profile-edit data-saved-profile="{{ json_encode($user->only(['display_name', 'biography'])) }}">
+        data-profile-edit data-unsaved-form
+        data-saved-values="{{ json_encode($user->only(['display_name', 'biography'])) }}">
         @csrf
         @method('PATCH')
 
@@ -20,15 +24,18 @@
 
             <div class="flex min-w-0 flex-col gap-2">
                 <label class="text-sm font-medium" for="picture">Profile picture</label>
-                <div
-                    class="border-input bg-card @error('picture') border-destructive @enderror flex flex-wrap items-center gap-3 rounded-lg border p-4">
+                <div @class([
+                    'border-input bg-card',
+                    'border-destructive' => $hasPictureError,
+                    'flex flex-wrap items-center gap-3 rounded-lg border p-4',
+                ])>
                     <input class="peer sr-only" id="picture" name="picture" type="file"
                         accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                        aria-describedby="picture-help picture-client-error @error('picture') picture-error @enderror"
-                        @error('picture') aria-invalid="true" @enderror>
+                        aria-describedby="picture-help picture-client-error{{ $hasPictureError ? ' picture-error' : '' }}"
+                        @if ($hasPictureError) aria-invalid="true" @endif>
                     <img class="size-16 shrink-0 rounded-full object-cover" data-picture-preview
-                        @if ($hasPicture) src="{{ $user->picture }}" @else hidden @endif
-                        alt="Current profile picture" width="64" height="64" referrerpolicy="no-referrer">
+                        alt="Current profile picture" width="64" height="64"
+                        @if ($hasPicture) src="{{ $user->picture }}" @else hidden @endif>
                     <label
                         class="btn btn-primary peer-focus-visible:outline-primary shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
                         for="picture">
@@ -42,25 +49,25 @@
                         aria-live="polite">{{ $hasPicture ? 'Current picture is saved' : 'No file selected' }}</span>
                 </div>
                 <p class="text-destructive text-sm" id="picture-client-error" data-picture-error role="alert" hidden></p>
-                @error('picture')
-                    <x-alert type="error" id="picture-error">{{ $message }}</x-alert>
-                @enderror
+                @if ($hasPictureError)
+                    <x-alert type="error" id="picture-error">{{ $errors->first('picture') }}</x-alert>
+                @endif
                 <p class="text-foreground/60 text-sm" id="picture-help">Upload a JPG, PNG or WebP image, up to 2 MB and 4096
                     × 4096 pixels. Leave blank to keep your current picture.</p>
             </div>
 
             <div class="flex flex-col gap-2">
                 <label class="text-sm font-medium" for="biography">Biography</label>
-                <textarea class="input @error('biography') border-destructive @enderror" id="biography" name="biography" rows="5"
-                    maxlength="2000" @error('biography') aria-invalid="true" aria-describedby="biography-error" @enderror>{{ old('biography', $user->biography) }}</textarea>
-                @error('biography')
-                    <x-alert type="error" id="biography-error">{{ $message }}</x-alert>
-                @enderror
+                <textarea @class(['input', 'border-destructive' => $hasBiographyError]) id="biography" name="biography" rows="5" maxlength="2000"
+                    @if ($hasBiographyError) aria-invalid="true" aria-describedby="biography-error" @endif>{{ is_scalar($biography) ? $biography : '' }}</textarea>
+                @if ($hasBiographyError)
+                    <x-alert type="error" id="biography-error">{{ $errors->first('biography') }}</x-alert>
+                @endif
             </div>
 
             <div class="flex flex-wrap gap-3">
                 <button class="btn btn-primary" type="submit">Save changes</button>
-                <a class="btn" href="{{ route('profile.show', $user) }}" data-profile-preview>Preview</a>
+                <a class="btn" href="{{ route('profile.show', $user) }}" data-confirm-discard>Preview</a>
             </div>
         </div>
     </form>

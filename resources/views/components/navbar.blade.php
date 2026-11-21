@@ -82,7 +82,7 @@
                                         @if (auth()->user()->hasProfilePicture())
                                             <img class="block size-7 shrink-0 rounded-full object-cover"
                                                 src="{{ auth()->user()->picture }}" alt="" width="28"
-                                                height="28" referrerpolicy="no-referrer">
+                                                height="28">
                                         @else
                                             <span
                                                 class="bg-primary/15 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
@@ -97,11 +97,20 @@
                                             <path d="m6 9 6 6 6-6" />
                                         </svg>
                                     </button>
-                                    <div class="absolute right-0 top-full z-50 w-48 pt-2" id="account-panel"
-                                        data-dropdown-panel hidden>
+                                    <div class="w-full pt-2 md:absolute md:right-0 md:top-full md:z-50 md:w-48"
+                                        id="account-panel" data-dropdown-panel hidden>
                                         <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('profile.show', auth()->user()) }}">My profile</a>
+                                            <a class="btn btn-ghost btn-sm w-full justify-start"
+                                                href="{{ route('inventory') }}"
+                                                @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
+                                            <a class="btn btn-ghost btn-sm w-full justify-start"
+                                                href="{{ route('listings.index') }}"
+                                                @if (request()->routeIs('listings.index')) aria-current="page" @endif>Listings</a>
+                                            <a class="btn btn-ghost btn-sm w-full justify-start"
+                                                href="{{ route('purchases.index') }}"
+                                                @if (request()->routeIs('purchases.*')) aria-current="page" @endif>Purchases</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('inventory.new') }}">New item</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"

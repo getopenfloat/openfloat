@@ -34,12 +34,10 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password_hash',
+        'remember_token',
         'reset_token_hash',
         'reset_expires_at',
     ];
-
-    // No remember-me column.
-    protected $rememberTokenName = '';
 
     /**
      * The attributes that should be cast to a specific type.

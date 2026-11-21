@@ -1,7 +1,7 @@
 // We should just use HTMX for this...
 
 // Adapted from https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
-const initialized = new Set();
+const initialized = new WeakSet();
 
 export function initializeRemotePopovers() {
     document.querySelectorAll('[data-remote-popover]').forEach((element) => {
@@ -29,13 +29,13 @@ export function initializeRemotePopovers() {
             panel.style.top = top + 'px';
         }
 
-        async function load() {
+        async function load(url = element.dataset.popoverUrl) {
             if (loaded) return;
             loaded = true;
             content.textContent = 'Loading...';
 
             try {
-                const response = await fetch(element.dataset.popoverUrl);
+                const response = await fetch(url);
                 if (!response.ok) throw new Error();
                 content.innerHTML = await response.text();
             } catch {
@@ -45,6 +45,21 @@ export function initializeRemotePopovers() {
             }
             position();
         }
+
+        content.addEventListener('click', (event) => {
+            const link = event.target.closest('[data-popover-pagination] a');
+            if (
+                !link ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            )
+                return;
+            event.preventDefault();
+            loaded = false;
+            load(link.href);
+        });
 
         panel.addEventListener('toggle', (event) => {
             // Here to handle keyboard etc. (but yeah mainly opened via the pointerenter)

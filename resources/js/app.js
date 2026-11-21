@@ -4,8 +4,12 @@ import './navbar';
 import './follow';
 import './auction-countdown';
 import './profile-edit';
+import './unsaved-changes';
+import './listing-draft';
 import './dropdown';
 import { initializeMarketScroll } from './market-scroll';
+import { initializeLiveListings } from './listing-live';
 
 initializeRemotePopovers();
 initializeMarketScroll();
+initializeLiveListings();

@@ -58,6 +58,14 @@ SELECT create_local_item(4, (
   SELECT id FROM item_variant WHERE item_id = (
     SELECT id FROM item WHERE catalogue_code = 'skin-09205674e246') AND edition = 'normal'));
 
+-- Instance 10: Bruno's StatTrak Printstream. Instance 11: Clara's Umbral Rabbit.
+SELECT create_local_item(2, (
+  SELECT id FROM item_variant WHERE item_id = (
+    SELECT id FROM item WHERE catalogue_code = 'skin-8e45a15cf7f5') AND edition = 'stattrak'));
+SELECT create_local_item(3, (
+  SELECT id FROM item_variant WHERE item_id = (
+    SELECT id FROM item WHERE catalogue_code = 'skin-99526dbb85e6') AND edition = 'normal'));
+
 -- Put a Crown sticker on Ada's first Redline before its listing snapshot is sealed.
 INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
 VALUES (
@@ -66,6 +74,20 @@ VALUES (
      SELECT id FROM item WHERE catalogue_code = 'sticker-37') AND edition = 'normal'),
    0, 0, 0.04
 );
+
+-- Stickers on instances 10 and 11: Crown and Howling Dawn.
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
+SELECT s.id, v.id, a.attachment_index, a.slot, a.wear
+FROM (VALUES
+  (10, 'sticker-37', 0, 0, 0.3),
+  (10, 'sticker-37', 1, 1, 0.6),
+  (10, 'sticker-103', 2, 2, 0.8),
+  (11, 'sticker-37', 0, 0, 0),
+  (11, 'sticker-103', 1, 1, 0.6)
+) AS a (instance_id, code, attachment_index, slot, wear)
+JOIN item_snapshot s ON s.instance_id = a.instance_id AND s.sealed_at IS NULL
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
 
 -- Listings 1 to 4 belong to Ada. Listing 4 stays a draft.
 SELECT create_listing_draft(1, 1, 'auction', 'Redline with Crown', 45,
@@ -86,28 +108,28 @@ SELECT publish_listing(2, 6);
 SELECT create_listing_draft(3, 7, 'fixed_price', 'USP-S Kill Confirmed', 200);
 SELECT publish_listing(3, 7);
 
--- More auctions with longer deadlines, so there is always something to bid on and follow.
--- Bruno's instances 10 and 11: Talon Knife Slaughter and Glock-18 Umbral Rabbit.
+-- Listings 8 and 9: sticker crafts at auction.
+SELECT create_listing_draft(2, 10, 'auction', 'StatTrak Printstream auction', 150,
+  clock_timestamp() + interval '1 day', 'Printstream with three stickers.');
+SELECT publish_listing(2, 8);
+SELECT create_listing_draft(3, 11, 'auction', 'Umbral Rabbit auction', 60,
+  clock_timestamp() + interval '3 days', 'Glock-18 Umbral Rabbit with Crown and Howling Dawn stickers.');
+SELECT publish_listing(3, 9);
+
+-- Listings 10 to 12: auctions with longer deadlines, so there is always something to follow.
+-- Instance 12: Bruno's Talon Knife Slaughter.
 SELECT create_local_item(2, (
   SELECT id FROM item_variant WHERE item_id = (
     SELECT id FROM item WHERE catalogue_code = 'skin-39fd4dd08be3') AND edition = 'normal'));
-SELECT create_local_item(2, (
-  SELECT id FROM item_variant WHERE item_id = (
-    SELECT id FROM item WHERE catalogue_code = 'skin-99526dbb85e6') AND edition = 'normal'));
-
--- Listings 8 to 11: auctions by Clara, Diego and Bruno.
 SELECT create_listing_draft(3, 8, 'auction', 'Sport Gloves Vice auction', 300,
   clock_timestamp() + interval '14 days');
-SELECT publish_listing(3, 8);
+SELECT publish_listing(3, 10);
 SELECT create_listing_draft(4, 9, 'auction', 'AK-47 Asiimov auction', 120,
   clock_timestamp() + interval '7 days');
-SELECT publish_listing(4, 9);
-SELECT create_listing_draft(2, 10, 'auction', 'Talon Knife Slaughter auction', 400,
+SELECT publish_listing(4, 11);
+SELECT create_listing_draft(2, 12, 'auction', 'Talon Knife Slaughter auction', 400,
   clock_timestamp() + interval '30 days');
-SELECT publish_listing(2, 10);
-SELECT create_listing_draft(2, 11, 'auction', 'Glock-18 Umbral Rabbit auction', 25,
-  clock_timestamp() + interval '21 days');
-SELECT publish_listing(2, 11);
+SELECT publish_listing(2, 12);
 
 INSERT INTO auction_follow (user_id, listing_id) VALUES
   (2, 1), -- Bruno follows Ada's Redline auction.
@@ -117,6 +139,9 @@ INSERT INTO auction_follow (user_id, listing_id) VALUES
 SELECT place_bid(2, 1, 45);
 SELECT place_bid(3, 1, 50);
 SELECT place_bid(3, 5, 80);
+-- Ada and Diego bid on Bruno's Printstream.
+SELECT place_bid(1, 8, 150);
+SELECT place_bid(4, 8, 175);
 
 -- Bruno buys listing 2.
 SELECT buy_listing(2, 2, 60);
