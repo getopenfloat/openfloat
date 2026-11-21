@@ -1,6 +1,8 @@
 @php
     $events = auth()->user()->events()
         ->with(['listing.snapshot', 'listing.purchase.buyer', 'purchase.buyer', 'purchase.listing.snapshot'])
+        // Withdrawing an auction stops it and then deletes it; only show the "deleted" one.
+        ->where(fn($query) => $query->where('event.kind', '!=', 'stopped')->orWhereHas('listing', fn($listing) => $listing->whereNull('deleted_at')))
         ->orderByDesc('event.id')
         ->limit(8)
         ->get();
