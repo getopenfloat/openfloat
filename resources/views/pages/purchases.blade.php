@@ -14,7 +14,7 @@
             <x-item-display :instance="$purchase->listing->snapshot->instance" :snapshot="$purchase->listing->snapshot">
                 <x-slot:actions>
                     <p class="text-foreground/60 text-sm">{{ $purchase->winning_bid_id ? 'Auction won' : 'Item bought' }}</p>
-                    <p class="text-lg font-semibold tabular-nums">{{ $purchase->amount }} USD</p>
+                    <p class="text-lg font-semibold tabular-nums">{{ $purchase->amount }} credits</p>
                 </x-slot:actions>
                 <p class="text-sm">Seller: <a class="font-medium hover:underline"
                         href="{{ route('profile.show', $purchase->listing->seller) }}">{{ $purchase->listing->seller->display_name }}</a>

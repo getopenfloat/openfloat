@@ -46,7 +46,7 @@
             'sample' => 'No reports are awaiting review.',
         ],
         ['name' => 'caption · text-xs', 'class' => 'text-xs', 'sample' => '© OpenFloat'],
-        ['name' => 'numbers · tabular-nums', 'class' => 'text-xl font-bold tabular-nums', 'sample' => '1,234.50 USD'],
+        ['name' => 'numbers · tabular-nums', 'class' => 'text-xl font-bold tabular-nums', 'sample' => '1,234.50 credits'],
     ];
 
     // Show form-field's error state: put a demo message in the shared error bag (nothing on this page submits a form).
@@ -191,7 +191,7 @@
                             <p class="font-medium">Clara</p>
                             <p class="mt-1 opacity-70">Leading bid</p>
                         </x-table-compact.cell>
-                        <x-table-compact.cell class="tabular-nums" nowrap>50.00 USD</x-table-compact.cell>
+                        <x-table-compact.cell class="tabular-nums" nowrap>50.00 credits</x-table-compact.cell>
                         <x-table-compact.cell nowrap>2 minutes ago</x-table-compact.cell>
                     </x-table-compact.row>
                     <x-table-compact.row>
@@ -199,7 +199,7 @@
                             <p class="font-medium">Rui</p>
                             <p class="mt-1 opacity-70">Outbid</p>
                         </x-table-compact.cell>
-                        <x-table-compact.cell class="tabular-nums" nowrap>45.00 USD</x-table-compact.cell>
+                        <x-table-compact.cell class="tabular-nums" nowrap>45.00 credits</x-table-compact.cell>
                         <x-table-compact.cell nowrap>1 hour ago</x-table-compact.cell>
                     </x-table-compact.row>
                 </x-table-compact>

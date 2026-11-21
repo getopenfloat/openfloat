@@ -37,7 +37,7 @@
                         <p class="mt-2 text-sm">
                             <span
                                 class="text-foreground/60">{{ $listing->kind === ListingKind::Auction ? 'Starting bid:' : 'Price:' }}</span>
-                            <span class="font-semibold tabular-nums">{{ $listing->price }} USD</span>
+                            <span class="font-semibold tabular-nums">{{ $listing->price }} credits</span>
                         </p>
                     @endif
                 </x-slot:actions>

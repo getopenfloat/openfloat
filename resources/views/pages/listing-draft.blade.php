@@ -56,7 +56,7 @@
                         @if ($referencePrice !== null)
                             <p>Approx. price: <span
                                     class="text-foreground font-semibold tabular-nums">{{ number_format($referencePrice, 2) }}
-                                    USD</span></p>
+                                    credits</span></p>
                         @else
                             <p>No reference price available.</p>
                         @endif
