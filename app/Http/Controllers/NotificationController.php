@@ -16,13 +16,17 @@ class NotificationController extends Controller
         return response()->noContent();
     }
 
-    // 0 hours resumes notifications.
+    // 0 hours resumes notifications; "off" snoozes until the user resumes them.
     public function snooze(Request $request): RedirectResponse
     {
-        $hours = (int) $request->validate(['hours' => ['required', 'in:0,1,8,24']])['hours'];
+        $hours = $request->validate(['hours' => ['required', 'in:0,1,8,24,off']])['hours'];
 
         $request->user()->notificationSettings()->update([
-            'snoozed_until' => $hours ? now()->addHours($hours) : null,
+            'snoozed_until' => match ((string) $hours) {
+                '0' => null,
+                'off' => now()->addYears(100),
+                default => now()->addHours((int) $hours),
+            },
         ]);
 
         return back();

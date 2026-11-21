@@ -3,6 +3,8 @@
     $unreadCount = auth()->user()->notifications()->whereNull('read_at')->count();
     $snoozedUntil = auth()->user()->notificationSettings?->snoozed_until;
     $snoozed = $snoozedUntil?->isFuture() ?? false;
+    // "Until I turn them back on" is stored as a date far in the future.
+    $turnedOff = $snoozed && $snoozedUntil->isAfter(now()->addYear());
 @endphp
 
 <div class="relative" data-dropdown data-notifications data-read-url="{{ route('notifications.read') }}"
@@ -58,11 +60,18 @@
             </ul>
             <div class="border-border flex flex-wrap items-center gap-1 border-t px-4 py-2 text-xs">
                 @if ($snoozed)
-                    <span class="text-foreground/60 mr-auto">Snoozed until
-                        {{ $snoozedUntil->isToday() ? $snoozedUntil->format('H:i') : $snoozedUntil->format('M j, H:i') }}</span>
+                    <span class="text-foreground/60 mr-auto">
+                        @if ($turnedOff)
+                            Notifications are off
+                        @else
+                            Snoozed until
+                            {{ $snoozedUntil->isToday() ? $snoozedUntil->format('H:i') : $snoozedUntil->format('M j, H:i') }}
+                        @endif
+                    </span>
                     <form method="POST" action="{{ route('notifications.snooze') }}">
                         @csrf
-                        <button class="btn btn-ghost btn-xs" name="hours" value="0" type="submit">Resume</button>
+                        <button class="btn btn-ghost btn-xs" name="hours" value="0"
+                            type="submit">{{ $turnedOff ? 'Turn on' : 'Resume' }}</button>
                     </form>
                 @else
                     <span class="text-foreground/60 mr-auto">Snooze for</span>
@@ -72,6 +81,11 @@
                             <button class="btn btn-ghost btn-xs" name="hours" value="{{ $hours }}"
                                 type="submit">{{ $hours }}h</button>
                         @endforeach
+                    </form>
+                    <form class="w-full" method="POST" action="{{ route('notifications.snooze') }}">
+                        @csrf
+                        <button class="btn btn-ghost btn-xs w-full" name="hours" value="off" type="submit">Until I turn
+                            them back on</button>
                     </form>
                 @endif
             </div>
