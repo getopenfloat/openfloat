@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
     Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
     Route::get('/following', [FollowController::class, 'index'])->name('following');
     Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->whereNumber('listing')->name('listings.follow');
 });
