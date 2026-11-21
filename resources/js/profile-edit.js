@@ -45,28 +45,4 @@ if (profileForm) {
             ? 'Selected profile picture preview'
             : 'Current profile picture';
     });
-
-    const savedProfile = JSON.parse(profileForm.dataset.savedProfile);
-    const normalize = (value) => (value ?? '').replace(/\r\n/g, '\n');
-
-    profileForm
-        .querySelector('[data-profile-preview]')
-        .addEventListener('click', (event) => {
-            const values = new FormData(profileForm);
-            const hasChanges =
-                pictureInput.files.length > 0 ||
-                Object.entries(savedProfile).some(
-                    ([name, savedValue]) =>
-                        normalize(values.get(name)) !== normalize(savedValue),
-                );
-
-            if (
-                hasChanges &&
-                !window.confirm(
-                    'You have unsaved changes. Discard them and preview your saved profile?',
-                )
-            ) {
-                event.preventDefault();
-            }
-        });
 }

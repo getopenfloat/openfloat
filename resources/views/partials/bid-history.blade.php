@@ -8,3 +8,4 @@
         <li class="opacity-60">No bids yet.</li>
     @endforelse
 </ul>
+<div class="mt-3" data-popover-pagination>{{ $bids->links() }}</div>

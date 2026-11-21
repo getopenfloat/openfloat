@@ -14,6 +14,12 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Listing extends Model
 {
+    public const ITEM_RELATIONS = [
+        'snapshot.instance.variant.item.rarity',
+        'snapshot.instance.variant.item.category.parent',
+        'snapshot.attachments.variant.item.category',
+    ];
+
     protected $table = 'listing';
 
     public $timestamps = false;

@@ -11,8 +11,7 @@
             <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
                 @if ($user->hasProfilePicture())
                     <img class="block size-24 shrink-0 rounded-full object-cover" src="{{ $user->picture }}"
-                        alt="{{ $user->display_name }}'s profile picture" width="96" height="96"
-                        referrerpolicy="no-referrer">
+                        alt="{{ $user->display_name }}'s profile picture" width="96" height="96">
                 @else
                     <div class="bg-card flex size-24 shrink-0 items-center justify-center rounded-full text-3xl font-bold"
                         aria-hidden="true">
