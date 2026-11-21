@@ -16,9 +16,7 @@ class MarketController extends Controller
             ->select('listing.*', 'published_at as published_order')
             ->with([
                 'leadingBid',
-                'snapshot.instance.variant.item.rarity',
-                'snapshot.instance.variant.item.category.parent',
-                'snapshot.attachments.variant.item.category',
+                ...Listing::ITEM_RELATIONS,
             ])
             ->withCount(['bids', 'followers'])
             // Preserve timestamp precision in cursors by avoiding the published_at datetime cast.

@@ -4,20 +4,24 @@
 @endphp
 
 <div class="relative" data-dropdown>
-    <button class="btn btn-ghost btn-sm btn-square relative" type="button" data-dropdown-trigger
+    <button class="btn btn-ghost btn-sm btn-square" type="button" data-dropdown-trigger
         aria-label="Notifications{{ $unreadCount ? ', ' . $unreadCount . ' unread' : '' }}" aria-expanded="false"
         aria-controls="notifications-panel">
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-            <path d="M10 21h4" />
-        </svg>
-        @if ($unreadCount)
-            <span class="bg-primary absolute right-1 top-1 size-2 rounded-full" aria-hidden="true"></span>
-        @endif
+        <span class="relative shrink-0" aria-hidden="true">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+            </svg>
+            @if ($unreadCount)
+                <span class="bg-primary absolute -right-0.5 -top-0.5 size-2 rounded-full"></span>
+            @endif
+        </span>
+        <span class="md:hidden">Notifications</span>
     </button>
-    <div class="absolute right-0 top-full z-50 w-72 max-w-[calc(100vw-3rem)] pt-2" id="notifications-panel"
-        data-dropdown-panel hidden role="region" aria-labelledby="notifications-heading" tabindex="0">
+    <div class="w-full pt-2 md:absolute md:right-0 md:top-full md:z-50 md:w-72 md:max-w-[calc(100vw-3rem)]"
+        id="notifications-panel" data-dropdown-panel hidden role="region" aria-labelledby="notifications-heading"
+        tabindex="0">
         <div class="border-border bg-card overflow-hidden rounded-lg border shadow-lg">
             <h2 class="border-border border-b px-4 py-3 text-sm font-semibold" id="notifications-heading">Notifications
             </h2>

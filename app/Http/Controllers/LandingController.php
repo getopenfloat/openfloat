@@ -12,9 +12,7 @@ class LandingController extends Controller
         $featuredListing = Listing::activeForMarket()
             ->with([
                 'leadingBid',
-                'snapshot.instance.variant.item.rarity',
-                'snapshot.instance.variant.item.category.parent',
-                'snapshot.attachments.variant.item.category',
+                ...Listing::ITEM_RELATIONS,
             ])
             ->whereHas('snapshot.instance.variant.item.category.parent.parent', function ($query) {
                 $query->where('code', 'weapon'); // Only weapons!
