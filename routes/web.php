@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\AdminHomeController;
+use App\Http\Controllers\Admin\HomeController as AdminHomeController;
+use App\Http\Controllers\Admin\UsersController as AdminUsersController;
 use App\Http\Controllers\AttachmentInfoController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
@@ -80,9 +81,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('auth:admin')->group(function () {
         Route::get('/home', AdminHomeController::class)->name('home');
-
-        // Not built yet: named so the admin menu links them, 404 until they exist.
-        Route::get('/users', fn () => abort(404))->name('users');
+        Route::get('/users', AdminUsersController::class)->name('users');
         Route::get('/listings', fn () => abort(404))->name('listings');
         Route::get('/reports', fn () => abort(404))->name('reports');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
