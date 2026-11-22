@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\InspectUserController;
+use App\Http\Controllers\Admin\ListingsController as AdminListingsController;
 use App\Http\Controllers\Admin\UsersController as AdminUsersController;
 use App\Http\Controllers\AttachmentInfoController;
 use App\Http\Controllers\Auth\AdminLoginController;
@@ -95,7 +96,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/users/{user}/block', [InspectUserController::class, 'block'])->whereNumber('user')->name('users.block');
         Route::post('/users/{user}/unblock', [InspectUserController::class, 'unblock'])->whereNumber('user')->name('users.unblock');
         Route::post('/users/{user}/close', [InspectUserController::class, 'close'])->whereNumber('user')->name('users.close');
-        Route::get('/listings', fn () => abort(404))->name('listings');
+        Route::get('/listings', [AdminListingsController::class, 'index'])->name('listings');
+        Route::get('/listings/{listing}', [AdminListingsController::class, 'show'])->whereNumber('listing')->name('listings.show');
+        Route::post('/listings/{listing}/redact', [AdminListingsController::class, 'redact'])->whereNumber('listing')->name('listings.redact');
+        Route::post('/listings/{listing}/stop', [AdminListingsController::class, 'stop'])->whereNumber('listing')->name('listings.stop');
         Route::get('/reports', fn () => abort(404))->name('reports');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
     });

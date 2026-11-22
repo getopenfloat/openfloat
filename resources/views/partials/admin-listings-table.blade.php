@@ -1,0 +1,88 @@
+@use('App\Enums\ListingState')
+@php
+    $listParams = $listings->onFirstPage() ? $filters : [...$filters, 'page' => $listings->currentPage()];
+@endphp
+
+<x-table-extended title="Listings" :paginator="$listings" :columns="['Listing', 'Seller', 'Sale', 'Price', 'Deadline', 'Actions']" empty="No listings found.">
+    <x-slot:colgroup>
+        <colgroup>
+            <col class="w-64">
+            <col class="w-32">
+            <col class="w-36">
+            <col class="w-28">
+            <col class="w-32">
+            <col class="w-64">
+        </colgroup>
+    </x-slot:colgroup>
+
+    @foreach ($listings as $listing)
+        @php
+            $params = ['listing' => $listing, ...$listParams];
+            $variant = $listing->snapshot->instance->variant;
+            $image = $variant->image ?: $variant->item->image;
+            $title = $listing->title ?? ($listing->snapshot->observed_name ?? $variant->item->name);
+            $active = $listing->state === ListingState::Active && !$listing->deleted_at;
+            $price = $listing->currentPrice();
+        @endphp
+        <x-table-compact.row>
+            <x-table-compact.cell>
+                <div class="flex items-center gap-2">
+                    @if ($image)
+                        <img class="size-12 shrink-0 object-contain" src="{{ $image }}" alt=""
+                            loading="lazy">
+                    @endif
+                    <div class="min-w-0 break-words">
+                        <div class="font-medium">{{ $title }}</div>
+                        @if ($listing->state !== ListingState::Draft && !$listing->deleted_at)
+                            <a class="text-primary underline" href="{{ route('listings.show', $listing) }}"
+                                aria-label="View public listing {{ $listing->id }}">#{{ $listing->id }}</a>
+                        @else
+                            <span class="text-foreground-muted">#{{ $listing->id }}</span>
+                        @endif
+                    </div>
+                </div>
+            </x-table-compact.cell>
+            <x-table-compact.cell class="break-words">{{ $listing->seller->display_name }}</x-table-compact.cell>
+            <x-table-compact.cell>
+                {{ $listing->kind->label() }}
+                <div class="text-foreground-muted text-xs">
+                    {{ $active && $listing->deadline?->isPast() ? 'Awaiting settlement' : ucfirst($listing->state->value) }}
+                    @if ($listing->deleted_at)
+                        · Deleted
+                    @endif
+                </div>
+            </x-table-compact.cell>
+            <x-table-compact.cell>
+                @if ($price !== null)
+                    <x-credit :amount="$price" class="max-w-full flex-wrap break-all" />
+                @else
+                    —
+                @endif
+            </x-table-compact.cell>
+            <x-table-compact.cell>{{ $listing->deadline?->format('j M Y H:i') ?? '—' }}</x-table-compact.cell>
+            <x-table-compact.cell>
+                <div class="flex items-center justify-end gap-2">
+                    <a class="btn btn-secondary btn-sm whitespace-nowrap"
+                        href="{{ route('admin.listings.show', $params) }}"
+                        aria-label="Inspect listing {{ $listing->id }}">Inspect</a>
+                    @if ($active)
+                        <form method="POST" action="{{ route('admin.listings.stop', $params) }}">
+                            @csrf
+                            <button type="button"
+                                class="btn btn-sm bg-destructive text-destructive-foreground whitespace-nowrap"
+                                data-open-dialog="stop-{{ $listing->id }}">Stop listing</button>
+                            <x-confirm-dialog :id="'stop-' . $listing->id" :title="'Stop listing #' . $listing->id . '?'" confirm="Stop listing"
+                                :action="route('admin.listings.stop', $params)" reason>
+                                This immediately stops trading on {{ $title }} and releases any reserved bid
+                                credit.
+                            </x-confirm-dialog>
+                        </form>
+                    @else
+                        <button type="button" class="btn btn-secondary btn-sm whitespace-nowrap" disabled>Stop
+                            listing</button>
+                    @endif
+                </div>
+            </x-table-compact.cell>
+        </x-table-compact.row>
+    @endforeach
+</x-table-extended>
