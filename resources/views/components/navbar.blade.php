@@ -91,11 +91,7 @@
                                             </span>
                                         @endif
                                         <span class="md:hidden">Account</span>
-                                        <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
-                                            aria-hidden="true">
-                                            <path d="m6 9 6 6 6-6" />
-                                        </svg>
+                                        <x-chevron class="size-3" stroke-width="1.75" />
                                     </button>
                                     <div class="w-full pt-2 md:absolute md:right-0 md:top-full md:z-50 md:w-48"
                                         id="account-panel" data-dropdown-panel hidden>
