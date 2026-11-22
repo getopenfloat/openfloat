@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\HomeController as AdminHomeController;
+use App\Http\Controllers\Admin\InspectUserController;
 use App\Http\Controllers\Admin\UsersController as AdminUsersController;
 use App\Http\Controllers\AttachmentInfoController;
 use App\Http\Controllers\Auth\AdminLoginController;
@@ -82,6 +83,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:admin')->group(function () {
         Route::get('/home', AdminHomeController::class)->name('home');
         Route::get('/users', AdminUsersController::class)->name('users');
+        Route::get('/users/{user}', InspectUserController::class)->whereNumber('user')->name('users.show');
         Route::get('/listings', fn () => abort(404))->name('listings');
         Route::get('/reports', fn () => abort(404))->name('reports');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');

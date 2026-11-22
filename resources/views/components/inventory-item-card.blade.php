@@ -7,7 +7,7 @@
 
 @php
     $snapshot = $instance->currentSnapshot;
-    $listing = $instance->activeListing ?? ($instance->latestDraft ?? $instance->listings->first());
+    $listing = $instance->inventoryListing;
 @endphp
 
 <x-item-display :instance="$instance" :snapshot="$snapshot" class="flex flex-col">
@@ -59,8 +59,8 @@
     @if ($listing?->state === ListingState::Active)
         <a class="btn btn-primary btn-sm" href="{{ route('listings.show', $listing) }}">View listing</a>
     @elseif (auth()->user()->state === AccountState::Active)
-        @if ($instance->latestDraft)
-            <a class="btn btn-primary btn-sm" href="{{ route('listing-drafts.edit', $instance->latestDraft) }}">Edit
+        @if ($listing?->state === ListingState::Draft)
+            <a class="btn btn-primary btn-sm" href="{{ route('listing-drafts.edit', $listing) }}">Edit
                 draft</a>
         @elseif ($snapshot)
             <a class="btn btn-primary btn-sm" href="{{ route('listing-drafts.create', $instance) }}">Create draft</a>

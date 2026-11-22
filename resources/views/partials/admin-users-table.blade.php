@@ -1,4 +1,4 @@
-@use('App\Enums\AccountState')
+@php($listParams = $users->onFirstPage() ? $filters : [...$filters, 'page' => $users->currentPage()])
 
 <x-table-extended :paginator="$users" title="All Users" :columns="['ID', 'Name', 'Email', 'Created', 'State', 'Actions']" empty="No users found.">
     <x-slot:icon>
@@ -22,10 +22,9 @@
                 <x-account-state-pill :state="$user->state" />
             </x-table-compact.cell>
             <x-table-compact.cell nowrap>
-                <button class="btn btn-ghost btn-sm" type="button" disabled>Inspect</button>
-                @if ($user->state !== AccountState::Closed)
-                    <button class="btn btn-ghost btn-sm" type="button" disabled>Edit</button>
-                @endif
+                <a class="btn btn-secondary btn-sm"
+                    href="{{ route('admin.users.show', ['user' => $user, ...$listParams]) }}"
+                    aria-label="Inspect {{ $user->display_name }}">Inspect</a>
             </x-table-compact.cell>
         </x-table-compact.row>
     @endforeach
