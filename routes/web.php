@@ -83,7 +83,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:admin')->group(function () {
         Route::get('/home', AdminHomeController::class)->name('home');
         Route::get('/users', AdminUsersController::class)->name('users');
-        Route::get('/users/{user}', InspectUserController::class)->whereNumber('user')->name('users.show');
+        Route::get('/users/{user}', [InspectUserController::class, 'show'])->whereNumber('user')->name('users.show');
+        Route::get('/users/{user}/edit', [InspectUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
+        Route::patch('/users/{user}', [InspectUserController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::post('/users/{user}/block', [InspectUserController::class, 'block'])->whereNumber('user')->name('users.block');
+        Route::post('/users/{user}/unblock', [InspectUserController::class, 'unblock'])->whereNumber('user')->name('users.unblock');
+        Route::post('/users/{user}/close', [InspectUserController::class, 'close'])->whereNumber('user')->name('users.close');
         Route::get('/listings', fn () => abort(404))->name('listings');
         Route::get('/reports', fn () => abort(404))->name('reports');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');

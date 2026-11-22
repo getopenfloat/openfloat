@@ -1,3 +1,4 @@
+@use('App\Enums\AccountState')
 @use('App\Enums\ListingKind')
 @use('App\Enums\SpecialVariant')
 
@@ -6,21 +7,26 @@
 @section('title', $user->display_name . ' | Administration')
 
 @section('content')
-    <a class="btn btn-secondary btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
-    <section class="my-6" aria-labelledby="user-name">
-        <x-profile-header :user="$user" heading-id="user-name">
-            <x-slot:heading>
-                {{ $user->display_name }}
-                <span class="text-foreground-muted text-sm font-normal">#{{ $user->id }}</span>
-            </x-slot:heading>
-            <x-slot:metadata>
-                <div class="mt-2">
-                    <x-account-state-pill :state="$user->state" />
-                    <span class="text-foreground/70 text-sm">User since: {{ $user->created_at->format('F Y') }}</span>
-                </div>
-            </x-slot:metadata>
-        </x-profile-header>
-    </section>
+    <div class="flex flex-wrap gap-2">
+        <a class="btn btn-secondary btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
+        @if ($user->state !== AccountState::Closed)
+            <span data-admin-user-edit-link @if ($editing) hidden @endif>
+                <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}">Edit</a>
+            </span>
+        @endif
+    </div>
+
+    @include('partials.admin-user-header')
+
+    <div role="status" data-admin-user-save-status></div>
+
+    @if ($editing)
+        @include('partials.admin-user-edit-form')
+    @else
+        @error('account')
+            <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
+        @enderror
+    @endif
 
     <x-table-extended title="Inventory" :paginator="$instances" :columns="['Item', 'Condition', 'Listing status']" empty="This inventory is empty.">
         @foreach ($instances as $instance)
