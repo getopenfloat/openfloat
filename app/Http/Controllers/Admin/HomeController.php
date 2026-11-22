@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Enums\AccountState;
 use App\Enums\ReportState;
+use App\Http\Controllers\Controller;
 use App\Models\CreditMovement;
 use App\Models\Listing;
 use App\Models\ListingReport;
@@ -12,7 +13,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\View\View;
 
-class AdminHomeController extends Controller
+class HomeController extends Controller
 {
     public function __invoke(): View
     {
