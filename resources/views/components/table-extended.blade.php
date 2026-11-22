@@ -9,6 +9,7 @@
 
 <x-table-compact :title="$title" :columns="$columns" :empty="$empty" {{ $attributes }}>
     <x-slot:icon>{{ $icon ?? '' }}</x-slot:icon>
+    <x-slot:colgroup>{{ $colgroup ?? '' }}</x-slot:colgroup>
     <x-slot:action>
         <div class="ml-auto flex items-center gap-2" data-table-pagination>
             <span class="text-foreground-muted text-sm">{{ $paginator->currentPage() }} /
