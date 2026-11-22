@@ -49,7 +49,7 @@ class NewItemTest extends TestCase
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
 
         $this->actingAs($ada)->post('/inventory', ['variant_id' => 3])
-            ->assertRedirect()
+            ->assertRedirect('/inventory')
             ->assertSessionHas('success');
 
         $instance = $ada->instances()->latest('id')->firstOrFail();

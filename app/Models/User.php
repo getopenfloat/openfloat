@@ -118,6 +118,24 @@ class User extends Authenticatable
         return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class);
     }
 
+    private ?array $followedIds = null;
+
+    // Loaded once per request, so item cards do not query one by one.
+    public function follows(Listing $listing): bool
+    {
+        if ($this->followedIds === null) {
+            $this->followedIds = $this->followedAuctions()->pluck('listing.id')->all();
+        }
+
+        return in_array($listing->id, $this->followedIds);
+    }
+
+    // The live feed keeps one user for a whole minute, so it reloads the follows before each card it sends.
+    public function forgetFollows(): void
+    {
+        $this->followedIds = null;
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class, 'recipient_id');
