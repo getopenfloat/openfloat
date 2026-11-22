@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AccountState;
 use App\Models\Administrator;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AdminUsersTest extends TestCase
@@ -98,6 +100,142 @@ class AdminUsersTest extends TestCase
         $this->actingAs(User::findOrFail(1), 'web')
             ->get('/admin/users/1')
             ->assertRedirect(route('admin.login'));
+
+        $this->get('/admin/users/1/edit')->assertRedirect(route('admin.login'));
+        $this->patchJson('/admin/users/1', ['display_name' => 'New name', 'reason' => 'Test'])
+            ->assertUnauthorized();
+    }
+
+    public function test_admin_can_edit_account_fields_and_record_a_reason(): void
+    {
+        $this->withoutVite();
+        $this->signInAsAdministrator();
+        $params = ['user' => 1, 'page' => 2];
+        $updateUrl = route('admin.users.update', $params);
+        $inspectUrl = route('admin.users.show', $params);
+
+        DB::beginTransaction();
+        try {
+            $this->get($inspectUrl)
+                ->assertSee(route('admin.users.edit', $params))
+                ->assertDontSee('data-admin-user-edit-form', false);
+
+            $this->get(route('admin.users.edit', $params))
+                ->assertOk()
+                ->assertSee('data-admin-user-edit-form', false)
+                ->assertSee('ada@example.com');
+
+            $this->post($updateUrl, ['_method' => 'PATCH', 'display_name' => 'Ada Updated', 'reason' => 'Corrected name'])
+                ->assertRedirect($inspectUrl)
+                ->assertSessionHas('success');
+
+            $this->patchJson($updateUrl, ['email' => ' ADA.UPDATED@EXAMPLE.COM ', 'reason' => 'Corrected email'])
+                ->assertOk()
+                ->assertJsonPath('url', $inspectUrl)
+                ->assertJsonPath('title', 'Ada Updated | Administration');
+
+            $this->assertDatabaseHas('user_account', [
+                'id' => 1,
+                'display_name' => 'Ada Updated',
+                'email' => 'ada.updated@example.com',
+            ]);
+
+            foreach (['Corrected name', 'Corrected email'] as $reason) {
+                $this->assertDatabaseHas('moderation_action', [
+                    'administrator_id' => auth('admin')->id(),
+                    'user_id' => 1,
+                    'kind' => 'edit_user',
+                    'reason' => $reason,
+                ]);
+            }
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_invalid_edits_are_rejected_in_both_form_modes(): void
+    {
+        $this->signInAsAdministrator();
+        $params = ['user' => 1, 'query' => 'Ada'];
+        $url = route('admin.users.update', $params);
+
+        $this->patch($url, ['email' => 'bruno@example.com'])
+            ->assertRedirect(route('admin.users.edit', $params))
+            ->assertSessionHasErrors(['email', 'reason']);
+
+        $this->patchJson($url, ['reason' => 'No fields supplied'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['display_name', 'email']);
+    }
+
+    public function test_closed_accounts_cannot_be_edited(): void
+    {
+        $this->withoutVite();
+        $this->signInAsAdministrator();
+
+        DB::beginTransaction();
+        try {
+            DB::select('select close_account(?)', [1]);
+            $this->get(route('admin.users.show', 1))->assertOk()->assertDontSee(route('admin.users.edit', 1));
+            $this->get(route('admin.users.edit', 1))->assertRedirect(route('admin.users.show', 1));
+            $this->patchJson(route('admin.users.update', 1), ['display_name' => 'Ada', 'reason' => 'Restore name'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('account');
+            $this->assertSame(AccountState::Closed, User::findOrFail(1)->state);
+            $this->assertDatabaseMissing('moderation_action', ['user_id' => 1, 'kind' => 'edit_user']);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_documented_account_state_routes_apply_moderation_rules(): void
+    {
+        $this->withoutVite();
+        $this->signInAsAdministrator();
+        $inspectUrl = route('admin.users.show', 1);
+
+        DB::beginTransaction();
+        try {
+            $this->get(route('admin.users.edit', 1))
+                ->assertSee(route('admin.users.block', 1))
+                ->assertSee(route('admin.users.close', 1))
+                ->assertSeeText('Delete user')
+                ->assertSee('id="delete-user-dialog"', false)
+                ->assertSeeText('Confirm deletion')
+                ->assertDontSee('name="confirm_close"', false)
+                ->assertDontSee('name="target_state"', false);
+
+            $this->patchJson(route('admin.users.update', 1), ['target_state' => 'closed', 'reason' => 'Wrong endpoint'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['display_name', 'email']);
+            $this->assertDatabaseHas('user_account', ['id' => 1, 'state' => 'active']);
+
+            $this->postJson(route('admin.users.block', 1), ['reason' => ' '])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('reason');
+
+            foreach (['block' => ['blocked', 'block_user'], 'unblock' => ['active', 'unblock_user']] as $route => [$state, $action]) {
+                $this->post(route('admin.users.'.$route, 1), ['reason' => 'Moderation review', 'display_name' => 'Ignored'])
+                    ->assertRedirect($inspectUrl);
+                $this->assertDatabaseHas('user_account', ['id' => 1, 'state' => $state, 'display_name' => 'Ada']);
+                $this->assertDatabaseHas('moderation_action', ['user_id' => 1, 'kind' => $action, 'reason' => 'Moderation review']);
+                if ($state === 'blocked') {
+                    $this->get(route('admin.users.edit', 1))->assertSee(route('admin.users.unblock', 1));
+                }
+            }
+            $this->assertDatabaseHas('listing', ['id' => 1, 'state' => 'stopped']);
+
+            $this->post(route('admin.users.close', 1), ['reason' => 'Confirmed closure'])
+                ->assertRedirect(route('admin.users'));
+            $this->assertDatabaseHas('user_account', ['id' => 1, 'state' => 'closed', 'email' => null]);
+            $this->assertDatabaseHas('moderation_action', ['user_id' => 1, 'kind' => 'close_user', 'reason' => 'Confirmed closure']);
+
+            $this->postJson(route('admin.users.unblock', 1), ['reason' => 'Attempt to reopen'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('account');
+        } finally {
+            DB::rollBack();
+        }
     }
 
     private function signInAsAdministrator(): void
