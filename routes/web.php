@@ -1,6 +1,8 @@
 <?php
 
-use App\Http\Controllers\AdminHomeController;
+use App\Http\Controllers\Admin\HomeController as AdminHomeController;
+use App\Http\Controllers\Admin\InspectUserController;
+use App\Http\Controllers\Admin\UsersController as AdminUsersController;
 use App\Http\Controllers\AttachmentInfoController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
@@ -9,7 +11,6 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\FollowController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\ListingDraftController;
 use App\Http\Controllers\ListingLiveController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
@@ -86,9 +88,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('auth:admin')->group(function () {
         Route::get('/home', AdminHomeController::class)->name('home');
-
-        // Not built yet: named so the admin menu links them, 404 until they exist.
-        Route::get('/users', fn () => abort(404))->name('users');
+        Route::get('/users', AdminUsersController::class)->name('users');
+        Route::get('/users/{user}', [InspectUserController::class, 'show'])->whereNumber('user')->name('users.show');
+        Route::get('/users/{user}/edit', [InspectUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
+        Route::patch('/users/{user}', [InspectUserController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::post('/users/{user}/block', [InspectUserController::class, 'block'])->whereNumber('user')->name('users.block');
+        Route::post('/users/{user}/unblock', [InspectUserController::class, 'unblock'])->whereNumber('user')->name('users.unblock');
+        Route::post('/users/{user}/close', [InspectUserController::class, 'close'])->whereNumber('user')->name('users.close');
         Route::get('/listings', fn () => abort(404))->name('listings');
         Route::get('/reports', fn () => abort(404))->name('reports');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');

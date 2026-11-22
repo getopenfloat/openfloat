@@ -21,13 +21,15 @@ class NotificationController extends Controller
     {
         $hours = $request->validate(['hours' => ['required', 'in:0,1,8,24,off']])['hours'];
 
-        $request->user()->notificationSettings()->update([
+        $user = $request->user();
+        $user->notificationSettings()->update([
             'snoozed_until' => match ((string) $hours) {
                 '0' => null,
                 'off' => now()->addYears(100),
                 default => now()->addHours((int) $hours),
             },
         ]);
+        $user->unsetRelation('notificationSettings');
 
         return back();
     }

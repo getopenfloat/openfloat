@@ -85,6 +85,14 @@ class User extends Authenticatable
         return $this->hasMany(ItemInstance::class, 'user_id');
     }
 
+    public function inventory(): HasMany
+    {
+        // Sold copies remain associated with the seller for history.
+        return $this->instances()->where('available', true)
+            ->with('inventoryListing')
+            ->orderByDesc('id');
+    }
+
     public function listings(): HasManyThrough
     {
         return $this->hasManyThrough(Listing::class, ListingOwner::class, 'seller_id', 'id', 'id', 'listing_id');

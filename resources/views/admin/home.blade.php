@@ -13,7 +13,7 @@
         <x-admin-card label="Pending reports" :value="$pendingReportsCount" />
     </section>
 
-    <div class="mt-8 grid gap-6 xl:grid-cols-2">
+    <div class="mt-8 grid items-start gap-6 xl:grid-cols-2">
         <x-table-compact title="Pending Reports" :columns="['Listing', 'Reason', 'Reported']" empty="No reports are awaiting review.">
             <x-slot:icon>
                 <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none"
@@ -30,7 +30,9 @@
             @foreach ($pendingReports as $report)
                 <x-table-compact.row>
                     <x-table-compact.cell class="font-medium">{{ $report->listing->title ?? '-' }}</x-table-compact.cell>
-                    <x-table-compact.cell>{{ Str::limit($report->reason, 100) }}</x-table-compact.cell>
+                    <x-table-compact.cell>
+                        <span class="block max-w-56 truncate">{{ $report->reason }}</span>
+                    </x-table-compact.cell>
                     <x-table-compact.cell nowrap>
                         <time datetime="{{ $report->created_at->toIso8601String() }}"
                             title="{{ $report->created_at->format('Y-m-d H:i') }}">{{ $report->created_at->diffForHumans() }}</time>
