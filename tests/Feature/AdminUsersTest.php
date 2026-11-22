@@ -128,13 +128,13 @@ class AdminUsersTest extends TestCase
         try {
             $this->get($inspectUrl)
                 ->assertSee(route('admin.users.edit', $params))
-                ->assertDontSee('data-admin-user-edit-form', false);
+                ->assertDontSee('data-admin-edit-form', false);
 
             $editUrl = route('admin.users.edit', $params);
             $this->get($editUrl)
                 ->assertOk()
                 ->assertViewIs('admin.inspect-user')
-                ->assertSee('data-admin-user-edit-form', false)
+                ->assertSee('data-admin-edit-form', false)
                 ->assertSee('ada@example.com');
 
             $this->get($editUrl, self::FRAGMENT_HEADERS)
@@ -142,7 +142,7 @@ class AdminUsersTest extends TestCase
                 ->assertViewIs('partials.admin-user-edit-form')
                 ->assertSee($updateUrl)
                 ->assertSee('name="_method" value="PATCH"', false)
-                ->assertDontSee('data-admin-user-edit-panel', false);
+                ->assertDontSee('data-admin-edit-panel', false);
 
             $this->post($updateUrl, ['_method' => 'PATCH', 'display_name' => 'Ada Updated', 'reason' => 'Corrected name'])
                 ->assertRedirect($inspectUrl)

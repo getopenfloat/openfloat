@@ -1,23 +1,7 @@
 function initializeEditForm(form) {
+    if (!form?.dataset.savedValues) return;
+
     const savedValues = JSON.parse(form.dataset.savedValues);
-    const deleteButton = form.querySelector('[data-admin-delete-user]');
-    const deleteDialog = form.querySelector('#delete-user-dialog');
-    deleteButton.disabled = false;
-    deleteButton.addEventListener('click', () => {
-        if (form.elements.namedItem('reason').reportValidity()) {
-            deleteDialog.showModal();
-        }
-    });
-    deleteDialog
-        .querySelector('[data-admin-cancel-delete]')
-        .addEventListener('click', () => deleteDialog.close());
-
-    form.addEventListener('submit', (event) => {
-        if (deleteDialog.contains(event.submitter) && !deleteDialog.open) {
-            event.preventDefault();
-        }
-    });
-
     form.addEventListener('formdata', ({ formData }) => {
         if (formData.get('_method') !== 'PATCH') return;
 
@@ -31,14 +15,14 @@ function initializeEditForm(form) {
     });
 }
 
-export function initializeAdminUserEdit() {
-    const panel = document.querySelector('[data-admin-user-edit-panel]');
+export function initializeAdminEdit() {
+    const panel = document.querySelector('[data-admin-edit-panel]');
     if (!panel) return;
 
-    const form = panel.querySelector('[data-admin-user-edit-form]');
-    if (form) initializeEditForm(form);
+    const form = panel.querySelector('[data-admin-edit-form]');
+    initializeEditForm(form);
 
-    const editLink = document.querySelector('[data-admin-user-edit-link]');
+    const editLink = document.querySelector('[data-admin-edit-link]');
     editLink?.addEventListener('click', async (event) => {
         if (
             event.button !== 0 ||
@@ -67,10 +51,11 @@ export function initializeAdminUserEdit() {
             if (!response.ok) throw new Error('Could not load the edit form');
 
             panel.innerHTML = await response.text();
-            const form = panel.querySelector('[data-admin-user-edit-form]');
+            const form = panel.querySelector('[data-admin-edit-form]');
+            if (!form) throw new Error('Missing edit form');
             initializeEditForm(form);
             editLink.hidden = true;
-            form.elements.namedItem('display_name').focus();
+            form.querySelector('[data-edit-focus]')?.focus();
         } catch {
             window.location.assign(editLink.href);
         } finally {

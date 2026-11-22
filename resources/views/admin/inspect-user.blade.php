@@ -10,7 +10,7 @@
     <div class="flex flex-wrap gap-2">
         <a class="btn btn-secondary btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
         @if (!$editing && $user->state !== AccountState::Closed)
-            <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}" data-admin-user-edit-link>
+            <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}" data-admin-edit-link>
                 Edit
             </a>
         @endif
@@ -18,7 +18,7 @@
 
     @include('partials.admin-user-header')
 
-    <div data-admin-user-edit-panel>
+    <div data-admin-edit-panel>
         @if ($editing)
             @include('partials.admin-user-edit-form')
         @else
