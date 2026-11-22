@@ -7,27 +7,17 @@
 
 @section('content')
     <section class="mb-12" aria-labelledby="profile-name">
-        <div class="flex flex-wrap items-center gap-6">
-            <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
-                @if ($user->hasProfilePicture())
-                    <img class="block size-24 shrink-0 rounded-full object-cover" src="{{ $user->picture }}"
-                        alt="{{ $user->display_name }}'s profile picture" width="96" height="96">
-                @else
-                    <div class="bg-card flex size-24 shrink-0 items-center justify-center rounded-full text-3xl font-bold"
-                        aria-hidden="true">
-                        {{ Str::upper(Str::substr($user->display_name, 0, 1)) }}
-                    </div>
+        <x-profile-header :user="$user" heading-id="profile-name">
+            <x-slot:metadata>
+                <p class="text-foreground/60 mt-2 text-sm">Joined {{ $user->created_at->format('F Y') }}</p>
+            </x-slot:metadata>
+            <x-slot:actions>
+                @if (auth()->id() === $user->id && $user->state === AccountState::Active)
+                    <a class="btn border-border bg-card hover:bg-border border shadow-sm"
+                        href="{{ route('profile.edit') }}">Edit profile</a>
                 @endif
-                <div class="min-w-0 flex-1">
-                    <h1 class="break-words text-3xl font-bold" id="profile-name">{{ $user->display_name }}</h1>
-                    <p class="text-foreground/60 mt-2 text-sm">Joined {{ $user->created_at->format('F Y') }}</p>
-                </div>
-            </div>
-            @if (auth()->id() === $user->id && $user->state === AccountState::Active)
-                <a class="btn border-border bg-card hover:bg-border border shadow-sm"
-                    href="{{ route('profile.edit') }}">Edit profile</a>
-            @endif
-        </div>
+            </x-slot:actions>
+        </x-profile-header>
         @if ($user->biography)
             <p class="mt-6 whitespace-pre-line break-words">{{ $user->biography }}</p>
         @endif

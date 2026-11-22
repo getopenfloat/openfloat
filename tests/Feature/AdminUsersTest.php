@@ -66,6 +66,40 @@ class AdminUsersTest extends TestCase
             ->assertRedirect(route('admin.login'));
     }
 
+    public function test_inspect_shows_the_selected_users_current_inventory_and_return_link(): void
+    {
+        $this->withoutVite();
+        $this->signInAsAdministrator();
+
+        $filters = ['query' => 'Ada', 'state' => 'active'];
+        $inspectUrl = route('admin.users.show', ['user' => 1, ...$filters]);
+
+        $this->get(route('admin.users', $filters), self::FRAGMENT_HEADERS)
+            ->assertSee($inspectUrl);
+
+        $this->get($inspectUrl)
+            ->assertOk()
+            ->assertSee(route('admin.users', $filters))
+            ->assertSeeTextInOrder(['Ada', '#1', 'Active', 'Inventory'])
+            ->assertSeeText('Instance #1')
+            ->assertSeeText('Starting bid 45.00')
+            ->assertSeeText('Draft')
+            ->assertDontSeeText('Instance #2')
+            ->assertDontSeeText('Instance #5');
+
+        $this->get($inspectUrl.'&inventory_page=2')->assertNotFound();
+        $this->get('/admin/users/999999')->assertNotFound();
+    }
+
+    public function test_only_an_administrator_can_inspect_an_inventory(): void
+    {
+        $this->get('/admin/users/1')->assertRedirect(route('admin.login'));
+
+        $this->actingAs(User::findOrFail(1), 'web')
+            ->get('/admin/users/1')
+            ->assertRedirect(route('admin.login'));
+    }
+
     private function signInAsAdministrator(): void
     {
         $this->actingAs(Administrator::where('email', 'moderator@example.com')->firstOrFail(), 'admin');
