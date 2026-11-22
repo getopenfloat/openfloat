@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ModerationAction;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -29,12 +28,21 @@ class InspectUserController extends Controller
 
     public function edit(Request $request, User $user): View|RedirectResponse
     {
-        return $user->state === AccountState::Closed
-            ? to_route('admin.users.show', $this->inspectParams($request, $user))
-            : $this->render($request, $user, editing: true);
+        if ($user->state === AccountState::Closed) {
+            return to_route('admin.users.show', $this->inspectParams($request, $user));
+        }
+
+        if ($request->ajax()) {
+            return view('partials.admin-user-edit-form', [
+                'user' => $user,
+                'params' => $this->inspectParams($request, $user),
+            ]);
+        }
+
+        return $this->render($request, $user, editing: true);
     }
 
-    public function update(Request $request, User $user): JsonResponse|RedirectResponse
+    public function update(Request $request, User $user): RedirectResponse
     {
         $params = $this->inspectParams($request, $user);
         $adminId = $request->user('admin')->id;
@@ -51,7 +59,7 @@ class InspectUserController extends Controller
                 'reason' => ['required', 'string'],
             ])->validate();
 
-            $user = DB::transaction(function () use ($user, $data, $adminId) {
+            DB::transaction(function () use ($user, $data, $adminId) {
                 $account = User::query()->lockForUpdate()->findOrFail($user->id);
 
                 if ($account->state === AccountState::Closed) {
@@ -63,8 +71,6 @@ class InspectUserController extends Controller
                     $account->save();
                     $this->recordAction($account, $adminId, ActionKind::EditUser, $data['reason']);
                 }
-
-                return $account;
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'The email has already been taken.'])
@@ -75,19 +81,7 @@ class InspectUserController extends Controller
             throw $exception->redirectTo(route($route, $params));
         }
 
-        $message = 'Account updated.';
-        $url = route('admin.users.show', $params);
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'header' => view('partials.admin-user-header', compact('user'))->render(),
-                'url' => $url,
-                'title' => $user->display_name.' | Administration',
-                'message' => $message,
-            ]);
-        }
-
-        return redirect()->to($url)->withSuccess($message);
+        return to_route('admin.users.show', $params)->withSuccess('Account updated.');
     }
 
     public function block(Request $request, User $user): RedirectResponse
