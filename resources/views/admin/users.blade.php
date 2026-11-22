@@ -2,28 +2,49 @@
 
 @extends('layouts.admin')
 
-<?php
-$headers = ['ID', 'Name', 'Email', 'Created', 'State', 'Actions'];
-?>
+@php
+    $headers = ['ID', 'Name', 'Email', 'Created', 'State', 'Actions'];
+@endphp
 
 @section('title', 'Administration - OpenFloat')
 
 @section('content')
     <x-filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()">
-        <x-filter-field for="users-query" label="Search" class="lg:basis-52">
+        <x-filter-field for="users-query" label="Search">
             <input class="input" id="users-query" name="query" type="search" placeholder="ID, name, or email" maxlength="250"
                 value="{{ old('query', $filters['query'] ?? '') }}">
         </x-filter-field>
 
         <x-filter-field for="users-state" label="Account state">
-            <select class="input" id="users-state" name="state">
-                <option value="">All states</option>
-                @foreach (AccountState::cases() as $state)
-                    <option value="{{ $state->value }}" @selected(old('state', $filters['state'] ?? '') === $state->value)>
-                        {{ ucfirst($state->value) }}
-                    </option>
-                @endforeach
-            </select>
+            @php
+                $stateOptions = ['' => 'All states'];
+                foreach (AccountState::cases() as $state) {
+                    $stateOptions[$state->value] = ucfirst($state->value);
+                }
+                $selectedState = old('state', $filters['state'] ?? '');
+                $selectedState = isset($stateOptions[$selectedState]) ? $selectedState : '';
+            @endphp
+
+            <x-dropdown id="users-state-options" class="absolute inset-x-0 top-full z-20">
+                <x-slot:trigger id="users-state" class="input h-10 w-full justify-between font-normal">
+                    <span data-dropdown-selection>{{ $stateOptions[$selectedState] }}</span>
+                    <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </x-slot:trigger>
+
+                <fieldset class="p-1">
+                    @foreach ($stateOptions as $value => $label)
+                        <label
+                            class="btn btn-ghost btn-sm has-checked:bg-primary/12 has-focus-visible:outline-primary has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 relative w-full justify-start font-normal">
+                            <input class="absolute inset-0 size-full cursor-pointer opacity-0" type="radio" name="state"
+                                value="{{ $value }}" @checked($selectedState === $value)>
+                            {{ $label }}
+                        </label>
+                    @endforeach
+                </fieldset>
+            </x-dropdown>
         </x-filter-field>
 
         <x-filter-field for="users-created-from" label="Created from">
