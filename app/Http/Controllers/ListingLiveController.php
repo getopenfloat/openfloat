@@ -65,6 +65,8 @@ class ListingLiveController extends Controller
 
     private function sendCards(array $ids, bool $linked): void
     {
+        auth()->user()?->forgetFollows();
+
         $listings = Listing::query()
             ->whereKey($ids)
             ->where('state', '!=', ListingState::Draft)
