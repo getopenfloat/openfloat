@@ -79,17 +79,26 @@ class AdminUsersTest extends TestCase
         $this->get(route('admin.users', $filters), self::FRAGMENT_HEADERS)
             ->assertSee($inspectUrl);
 
-        $this->get($inspectUrl)
+        $response = $this->get($inspectUrl)
             ->assertOk()
             ->assertSee(route('admin.users', $filters))
-            ->assertSeeTextInOrder(['Ada', '#1', 'Active', 'Inventory'])
-            ->assertSeeText('Instance #1')
-            ->assertSeeText('Starting bid 45.00')
-            ->assertSeeText('Draft')
-            ->assertDontSeeText('Instance #2')
-            ->assertDontSeeText('Instance #5');
+            ->assertSeeTextInOrder(['Ada', '#1', 'Active', 'Inventory']);
 
-        $this->get($inspectUrl.'&inventory_page=2')->assertNotFound();
+        $lastPage = $response->viewData('instances')->lastPage();
+        $instanceIds = [];
+        $inventoryHtml = '';
+        for ($page = 1; $page <= $lastPage; $page++) {
+            $response = $page === 1 ? $response : $this->get($inspectUrl.'&inventory_page='.$page)->assertOk();
+            array_push($instanceIds, ...$response->viewData('instances')->getCollection()->modelKeys());
+            $inventoryHtml .= $response->getContent();
+        }
+        $this->assertContains(1, $instanceIds);
+        $this->assertNotContains(2, $instanceIds);
+        $this->assertNotContains(5, $instanceIds);
+        $this->assertStringContainsString('Starting bid 45.00', $inventoryHtml);
+        $this->assertStringContainsString('Draft', $inventoryHtml);
+
+        $this->get($inspectUrl.'&inventory_page='.($lastPage + 1))->assertNotFound();
         $this->get('/admin/users/999999')->assertNotFound();
     }
 

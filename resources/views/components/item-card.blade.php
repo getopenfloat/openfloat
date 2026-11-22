@@ -34,15 +34,24 @@
     <x-item-display :instance="$instance" :snapshot="$snapshot" :href="$url" :description="$listing->description" {{ $attributes }}>
         <x-slot:imageActions>
             @if ($isAuction && !$pending)
-                <button class="btn btn-ghost btn-xs absolute right-0 top-0 gap-1" type="button" data-listing-action
-                    aria-label="Follow auction">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path
-                            d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
-                    </svg>
-                    <span class="tabular-nums">{{ $listing->followers_count }}</span>
-                </button>
+                @php($following = auth()->user()?->follows($listing) ?? false)
+                <form class="absolute right-0 top-0" method="POST" action="{{ route('listings.follow', $listing) }}"
+                    data-follow-form>
+                    @csrf
+                    <button class="btn btn-ghost btn-xs gap-1" type="submit" data-listing-action
+                        aria-label="{{ $following ? 'Unfollow auction' : 'Follow auction' }}"
+                        aria-pressed="{{ $following ? 'true' : 'false' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="{{ $following ? 'currentColor' : 'none' }}"
+                            stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path
+                                d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+                        </svg>
+                        {{-- Hidden while nobody follows the auction. --}}
+                        <span class="tabular-nums empty:hidden"
+                            data-follow-count>{{ $listing->followers_count ?: '' }}</span>
+                    </button>
+                </form>
             @endif
         </x-slot:imageActions>
 

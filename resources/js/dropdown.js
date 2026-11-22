@@ -1,8 +1,6 @@
 let activeDropdown = null;
-let hoverTimer;
 
 function setActiveDropdown(dropdown) {
-    clearTimeout(hoverTimer);
     if (activeDropdown === dropdown) return;
 
     if (activeDropdown) {
@@ -17,6 +15,7 @@ function setActiveDropdown(dropdown) {
         dropdown
             .querySelector('[data-dropdown-trigger]')
             .setAttribute('aria-expanded', 'true');
+        dropdown.dispatchEvent(new Event('dropdown-open'));
     }
 }
 
@@ -24,13 +23,9 @@ document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
     const trigger = dropdown.querySelector('[data-dropdown-trigger]');
 
     dropdown.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'mouse') {
-            clearTimeout(hoverTimer);
-            hoverTimer = setTimeout(() => setActiveDropdown(dropdown), 150);
-        }
+        if (event.pointerType === 'mouse') setActiveDropdown(dropdown);
     });
     dropdown.addEventListener('pointerleave', () => {
-        clearTimeout(hoverTimer);
         if (
             activeDropdown === dropdown &&
             !dropdown.contains(document.activeElement)
@@ -49,14 +44,12 @@ document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
 });
 
 document.addEventListener('click', (event) => {
-    clearTimeout(hoverTimer);
     if (activeDropdown && !activeDropdown.contains(event.target))
         setActiveDropdown(null);
 });
 
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-        clearTimeout(hoverTimer);
         if (activeDropdown) {
             activeDropdown.querySelector('[data-dropdown-trigger]').focus();
             setActiveDropdown(null);

@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
+use App\Http\Controllers\FollowController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\ListingDraftController;
 use App\Http\Controllers\ListingLiveController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +55,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
     Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
+    Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
+    Route::get('/following', [FollowController::class, 'index'])->name('following');
+    Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->whereNumber('listing')->name('listings.follow');
 });
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
 
