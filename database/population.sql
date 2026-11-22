@@ -150,6 +150,191 @@ INSERT INTO seller_rating (purchase_id, score, comment)
 VALUES (1, 5, 'Smooth transaction.');
 
 
+-- More credit, so the extra bids and purchases below work.
+INSERT INTO credit_movement (user_id, kind, amount)
+VALUES
+  (1, 'top_up', 3000), -- Ada
+  (2, 'top_up', 3000), -- Bruno
+  (3, 'top_up', 3000), -- Clara
+  (4, 'top_up', 3000); -- Diego
+
+-- More listings. Several sellers offer the same items so listing pages have similar listings.
+-- Auctions end from minutes to months from now, so they do not all close together.
+-- Sellers are 1 Ada, 2 Bruno, 3 Clara and 4 Diego. Stickers go on before the listing seals the snapshot.
+DO $$
+DECLARE r record; item bigint; created bigint;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+      -- seller, item, edition, kind, title, price, time left, sticker, sticker wear
+      (1, 'skin-91a429af4a60', 'normal', 'fixed_price', 'Redline, minimal wear hunt', 66, NULL, NULL, NULL),
+      (2, 'skin-91a429af4a60', 'normal', 'fixed_price', 'AK-47 Redline, cheap', 58, NULL, NULL, NULL),
+      (3, 'skin-91a429af4a60', 'normal', 'fixed_price', 'Redline with a Crown', 88, NULL, 'sticker-37', 0.1),
+      (4, 'skin-91a429af4a60', 'normal', 'fixed_price', 'Redline from Diego', 55, NULL, NULL, NULL),
+      (4, 'skin-91a429af4a60', 'stattrak', 'fixed_price', 'StatTrak Redline', 140, NULL, NULL, NULL),
+      (3, 'skin-8e45a15cf7f5', 'normal', 'fixed_price', 'M4A1-S Printstream', 120, NULL, NULL, NULL),
+      (4, 'skin-8e45a15cf7f5', 'normal', 'fixed_price', 'Printstream, fresh', 135, NULL, NULL, NULL),
+      (1, 'skin-32a30647e564', 'normal', 'fixed_price', 'Desert Eagle Printstream, Ada', 140, NULL, NULL, NULL),
+      (1, 'skin-32a30647e564', 'normal', 'fixed_price', 'Deagle Printstream with Howling Dawn', 160, NULL, 'sticker-103', 0),
+      (4, 'skin-32a30647e564', 'normal', 'fixed_price', 'Deagle Printstream', 155, NULL, NULL, NULL),
+      (2, 'skin-cf4c11689014', 'normal', 'fixed_price', 'Kill Confirmed', 190, NULL, NULL, NULL),
+      (4, 'skin-cf4c11689014', 'normal', 'fixed_price', 'USP-S Kill Confirmed, Diego', 210, NULL, NULL, NULL),
+      (3, 'skin-bb633c21fc25', 'normal', 'fixed_price', 'AWP Asiimov, Clara', 85, NULL, NULL, NULL),
+      (4, 'skin-bb633c21fc25', 'normal', 'fixed_price', 'AWP Asiimov, well kept', 92, NULL, NULL, NULL),
+      (1, 'skin-405f5570d1f6', 'normal', 'fixed_price', 'Nightwish', 75, NULL, NULL, NULL),
+      (2, 'skin-405f5570d1f6', 'stattrak', 'fixed_price', 'StatTrak Nightwish', 120, NULL, NULL, NULL),
+      (2, 'skin-d229cfef01df', 'normal', 'fixed_price', 'Candy Apple', 6, NULL, NULL, NULL),
+      (3, 'skin-8f578bc8c6ef', 'normal', 'fixed_price', 'Sand Dune', 2, NULL, NULL, NULL),
+      (4, 'skin-47412dd518bb', 'normal', 'fixed_price', 'MAC-10 Silver', 9, NULL, NULL, NULL),
+      (1, 'skin-42f5954907eb', 'normal', 'fixed_price', 'M4A1-S Nitro', 18, NULL, NULL, NULL),
+      (1, 'crate-4846', 'normal', 'fixed_price', 'Recoil Case', 0.35, NULL, NULL, NULL),
+      (2, 'crate-4846', 'normal', 'fixed_price', 'Recoil Case, one', 0.4, NULL, NULL, NULL),
+      (3, 'crate-4880', 'normal', 'fixed_price', 'Revolution Case', 1.2, NULL, NULL, NULL),
+      (4, 'crate-4880', 'normal', 'fixed_price', 'Revolution Case, Diego', 1.1, NULL, NULL, NULL),
+      (1, 'crate-4698', 'normal', 'fixed_price', 'Fracture Case', 0.9, NULL, NULL, NULL),
+      (2, 'crate-4061', 'normal', 'fixed_price', 'Chroma Case', 1.5, NULL, NULL, NULL),
+      (3, 'crate-4717', 'normal', 'fixed_price', 'Operation Broken Fang Case', 1.8, NULL, NULL, NULL),
+      (1, 'crate-4818', 'normal', 'fixed_price', 'Dreams & Nightmares Case', 0.7, NULL, NULL, NULL),
+      (4, 'key-1392', 'normal', 'fixed_price', 'Recoil Case Key', 2.5, NULL, NULL, NULL),
+      (3, 'key-1392', 'normal', 'fixed_price', 'Recoil Case Key, Clara', 2.6, NULL, NULL, NULL),
+      (2, 'key-1388', 'normal', 'fixed_price', 'Operation Broken Fang Case Key', 2.4, NULL, NULL, NULL),
+      (1, 'key-1393', 'normal', 'fixed_price', 'Revolution Case Key', 2.5, NULL, NULL, NULL),
+      (1, 'sticker-103', 'normal', 'fixed_price', 'Howling Dawn sticker', 12, NULL, NULL, NULL),
+      (2, 'sticker-103', 'normal', 'fixed_price', 'Howling Dawn', 14, NULL, NULL, NULL),
+      (3, 'sticker-103', 'normal', 'fixed_price', 'Howling Dawn, Clara', 13, NULL, NULL, NULL),
+      (4, 'sticker-37', 'normal', 'fixed_price', 'Crown (Foil) sticker', 95, NULL, NULL, NULL),
+      (3, 'sticker-37', 'normal', 'fixed_price', 'Crown (Foil)', 92, NULL, NULL, NULL),
+      (4, 'sticker_slab-37', 'normal', 'fixed_price', 'Crown (Foil) slab', 140, NULL, NULL, NULL),
+      (2, 'keychain-1', 'normal', 'fixed_price', 'Lil'' Ava charm', 22, NULL, NULL, NULL),
+      (1, 'patch-4550', 'normal', 'fixed_price', 'Crazy Banana patch', 8, NULL, NULL, NULL),
+      (3, 'agent-4732', 'normal', 'fixed_price', 'Number K', 30, NULL, NULL, NULL),
+      (4, 'collectible-874', 'normal', 'fixed_price', '5 Year Veteran Coin', 45, NULL, NULL, NULL),
+      (2, 'collectible-6001', 'genuine', 'fixed_price', 'Dust II Pin', 20, NULL, NULL, NULL),
+      (1, 'skin-39fd4dd08be3', 'normal', 'auction', 'Talon Knife Slaughter', 600, '90 days', NULL, NULL),
+      (2, 'skin-d466b1683b88', 'normal', 'auction', 'Bayonet Doppler', 450, '60 days', NULL, NULL),
+      (3, 'skin-c1ae7186f829', 'normal', 'auction', 'Sport Gloves Vice, Clara', 380, '30 days', NULL, NULL),
+      (4, 'skin-be400920aea9', 'normal', 'auction', 'Specialist Gloves Tiger Strike', 420, '120 days', NULL, NULL),
+      (1, 'skin-09205674e246', 'normal', 'auction', 'AK-47 Asiimov, Ada', 90, '14 days', NULL, NULL),
+      (2, 'skin-09205674e246', 'stattrak', 'auction', 'StatTrak Asiimov', 180, '7 days', NULL, NULL),
+      (3, 'skin-bb633c21fc25', 'souvenir', 'auction', 'Souvenir AWP Asiimov', 250, '45 days', NULL, NULL),
+      (4, 'skin-8e45a15cf7f5', 'stattrak', 'auction', 'StatTrak M4A1-S Printstream', 260, '21 days', 'sticker-37', 0),
+      (3, 'skin-99526dbb85e6', 'stattrak', 'auction', 'StatTrak Umbral Rabbit', 140, '10 days', NULL, NULL),
+      (1, 'skin-7dc4b0b65850', 'normal', 'auction', 'USP-S The Traitor', 40, '5 days', NULL, NULL),
+      (2, 'skin-7dc4b0b65850', 'stattrak', 'auction', 'StatTrak The Traitor', 70, '75 days', NULL, NULL),
+      (4, 'crate-4006', 'normal', 'auction', 'DreamHack 2013 Souvenir Package', 300, '100 days', NULL, NULL),
+      (2, 'crate-4012', 'normal', 'auction', 'Sticker Capsule 2', 3, '35 days', NULL, NULL),
+      (1, 'crate-4846', 'normal', 'auction', 'Recoil Case, half day', 1, '12 hours', NULL, NULL),
+      (4, 'skin-47412dd518bb', 'normal', 'auction', 'Silver quick auction', 5, '12 minutes', NULL, NULL),
+      (4, 'skin-d229cfef01df', 'normal', 'auction', 'Withdrawn Candy Apple', 3, '3 days', NULL, NULL)
+    ) AS t (seller, code, edition, kind, title, price, time_left, sticker, wear)
+  LOOP
+    item := create_local_item(r.seller, (
+      SELECT v.id FROM item_variant v JOIN item i ON i.id = v.item_id
+      WHERE i.catalogue_code = r.code AND v.edition = r.edition::special_variant));
+    IF r.sticker IS NOT NULL THEN
+      INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
+      SELECT s.id, v.id, 0, 0, r.wear
+      FROM item_snapshot s, item_variant v JOIN item i ON i.id = v.item_id
+      WHERE s.instance_id = item AND s.sealed_at IS NULL AND i.catalogue_code = r.sticker AND v.edition = 'normal';
+    END IF;
+    created := create_listing_draft(r.seller, item, r.kind::listing_kind, r.title, r.price,
+      clock_timestamp() + r.time_left::interval);
+    PERFORM publish_listing(r.seller, created);
+  END LOOP;
+END
+$$;
+
+-- Completed sales of items that are also listed, so the listing pages have prices to compare with.
+DO $$
+DECLARE r record; created bigint;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+      -- seller, buyer, item, edition, title, price
+      (3, 1, 'skin-91a429af4a60', 'normal', 'Redline, sold', 52),
+      (4, 2, 'skin-91a429af4a60', 'normal', 'Redline, sold again', 57),
+      (2, 3, 'skin-91a429af4a60', 'normal', 'Redline, sold third', 63),
+      (3, 4, 'skin-8e45a15cf7f5', 'normal', 'Printstream, sold', 118),
+      (1, 2, 'skin-8e45a15cf7f5', 'normal', 'Printstream, sold again', 124),
+      (2, 4, 'skin-32a30647e564', 'normal', 'Deagle Printstream, sold', 148),
+      (4, 1, 'skin-bb633c21fc25', 'normal', 'AWP Asiimov, sold', 79),
+      (1, 3, 'crate-4846', 'normal', 'Recoil Case, sold', 0.3),
+      (4, 2, 'crate-4846', 'normal', 'Recoil Case, sold again', 0.33),
+      (3, 1, 'sticker-103', 'normal', 'Howling Dawn, sold', 11),
+      (4, 2, 'skin-8e45a15cf7f5', 'stattrak', 'StatTrak Printstream, sold', 250),
+      (1, 3, 'skin-8e45a15cf7f5', 'stattrak', 'StatTrak Printstream, sold again', 238),
+      (3, 1, 'skin-c1ae7186f829', 'normal', 'Sport Gloves Vice, sold', 360),
+      (2, 4, 'skin-c1ae7186f829', 'normal', 'Sport Gloves Vice, sold again', 372),
+      (1, 3, 'skin-39fd4dd08be3', 'normal', 'Talon Knife Slaughter, sold', 580),
+      (2, 4, 'skin-39fd4dd08be3', 'normal', 'Talon Knife Slaughter, sold again', 610),
+      (2, 1, 'skin-d466b1683b88', 'normal', 'Bayonet Doppler, sold', 430),
+      (4, 3, 'skin-d466b1683b88', 'normal', 'Bayonet Doppler, sold again', 445),
+      (2, 3, 'skin-09205674e246', 'stattrak', 'StatTrak Asiimov, sold', 170),
+      (3, 4, 'skin-09205674e246', 'stattrak', 'StatTrak Asiimov, sold again', 185),
+      (1, 3, 'skin-09205674e246', 'normal', 'AK-47 Asiimov, sold', 85),
+      (3, 2, 'skin-bb633c21fc25', 'souvenir', 'Souvenir AWP Asiimov, sold', 240),
+      (3, 4, 'skin-99526dbb85e6', 'stattrak', 'StatTrak Umbral Rabbit, sold', 135),
+      (1, 2, 'skin-99526dbb85e6', 'stattrak', 'StatTrak Umbral Rabbit, sold again', 128),
+      (1, 4, 'skin-7dc4b0b65850', 'normal', 'USP-S The Traitor, sold', 38),
+      (2, 3, 'skin-7dc4b0b65850', 'stattrak', 'StatTrak The Traitor, sold', 68),
+      (4, 2, 'skin-be400920aea9', 'normal', 'Specialist Gloves Tiger Strike, sold', 410),
+      (4, 3, 'skin-91a429af4a60', 'stattrak', 'StatTrak Redline, sold', 135),
+      (1, 4, 'skin-405f5570d1f6', 'normal', 'Nightwish, sold', 72),
+      (2, 1, 'crate-4012', 'normal', 'Sticker Capsule 2, sold', 2.8),
+      (4, 2, 'crate-4006', 'normal', 'DreamHack 2013 Souvenir Package, sold', 290)
+    ) AS t (seller, buyer, code, edition, title, price)
+  LOOP
+    created := create_listing_draft(r.seller, create_local_item(r.seller, (
+      SELECT v.id FROM item_variant v JOIN item i ON i.id = v.item_id
+      WHERE i.catalogue_code = r.code AND v.edition = r.edition::special_variant)),
+      'fixed_price', r.title, r.price);
+    PERFORM publish_listing(r.seller, created);
+    PERFORM buy_listing(r.buyer, created, r.price);
+  END LOOP;
+END
+$$;
+
+-- Ratings for two of those sales.
+INSERT INTO seller_rating (purchase_id, score, comment)
+SELECT p.id, t.score, t.comment
+FROM (VALUES
+  ('Redline, sold', 4, 'Fast and as described.'),
+  ('Printstream, sold', 5, 'Great float, would buy again.')
+) AS t (title, score, comment)
+JOIN listing l ON l.title = t.title
+JOIN purchase p ON p.listing_id = l.id;
+
+-- Followers, then bids, so followers get new bid notifications.
+INSERT INTO auction_follow (user_id, listing_id)
+SELECT f.user_id, l.id
+FROM (VALUES
+  (3, 'Talon Knife Slaughter'), (4, 'Talon Knife Slaughter'),
+  (3, 'Bayonet Doppler'), (4, 'Bayonet Doppler'),
+  (2, 'Sport Gloves Vice, Clara'), (4, 'Sport Gloves Vice, Clara'),
+  (3, 'StatTrak Asiimov'), (4, 'StatTrak Asiimov'),
+  (2, 'StatTrak M4A1-S Printstream'), (3, 'StatTrak M4A1-S Printstream'),
+  (3, 'Silver quick auction'),
+  (3, 'Withdrawn Candy Apple')
+) AS f (user_id, title)
+JOIN listing l ON l.title = f.title;
+
+SELECT place_bid(b.bidder, l.id, b.amount)
+FROM (VALUES
+  (2, 'Talon Knife Slaughter', 600), (3, 'Talon Knife Slaughter', 650), (4, 'Talon Knife Slaughter', 720),
+  (1, 'Bayonet Doppler', 450), (4, 'Bayonet Doppler', 500),
+  (1, 'Sport Gloves Vice, Clara', 380), (2, 'Sport Gloves Vice, Clara', 400), (1, 'Sport Gloves Vice, Clara', 420),
+  (1, 'StatTrak Asiimov', 180), (3, 'StatTrak Asiimov', 190),
+  (2, 'StatTrak Umbral Rabbit', 150),
+  (1, 'StatTrak M4A1-S Printstream', 260), (2, 'StatTrak M4A1-S Printstream', 275)
+) AS b (bidder, title, amount)
+JOIN listing l ON l.title = b.title
+ORDER BY l.id, b.amount;
+
+-- Diego withdraws an auction that Clara follows. The scheduler's run then announces the auction ending in minutes,
+-- which has no bids because a bid in the last 30 minutes would extend its deadline.
+SELECT delete_listing(4, (SELECT id FROM listing WHERE title = 'Withdrawn Candy Apple'));
+SELECT process_due_events();
+
 -- Bruno reports Ada's Redline auction; Moderator dismisses report 1.
 INSERT INTO listing_report (reporter_id, listing_id, reason)
 VALUES (2, 1, 'Please check the sticker description.');
