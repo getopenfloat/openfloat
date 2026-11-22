@@ -9,24 +9,24 @@
 @section('content')
     <div class="flex flex-wrap gap-2">
         <a class="btn btn-secondary btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
-        @if ($user->state !== AccountState::Closed)
-            <span data-admin-user-edit-link @if ($editing) hidden @endif>
-                <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}">Edit</a>
-            </span>
+        @if (!$editing && $user->state !== AccountState::Closed)
+            <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}" data-admin-user-edit-link>
+                Edit
+            </a>
         @endif
     </div>
 
     @include('partials.admin-user-header')
 
-    <div role="status" data-admin-user-save-status></div>
-
-    @if ($editing)
-        @include('partials.admin-user-edit-form')
-    @else
-        @error('account')
-            <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
-        @enderror
-    @endif
+    <div data-admin-user-edit-panel>
+        @if ($editing)
+            @include('partials.admin-user-edit-form')
+        @else
+            @error('account')
+                <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
+            @enderror
+        @endif
+    </div>
 
     <x-table-extended title="Inventory" :paginator="$instances" :columns="['Item', 'Condition', 'Listing status']" empty="This inventory is empty.">
         @foreach ($instances as $instance)

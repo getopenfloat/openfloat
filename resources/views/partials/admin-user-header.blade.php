@@ -1,4 +1,4 @@
-<section class="my-6" aria-labelledby="user-name" data-admin-user-header>
+<section class="my-6" aria-labelledby="user-name">
     <x-profile-header :user="$user" heading-id="user-name">
         <x-slot:heading>
             {{ $user->display_name }}

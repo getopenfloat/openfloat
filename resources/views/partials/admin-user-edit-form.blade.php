@@ -16,8 +16,6 @@
         <x-alert type="error">{{ $message }}</x-alert>
     @enderror
 
-    <p class="text-destructive text-sm" role="alert" data-admin-user-edit-error></p>
-
     <div class="flex flex-wrap gap-2">
         <div class="flex flex-wrap gap-2">
             <button class="btn btn-primary" type="submit" name="_method" value="PATCH">Save changes</button>
