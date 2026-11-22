@@ -1,0 +1,40 @@
+@use('App\Enums\AccountState')
+
+@extends('layouts.admin')
+
+@section('title', 'Administration - OpenFloat')
+
+@section('content')
+    <x-filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()" data-users-filters>
+        <x-filter-field for="users-query" label="Search">
+            <input class="input" id="users-query" name="query" type="search" placeholder="ID, name, or email" maxlength="250"
+                value="{{ old('query', $filters['query'] ?? '') }}">
+        </x-filter-field>
+
+        <x-filter-field for="users-state" label="Account state">
+            @php($selectedState = old('state', $filters['state'] ?? ''))
+            <x-admin.select id="users-state" name="state">
+                <option value="">All states</option>
+                @foreach (AccountState::cases() as $state)
+                    <option value="{{ $state->value }}" @selected($selectedState === $state->value)>
+                        {{ ucfirst($state->value) }}
+                    </option>
+                @endforeach
+            </x-admin.select>
+        </x-filter-field>
+
+        <x-filter-field for="users-created-from" label="Created from">
+            <input class="input" id="users-created-from" name="created_from" type="date"
+                value="{{ old('created_from', $filters['created_from'] ?? '') }}">
+        </x-filter-field>
+
+        <x-filter-field for="users-created-to" label="Created to">
+            <input class="input" id="users-created-to" name="created_to" type="date"
+                value="{{ old('created_to', $filters['created_to'] ?? '') }}">
+        </x-filter-field>
+    </x-filter-bar>
+
+    <div class="mt-6" data-users-results aria-live="polite">
+        @include('partials.admin-users-table', ['users' => $users])
+    </div>
+@endsection
