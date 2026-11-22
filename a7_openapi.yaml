@@ -1046,12 +1046,23 @@ paths:
               - ended
               - stopped
           description: Filter by listing state.
-        - name: deleted
+        - name: kind
           in: query
-          required: false
           schema:
-            type: boolean
-          description: Omit to include all listings; true selects deleted listings and false selects listings that are not deleted, independently of state.
+            type: string
+            enum: [fixed_price, auction]
+        - name: market
+          in: query
+          description: Availability for trading, including the current auction deadline.
+          schema:
+            type: string
+            enum: ['on', 'off']
+        - name: ends_in
+          in: query
+          description: Select open auctions with less than this many minutes left.
+          schema:
+            type: integer
+            enum: [30, 60, 180, 300, 1440, 10080]
       responses:
         '200':
           description: Show listings available for moderation.
