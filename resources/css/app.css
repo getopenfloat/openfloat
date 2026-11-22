@@ -175,6 +175,27 @@
     .input {
         @apply rounded-lg border border-input bg-card px-3 py-2 text-foreground;
     }
+    @supports (appearance: base-select) and selector(::picker(select)) {
+        .admin-select,
+        .admin-select::picker(select) {
+            appearance: base-select;
+        }
+        .admin-select::picker(select) {
+            @apply mt-1 rounded-lg border border-border bg-card p-1 text-foreground;
+        }
+        .admin-select option {
+            @apply rounded-md px-2 py-1.5;
+        }
+        .admin-select option:checked {
+            @apply bg-primary/12;
+        }
+        .admin-select option:hover {
+            @apply bg-secondary;
+        }
+        .admin-select option:focus-visible {
+            @apply outline-2 -outline-offset-2 outline-primary;
+        }
+    }
     .filter-field {
         @apply grid min-w-0 grow gap-1 lg:basis-36;
     }

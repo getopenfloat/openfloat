@@ -8,7 +8,9 @@ import './listing-draft';
 import './dropdown';
 import { initializeMarketScroll } from './market-scroll';
 import { initializeLiveListings } from './listing-live';
+import { initializeAdminUsers } from './admin-users';
 
 initializeRemotePopovers();
 initializeMarketScroll();
 initializeLiveListings();
+initializeAdminUsers();
