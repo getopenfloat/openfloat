@@ -9,13 +9,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class UsersController extends Controller
 {
-    public function __invoke(Request $request): View|RedirectResponse
+    public function __invoke(Request $request): Response|RedirectResponse
     {
         $input = $request->only(['query', 'state', 'created_from', 'created_to']);
 
@@ -31,6 +31,12 @@ class UsersController extends Controller
         ], [], ['created_from' => 'start date', 'created_to' => 'end date']);
 
         if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response(implode("\n", $validator->errors()->all()), 422, [
+                    'Content-Type' => 'text/plain; charset=UTF-8',
+                ]);
+            }
+
             return to_route('admin.users')
                 ->withErrors($validator)
                 ->withInput(array_filter($input, 'is_string'));
@@ -74,11 +80,14 @@ class UsersController extends Controller
 
         $users = $query->latest('created_at')
             ->orderByDesc('id')
-            ->paginate(9)
+            ->paginate(8)
             ->appends($filters);
 
         abort_if($users->currentPage() > $users->lastPage(), 404);
 
-        return view('admin.users', compact('users', 'filters'));
+        $view = $request->ajax() ? 'partials.admin-users-table' : 'admin.users';
+
+        return response()->view($view, compact('users', 'filters'))
+            ->header('Vary', 'X-Requested-With');
     }
 }
