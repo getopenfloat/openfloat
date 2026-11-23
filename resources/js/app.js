@@ -12,9 +12,11 @@ import { initializeMarketScroll } from './market-scroll';
 import { initializeLiveListings } from './listing-live';
 import { initializeAdminUsers } from './admin-users';
 import { initializeAdminUserEdit } from './admin-user-edit';
+import { initializeMarketFilters } from './market-filters';
 
 initializeRemotePopovers();
 initializeMarketScroll();
 initializeLiveListings();
 initializeAdminUsers();
 initializeAdminUserEdit();
+initializeMarketFilters();

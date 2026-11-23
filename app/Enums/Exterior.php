@@ -21,6 +21,17 @@ enum Exterior: string
         };
     }
 
+    public function shortLabel(): string
+    {
+        return match ($this) {
+            self::FactoryNew => 'FN',
+            self::MinimalWear => 'MW',
+            self::FieldTested => 'FT',
+            self::WellWorn => 'WW',
+            self::BattleScarred => 'BS',
+        };
+    }
+
     /** Inclusive lower float bound */
     public function minFloat(): float
     {
