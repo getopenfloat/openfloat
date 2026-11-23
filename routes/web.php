@@ -20,6 +20,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingDraftController;
 use App\Http\Controllers\ListingLiveController;
+use App\Http\Controllers\ListingTradeController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
 use App\Http\Controllers\NotificationController;
@@ -63,6 +64,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
     Route::get('/following', [FollowController::class, 'index'])->name('following');
     Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->whereNumber('listing')->name('listings.follow');
+    Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->whereNumber('listing')->name('listings.bid');
+    Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->whereNumber('listing')->name('listings.buy');
 });
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
 

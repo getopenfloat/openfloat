@@ -3,18 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ListingKind;
-use App\Enums\ListingState;
 use App\Models\Listing;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class BidHistoryController extends Controller
 {
     public function __invoke(Listing $listing): View
     {
-        abort_if(
-            $listing->kind !== ListingKind::Auction || $listing->state === ListingState::Draft || $listing->deleted_at !== null,
-            404,
-        );
+        Gate::authorize('view', $listing);
+        abort_if($listing->kind !== ListingKind::Auction, 404);
 
         $bids = $listing->bids()
             ->with('bidder')

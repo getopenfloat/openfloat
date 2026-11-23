@@ -36,7 +36,7 @@ class ListingController extends Controller
 
     public function __invoke(Listing $listing): View
     {
-        abort_if($listing->state === ListingState::Draft || $listing->deleted_at !== null, 404);
+        Gate::authorize('view', $listing);
 
         $listing->load([
             'seller',
