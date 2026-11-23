@@ -7,9 +7,38 @@ use App\Enums\ListingState;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class ListingPolicy
 {
+    public function view(?Authenticatable $user, Listing $listing): Response
+    {
+        return $listing->state !== ListingState::Draft && $listing->deleted_at === null
+            ? Response::allow()
+            : Response::denyAsNotFound();
+    }
+
+    public function bid(User $user, Listing $listing): Response
+    {
+        return $this->trade($user, $listing, ListingKind::Auction);
+    }
+
+    public function buy(User $user, Listing $listing): Response
+    {
+        return $this->trade($user, $listing, ListingKind::FixedPrice);
+    }
+
+    public function follow(User $user, Listing $listing): Response
+    {
+        if (! $user->isActive()) {
+            return Response::deny();
+        }
+
+        return $listing->kind === ListingKind::Auction && $this->view($user, $listing)->allowed()
+            ? Response::allow()
+            : Response::denyAsNotFound();
+    }
+
     public function update(User $user, Listing $listing): Response
     {
         if ($this->canManage($user, $listing)
@@ -44,6 +73,21 @@ class ListingPolicy
         return $this->canManageDraft($user, $listing)
             ? Response::allow()
             : Response::denyAsNotFound();
+    }
+
+    private function trade(User $user, Listing $listing, ListingKind $kind): Response
+    {
+        if ($listing->kind !== $kind || ! $this->view($user, $listing)->allowed()) {
+            return Response::denyAsNotFound();
+        }
+
+        if (! $user->isActive()) {
+            return Response::deny('Your account cannot trade right now.');
+        }
+
+        return (string) $user->id === (string) $listing->seller?->id
+            ? Response::deny('You cannot trade on your own listing.')
+            : Response::allow();
     }
 
     private function canManageDraft(User $user, Listing $listing): bool
