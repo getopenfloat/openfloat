@@ -7,6 +7,14 @@ class Format
     private const UNITS = ['', 'k', 'M', 'B', 'T'];
 
     /**
+     * e.g. 1234.5 -> "1234.50".
+     */
+    public static function credit(int|float|string $amount): string
+    {
+        return number_format((float) $amount, 2, '.', '');
+    }
+
+    /**
      * Shorten a number with a magnitude unit, keeping the suffix apart so it can be styled separately.
      * e.g. (4700, "$") -> ["4.7k", "$"], (1250000) -> ["1.3M", ""].
      *

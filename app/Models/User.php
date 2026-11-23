@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\AccountState;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
@@ -111,6 +113,26 @@ class User extends Authenticatable
     public function purchases(): HasMany
     {
         return $this->hasMany(Purchase::class, 'buyer_id');
+    }
+
+    public function credit(): array
+    {
+        $balance = (float) $this->creditMovements()->sum('amount');
+        $holds = DB::table('credit_reservation as r')
+            ->join('listing as l', 'l.id', '=', 'r.listing_id')
+            ->join('item_snapshot as s', 's.id', '=', 'l.snapshot_id')
+            ->where('r.user_id', $this->id)
+            ->orderByDesc('r.amount')
+            ->get(['r.listing_id', 's.observed_name as name', 'r.amount']);
+        $reserved = (float) $holds->sum('amount');
+
+        return [
+            'total' => Format::credit($balance),
+            'available' => Format::credit($balance - $reserved),
+            'reserved' => Format::credit($reserved),
+            'available_share' => $balance > 0 ? round(($balance - $reserved) / $balance * 100, 1) : 100,
+            'holds' => $holds,
+        ];
     }
 
     public function creditMovements(): HasMany
