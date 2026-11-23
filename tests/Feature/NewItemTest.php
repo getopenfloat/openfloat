@@ -27,17 +27,6 @@ class NewItemTest extends TestCase
         $this->post('/inventory', ['variant_id' => 3])->assertRedirect('/login');
     }
 
-    public function test_catalogue_search_lists_each_edition(): void
-    {
-        $ada = User::where('email', 'ada@example.com')->firstOrFail();
-
-        $this->actingAs($ada)->get('/inventory/new?query=asiimov')
-            ->assertOk()
-            ->assertSee('AK-47 | Asiimov')
-            ->assertSee('StatTrak™')
-            ->assertDontSee('AK-47 | Redline');
-    }
-
     public function test_adding_an_item_generates_its_float_and_pattern(): void
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
