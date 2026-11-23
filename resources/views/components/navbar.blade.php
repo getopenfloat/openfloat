@@ -64,6 +64,66 @@
                                     <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
                                 </form>
                             @else
+                                @php($credit = auth()->user()->credit())
+                                <div class="group relative">
+                                    <button class="btn btn-ghost btn-sm gap-1.5 tabular-nums" type="button">
+                                        <x-credit class="font-semibold" :amount="$credit['available']" />
+                                        @if ($credit['reserved'] > 0)
+                                            <span
+                                                class="text-foreground-muted text-xs max-sm:hidden">+{{ $credit['reserved'] }}</span>
+                                        @endif
+                                    </button>
+                                    <div class="absolute right-0 top-full z-50 hidden w-72 pt-2 group-hover:block">
+                                        <div
+                                            class="border-border bg-card divide-border divide-y rounded-lg border text-sm shadow-lg">
+                                            <div class="flex flex-col gap-2 p-4">
+                                                <div class="flex items-baseline justify-between">
+                                                    <span class="text-foreground-muted">Total balance</span>
+                                                    <x-credit class="font-semibold" :amount="$credit['total']" />
+                                                </div>
+                                                <div class="bg-background flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+                                                    <span class="bg-primary"
+                                                        style="width: {{ $credit['available_share'] }}%"></span>
+                                                    <span class="flex-1 bg-amber-500"></span>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-4 p-4">
+                                                <div>
+                                                    <p class="flex items-center gap-2 font-semibold"><span
+                                                            class="bg-primary size-2 rounded-full"></span>Available</p>
+                                                    <p class="text-foreground-muted pl-4 text-xs">Use it to bid and buy.
+                                                    </p>
+                                                </div>
+                                                <x-credit class="font-semibold" :amount="$credit['available']" />
+                                            </div>
+                                            <div class="p-4">
+                                                <div class="flex items-center justify-between gap-4">
+                                                    <div>
+                                                        <p class="flex items-center gap-2 font-semibold"><span
+                                                                class="size-2 rounded-full bg-amber-500"></span>On hold
+                                                        </p>
+                                                        <p class="text-foreground-muted pl-4 text-xs">Returned if you
+                                                            are
+                                                            outbid.</p>
+                                                    </div>
+                                                    <x-credit class="font-semibold" :amount="$credit['reserved']" />
+                                                </div>
+                                                @if ($credit['holds']->isNotEmpty())
+                                                    <ul
+                                                        class="text-foreground-muted mt-3 flex flex-col gap-1.5 pl-4 text-xs">
+                                                        @foreach ($credit['holds'] as $hold)
+                                                            <li class="flex items-center justify-between gap-3">
+                                                                <a class="truncate hover:underline"
+                                                                    href="{{ route('listings.show', $hold->listing_id) }}">{{ $hold->name }}</a>
+                                                                <x-credit class="shrink-0" :amount="$hold->amount" />
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <x-notifications-popover />
                                 <div class="relative" data-dropdown>
                                     <button class="btn btn-ghost btn-sm" type="button" data-dropdown-trigger
