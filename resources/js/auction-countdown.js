@@ -7,13 +7,15 @@ export function updateCountdowns() {
             0,
             Math.ceil((deadline - Date.now()) / 1000),
         );
-        const hours = Math.floor(remaining / 3600);
+        const days = Math.floor(remaining / 86400);
+        const hours = Math.floor((remaining % 86400) / 3600);
         const minutes = Math.floor((remaining % 3600) / 60);
         const seconds = remaining % 60;
 
-        countdown.textContent = [hours, minutes, seconds]
+        const clock = [hours, minutes, seconds]
             .map((value) => String(value).padStart(2, '0'))
             .join(':');
+        countdown.textContent = days > 0 ? `${days}d ${clock}` : clock;
 
         const card = countdown.closest('[data-live-card]');
         if (!card || remaining > 0) return;
