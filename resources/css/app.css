@@ -110,7 +110,7 @@
     }
     .btn:focus-visible,
     .input:focus-visible {
-        @apply outline-2 outline-offset-2 outline-primary;
+        @apply outline-2 outline-primary;
     }
     .btn:disabled {
         @apply cursor-not-allowed opacity-50;
@@ -205,6 +205,20 @@
     .filter-field > .input {
         @apply h-10 w-full min-w-0 text-sm;
     }
+    /* Our own chevron, so selects match the inputs and the arrow isn't squeezed against the edge */
+    select.input:not(.admin-select) {
+        @apply cursor-pointer appearance-none bg-no-repeat pr-9;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-size: 1rem;
+    }
+    .btn:not(.btn-ghost)[aria-pressed='true'] {
+        @apply bg-primary text-primary-foreground;
+    }
+    /* E.g. the follow heart button */
+    .btn-ghost[aria-pressed='true'] {
+        @apply text-primary;
+    }
     .alert {
         @apply flex items-center gap-3 rounded-lg p-4 text-black;
     }
@@ -272,5 +286,55 @@
     }
     .guide-figure figcaption {
         @apply border-t border-border px-3 py-2 text-xs text-foreground-muted;
+    }
+}
+
+/* Market filters */
+@layer components {
+    .filter-section {
+        @apply py-4;
+    }
+    .filter-heading {
+        @apply mb-3 block text-sm font-semibold;
+    }
+    .filter-option {
+        @apply flex cursor-pointer items-center gap-2 text-sm;
+    }
+    .filter-option input {
+        @apply size-4 shrink-0 cursor-pointer accent-primary;
+    }
+    /* Radio buttons as one segmented control, like https://taimurtools.com/css/tailwind-radio-buttons/ #3 */
+    .segmented {
+        @apply flex rounded-lg bg-background p-1 text-sm font-semibold;
+    }
+    .segmented label {
+        @apply flex-1 cursor-pointer rounded-md px-2 py-1.5 text-center text-foreground-muted;
+    }
+    .segmented label:has(:checked) {
+        @apply bg-card text-foreground shadow-sm;
+    }
+    .segmented label:has(:focus-visible) {
+        @apply ring-2 ring-primary;
+    }
+    .segmented input {
+        @apply sr-only;
+    }
+    /* Two range inputs over the wear bar */
+    .wear-slider {
+        @apply relative h-5;
+    }
+    .wear-dim {
+        /* DIM the left and right */
+        @apply pointer-events-none absolute top-1/2 h-2.5 -translate-y-1/2 bg-card/80;
+    }
+    .wear-range {
+        @apply pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent;
+    }
+    /* unfortunately still no way to support both at once */
+    .wear-range::-webkit-slider-thumb {
+        @apply pointer-events-auto size-4 cursor-grab appearance-none rounded-full border-2 border-card bg-foreground shadow;
+    }
+    .wear-range::-moz-range-thumb {
+        @apply pointer-events-auto size-4 cursor-grab appearance-none rounded-full border-2 border-card bg-foreground shadow;
     }
 }

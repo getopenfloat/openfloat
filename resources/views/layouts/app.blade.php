@@ -37,7 +37,7 @@
         <x-navbar :links="['market' => 'Market', 'skin-guide' => 'Skin guide']" />
     @show
 
-    <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-12 sm:py-16">
+    <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
         @if (session('success'))
             <x-alert type="success" class="mb-8">{{ session('success') }}</x-alert>
         @endif

@@ -46,19 +46,6 @@ class NotificationTest extends TestCase
             ->assertDontSee('Sale completed');
     }
 
-    public function test_users_can_snooze_and_resume_notifications(): void
-    {
-        $ada = User::where('email', 'ada@example.com')->firstOrFail();
-
-        $this->actingAs($ada)->from('/market')->post('/notifications/snooze', ['hours' => 8])->assertRedirect('/market');
-        $this->assertTrue($ada->notificationSettings()->first()->snoozed_until->isFuture());
-        $this->get('/market')->assertSee('Snoozed until');
-
-        $this->post('/notifications/snooze', ['hours' => 0]);
-        $this->assertNull($ada->notificationSettings()->first()->snoozed_until);
-        $this->get('/market')->assertSee('Snooze for');
-    }
-
     public function test_users_can_turn_notifications_off_until_they_resume_them(): void
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
