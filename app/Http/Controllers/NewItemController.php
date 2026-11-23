@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountState;
 use App\Models\ItemVariant;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class NewItemController extends Controller
@@ -30,7 +31,7 @@ class NewItemController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        Gate::authorize('activeAccount', User::class);
 
         $data = $request->validate([
             'variant_id' => ['required', 'integer', 'exists:item_variant,id'],

@@ -11,10 +11,10 @@
         @include('partials.live-listing', ['listing' => $listing, 'linked' => false])
         <p class="border-border bg-card text-foreground-muted rounded-xl border p-6" data-live-empty hidden>
             This listing is no longer available.</p>
-        @if ($canEdit)
+        @can('update', $listing)
             <a class="btn mt-6" href="{{ route('listings.edit', $listing) }}">Edit listing</a>
-        @endif
-        @if ($canWithdraw)
+        @endcan
+        @can('withdraw', $listing)
             <form class="mt-6" method="POST" action="{{ route('listings.withdraw', $listing) }}">
                 @csrf
                 <p class="text-foreground/60 mb-3 text-sm">You can withdraw this listing while it has no bids or purchase.
@@ -22,6 +22,6 @@
                 <button class="btn border-destructive/30 text-destructive hover:bg-destructive/10 border"
                     type="submit">Withdraw listing</button>
             </form>
-        @endif
+        @endcan
     </div>
 @endsection
