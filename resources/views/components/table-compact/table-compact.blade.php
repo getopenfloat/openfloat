@@ -1,7 +1,7 @@
 {{--
     A titled card holding a compact table.
-    Props:  title, columns (header labels), empty (shown when there are no rows).
-    Slots:  default = rows (<x-table-compact.row>), icon = svg before the title, action = button/link on the right.
+    Props: title, columns (header labels), empty.
+    Slots: default (rows), icon, action, colgroup (fixed column layout).
 --}}
 @props(['title', 'columns' => [], 'empty' => 'Nothing to show yet.'])
 
@@ -14,7 +14,11 @@
         {{ $action ?? '' }}
     </div>
     <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
+        <table @class([
+            'w-full text-left text-sm',
+            'table-fixed' => isset($colgroup) && $colgroup->hasActualContent(),
+        ])>
+            {{ $colgroup ?? '' }}
             <thead class="border-border border-b">
                 <tr>
                     @foreach ($columns as $column)

@@ -1,5 +1,6 @@
 import { initializeRemotePopovers } from './remote-popover';
 import './theme';
+import './confirm-dialog';
 import './navbar';
 import './follow';
 import './notifications';
@@ -10,13 +11,13 @@ import './listing-draft';
 import './dropdown';
 import { initializeMarketScroll } from './market-scroll';
 import { initializeLiveListings } from './listing-live';
-import { initializeAdminUsers } from './admin-users';
-import { initializeAdminUserEdit } from './admin-user-edit';
+import { initializeAdminTables } from './admin-tables';
+import { initializeAdminEdit } from './admin-edit';
 import { initializeMarketFilters } from './market-filters';
 
 initializeRemotePopovers();
 initializeMarketScroll();
 initializeLiveListings();
-initializeAdminUsers();
-initializeAdminUserEdit();
+initializeAdminTables();
+initializeAdminEdit();
 initializeMarketFilters();
