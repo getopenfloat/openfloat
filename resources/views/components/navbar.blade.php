@@ -97,7 +97,9 @@
                                         id="account-panel" data-dropdown-panel hidden>
                                         <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('profile.show', auth()->user()) }}">My profile</a>
+                                                href="{{ route('profile.show', auth()->user()) }}"
+                                                @if (request()->routeIs('profile.edit') ||
+                                                        (request()->routeIs('profile.show') && auth()->user()->is(request()->route('user')))) aria-current="page" @endif>My profile</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('inventory') }}"
                                                 @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
@@ -108,7 +110,8 @@
                                                 href="{{ route('purchases.index') }}"
                                                 @if (request()->routeIs('purchases.*')) aria-current="page" @endif>Purchases</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('following') }}">Following</a>
+                                                href="{{ route('following') }}"
+                                                @if (request()->routeIs('following')) aria-current="page" @endif>Following</a>
                                             <form class="border-border mt-1 border-t pt-1" method="POST"
                                                 action="{{ route('logout') }}">
                                                 @csrf
