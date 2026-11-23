@@ -64,6 +64,8 @@
                     </a>
                 @elseif (!$pending && !$isOwner)
                     <button class="btn btn-xs" data-listing-action type="button" disabled>{{ $actionLabel }}</button>
+                @elseif ($isOwner && !$pending)
+                    <span class="text-foreground-muted text-xs font-semibold">Your listing</span>
                 @endif
             </div>
             <p class="text-foreground-muted break-words" role="status" data-listing-status
