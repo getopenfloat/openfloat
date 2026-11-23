@@ -70,6 +70,11 @@ class User extends Authenticatable
         return str_starts_with($this->picture ?? '', '/storage/profile-pictures/');
     }
 
+    public function isActive(): bool
+    {
+        return $this->state === AccountState::Active;
+    }
+
     public function steamConnection(): HasOne
     {
         return $this->hasOne(SteamConnection::class, 'user_id');

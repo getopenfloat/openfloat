@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountState;
-use App\Enums\ListingKind;
 use App\Enums\ListingState;
 use App\Models\Listing;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -34,7 +34,7 @@ class ListingController extends Controller
         return view('pages.my-listings', compact('listings', 'status'));
     }
 
-    public function __invoke(Request $request, Listing $listing): View
+    public function __invoke(Listing $listing): View
     {
         abort_if($listing->state === ListingState::Draft || $listing->deleted_at !== null, 404);
 
@@ -45,20 +45,13 @@ class ListingController extends Controller
             ...Listing::ITEM_RELATIONS,
         ])->loadCount(['bids', 'followers']);
 
-        $canWithdraw = $request->user()?->state === AccountState::Active
-            && (string) $request->user()->id === (string) $listing->seller->id
-            && $listing->state === ListingState::Active
-            && $listing->bids_count === 0
-            && $listing->purchase === null;
-        $canEdit = $canWithdraw && ($listing->kind !== ListingKind::Auction || $listing->deadline->isFuture());
-
-        return view('pages.listing', compact('listing', 'canWithdraw', 'canEdit'));
+        return view('pages.listing', compact('listing'));
     }
 
     public function edit(Request $request, int $listing): View
     {
         $listing = $this->ownedActiveListings($request)->findOrFail($listing);
-        $this->ensureEditable($listing);
+        Gate::authorize('update', $listing);
         $listing->load(Listing::ITEM_RELATIONS);
 
         return view('pages.listing-edit', compact('listing'));
@@ -69,7 +62,7 @@ class ListingController extends Controller
         try {
             DB::transaction(function () use ($request, $listing) {
                 $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
-                $this->ensureEditable($sale);
+                Gate::authorize('update', $sale);
                 $data = $request->validate([
                     'title' => ['required', 'string', 'max:250'],
                     'description' => ['nullable', 'string'],
@@ -100,8 +93,7 @@ class ListingController extends Controller
         DB::transaction(function () use ($request, $listing) {
             $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
 
-            abort_if($sale->bids()->exists() || $sale->purchase()->exists(), 403,
-                'Listings with bids or a purchase cannot be withdrawn.');
+            Gate::authorize('withdraw', $sale);
 
             DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $sale->id]);
         });
@@ -112,18 +104,9 @@ class ListingController extends Controller
 
     private function ownedActiveListings(Request $request): HasManyThrough
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        Gate::authorize('activeAccount', User::class);
 
         return $request->user()->listings()->where('listing.state', ListingState::Active)
             ->whereNull('listing.deleted_at');
-    }
-
-    private function ensureEditable(Listing $listing): void
-    {
-        abort_if(
-            ($listing->kind === ListingKind::Auction && $listing->deadline->isPast())
-                || $listing->bids()->exists() || $listing->purchase()->exists(),
-            403, 'Listings cannot be edited after a bid, purchase, or auction deadline.',
-        );
     }
 }
