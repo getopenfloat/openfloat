@@ -28,7 +28,10 @@ class Listing extends Model
 
     public static function activeForMarket(): Builder
     {
-        return static::query()->where('state', ListingState::Active)
+        return static::query()
+            ->select('listing.*')
+            ->selectRaw('COALESCE((SELECT max(amount) FROM bid WHERE bid.listing_id = listing.id), price) AS current_price')
+            ->where('state', ListingState::Active)
             ->whereNull('deleted_at')
             ->where(function (Builder $query) {
                 $query->where('kind', ListingKind::FixedPrice)
