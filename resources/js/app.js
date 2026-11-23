@@ -13,9 +13,11 @@ import { initializeMarketScroll } from './market-scroll';
 import { initializeLiveListings } from './listing-live';
 import { initializeAdminTables } from './admin-tables';
 import { initializeAdminEdit } from './admin-edit';
+import { initializeMarketFilters } from './market-filters';
 
 initializeRemotePopovers();
 initializeMarketScroll();
 initializeLiveListings();
 initializeAdminTables();
 initializeAdminEdit();
+initializeMarketFilters();

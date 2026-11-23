@@ -28,23 +28,21 @@ export function initializeMarketScroll() {
             if (!response.ok) throw new Error('Could not load listings');
             const { html, next_page_url: nextUrl } = await response.json();
             items.insertAdjacentHTML('beforeend', html);
-            items.dispatchEvent(new Event('market:loaded', { bubbles: true }));
             scrollTrigger.dataset.nextUrl = nextUrl || '';
-            initializeRemotePopovers();
-            updateCountdowns();
-            if (nextUrl) {
-                observer.unobserve(scrollTrigger);
-                observer.observe(scrollTrigger);
-            } else {
-                observer.disconnect();
-                scrollTrigger.remove();
-            }
+            items.dispatchEvent(new Event('market:loaded', { bubbles: true }));
         } catch (error) {
             console.error('Could not load more listings', error);
         } finally {
             loading = false;
         }
     }
+
+    market.addEventListener('market:loaded', () => {
+        initializeRemotePopovers();
+        updateCountdowns();
+        observer.unobserve(scrollTrigger);
+        observer.observe(scrollTrigger);
+    });
 
     observer.observe(scrollTrigger);
 }
