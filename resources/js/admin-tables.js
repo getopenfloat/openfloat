@@ -8,9 +8,13 @@ function isPlainClick(event) {
     );
 }
 
-export function initializeAdminUsers() {
-    const form = document.querySelector('[data-users-filters]');
-    const results = document.querySelector('[data-users-results]');
+export function initializeAdminTables() {
+    const form = document.querySelector(
+        '[data-users-filters], [data-listings-filters]',
+    );
+    const results = document.querySelector(
+        '[data-users-results], [data-listings-results]',
+    );
     if (!form || !results) return;
 
     const messages = form.querySelector('[data-filter-messages]');
@@ -51,7 +55,7 @@ export function initializeAdminUsers() {
             }
 
             if (!response.ok && response.status !== 422) {
-                throw new Error('Could not load users');
+                throw new Error('Could not load results');
             }
 
             const content = await response.text();
@@ -66,7 +70,7 @@ export function initializeAdminUsers() {
             window.history.replaceState(window.history.state, '', url);
         } catch {
             if (!request.signal.aborted) {
-                showMessages(['Could not load users. Try again.']);
+                showMessages(['Could not load results. Try again.']);
             }
         } finally {
             if (activeRequest === request) {

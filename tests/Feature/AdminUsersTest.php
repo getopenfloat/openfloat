@@ -111,6 +111,7 @@ class AdminUsersTest extends TestCase
             ->assertRedirect(route('admin.login'));
 
         $this->get('/admin/users/1/edit')->assertRedirect(route('admin.login'));
+        $this->get('/admin/users/1/edit', self::FRAGMENT_HEADERS)->assertRedirect(route('admin.login'));
         $this->patchJson('/admin/users/1', ['display_name' => 'New name', 'reason' => 'Test'])
             ->assertUnauthorized();
     }
@@ -127,21 +128,31 @@ class AdminUsersTest extends TestCase
         try {
             $this->get($inspectUrl)
                 ->assertSee(route('admin.users.edit', $params))
-                ->assertDontSee('data-admin-user-edit-form', false);
+                ->assertDontSee('data-admin-edit-form', false);
 
-            $this->get(route('admin.users.edit', $params))
+            $editUrl = route('admin.users.edit', $params);
+            $this->get($editUrl)
                 ->assertOk()
-                ->assertSee('data-admin-user-edit-form', false)
+                ->assertViewIs('admin.inspect-user')
+                ->assertSee('data-admin-edit-form', false)
                 ->assertSee('ada@example.com');
+
+            $this->get($editUrl, self::FRAGMENT_HEADERS)
+                ->assertOk()
+                ->assertViewIs('partials.admin-user-edit-form')
+                ->assertSee($updateUrl)
+                ->assertSee('name="_method" value="PATCH"', false)
+                ->assertDontSee('data-admin-edit-panel', false);
 
             $this->post($updateUrl, ['_method' => 'PATCH', 'display_name' => 'Ada Updated', 'reason' => 'Corrected name'])
                 ->assertRedirect($inspectUrl)
                 ->assertSessionHas('success');
 
-            $this->patchJson($updateUrl, ['email' => ' ADA.UPDATED@EXAMPLE.COM ', 'reason' => 'Corrected email'])
-                ->assertOk()
-                ->assertJsonPath('url', $inspectUrl)
-                ->assertJsonPath('title', 'Ada Updated | Administration');
+            $this->post($updateUrl, ['_method' => 'PATCH', 'email' => ' ADA.UPDATED@EXAMPLE.COM ', 'reason' => 'Corrected email'])
+                ->assertRedirect($inspectUrl)
+                ->assertSessionHas('success');
+
+            $this->get($inspectUrl)->assertSeeText('Ada Updated')->assertSeeText('Account updated.');
 
             $this->assertDatabaseHas('user_account', [
                 'id' => 1,
@@ -164,13 +175,21 @@ class AdminUsersTest extends TestCase
 
     public function test_invalid_edits_are_rejected_in_both_form_modes(): void
     {
+        $this->withoutVite();
         $this->signInAsAdministrator();
         $params = ['user' => 1, 'query' => 'Ada'];
         $url = route('admin.users.update', $params);
+        $editUrl = route('admin.users.edit', $params);
 
-        $this->patch($url, ['email' => 'bruno@example.com'])
-            ->assertRedirect(route('admin.users.edit', $params))
-            ->assertSessionHasErrors(['email', 'reason']);
+        $this->post($url, ['_method' => 'PATCH', 'email' => 'bruno@example.com'])
+            ->assertRedirect($editUrl)
+            ->assertSessionHasErrors(['email', 'reason'])
+            ->assertSessionHasInput('email', 'bruno@example.com');
+
+        $this->get($editUrl)
+            ->assertSee('value="bruno@example.com"', false)
+            ->assertSee('id="email-error"', false)
+            ->assertSee('id="reason-error"', false);
 
         $this->patchJson($url, ['reason' => 'No fields supplied'])
             ->assertUnprocessable()
@@ -187,6 +206,7 @@ class AdminUsersTest extends TestCase
             DB::select('select close_account(?)', [1]);
             $this->get(route('admin.users.show', 1))->assertOk()->assertDontSee(route('admin.users.edit', 1));
             $this->get(route('admin.users.edit', 1))->assertRedirect(route('admin.users.show', 1));
+            $this->get(route('admin.users.edit', 1), self::FRAGMENT_HEADERS)->assertRedirect(route('admin.users.show', 1));
             $this->patchJson(route('admin.users.update', 1), ['display_name' => 'Ada', 'reason' => 'Restore name'])
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors('account');
