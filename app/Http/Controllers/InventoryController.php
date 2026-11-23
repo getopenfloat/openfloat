@@ -11,6 +11,7 @@ class InventoryController extends Controller
     {
         $instances = $request->user()->inventory()
             ->with([
+                'inventoryListing.snapshot.instance',
                 'currentSnapshot.attachments.variant.item.category',
                 'variant.item.rarity',
                 'variant.item.category.parent',

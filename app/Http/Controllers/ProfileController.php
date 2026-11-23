@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountState;
 use App\Models\Listing;
 use App\Models\SellerRating;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -15,14 +15,16 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        $user = $request->user();
+        Gate::authorize('update', $user);
 
-        return view('pages.profile-edit', ['user' => $request->user()]);
+        return view('pages.profile-edit', compact('user'));
     }
 
     public function update(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        $user = $request->user();
+        Gate::authorize('update', $user);
 
         $data = $request->validate([
             'display_name' => ['required', 'string', 'max:250'],
@@ -31,7 +33,6 @@ class ProfileController extends Controller
         ]);
 
         unset($data['picture']);
-        $user = $request->user();
         $oldPicture = $user->picture;
         $path = null;
 

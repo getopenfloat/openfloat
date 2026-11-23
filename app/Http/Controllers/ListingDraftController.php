@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountState;
 use App\Enums\ListingKind;
 use App\Enums\ListingState;
 use App\Models\ItemInstance;
 use App\Models\Listing;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -55,11 +56,10 @@ class ListingDraftController extends Controller
 
     public function edit(Request $request, int $listing): View
     {
-        $draft = $this->ownedDrafts($request)
-            ->whereRelation('instance', 'available', true)
-            ->findOrFail($listing);
+        $draft = $this->ownedDrafts($request)->findOrFail($listing);
+        Gate::authorize('updateDraft', $draft);
 
-        return $this->form($draft->instance, $draft);
+        return $this->form($draft->snapshot->instance, $draft);
     }
 
     public function update(Request $request, int $listing): RedirectResponse
@@ -68,9 +68,8 @@ class ListingDraftController extends Controller
 
         try {
             DB::transaction(function () use ($request, $listing, $publish) {
-                $draft = $this->ownedDrafts($request)
-                    ->whereRelation('instance', 'available', true)
-                    ->lockForUpdate()->findOrFail($listing);
+                $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
+                Gate::authorize($publish ? 'publish' : 'updateDraft', $draft);
                 $draft->update($this->validatedDraft($request));
 
                 if ($publish) {
@@ -99,6 +98,7 @@ class ListingDraftController extends Controller
     {
         DB::transaction(function () use ($request, $listing) {
             $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
+            Gate::authorize('deleteDraft', $draft);
             DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $draft->id]);
         });
 
@@ -107,15 +107,17 @@ class ListingDraftController extends Controller
 
     private function ownedItem(Request $request, int $instance): ItemInstance
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        Gate::authorize('activeAccount', User::class);
 
-        return $request->user()->instances()->where('available', true)
-            ->has('currentSnapshot')->findOrFail($instance);
+        $item = $request->user()->instances()->findOrFail($instance);
+        Gate::authorize('createDraft', $item);
+
+        return $item;
     }
 
     private function ownedDrafts(Request $request): HasManyThrough
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        Gate::authorize('activeAccount', User::class);
 
         return $request->user()->listings()
             ->where('listing.state', ListingState::Draft)

@@ -1,5 +1,4 @@
 @use('App\Enums\ListingKind')
-@use('App\Enums\AccountState')
 @use('App\Enums\ListingState')
 @use('Illuminate\Support\Str')
 
@@ -58,12 +57,14 @@
 
     @if ($listing?->state === ListingState::Active)
         <a class="btn btn-primary btn-sm" href="{{ route('listings.show', $listing) }}">View listing</a>
-    @elseif (auth()->user()->state === AccountState::Active)
-        @if ($listing?->state === ListingState::Draft)
+    @elseif ($listing?->state === ListingState::Draft)
+        @can('updateDraft', $listing)
             <a class="btn btn-primary btn-sm" href="{{ route('listing-drafts.edit', $listing) }}">Edit
                 draft</a>
-        @elseif ($snapshot)
+        @endcan
+    @else
+        @can('createDraft', $instance)
             <a class="btn btn-primary btn-sm" href="{{ route('listing-drafts.create', $instance) }}">Create draft</a>
-        @endif
+        @endcan
     @endif
 </x-item-display>

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountState;
 use App\Models\Listing;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class PurchaseController extends Controller
@@ -25,9 +26,9 @@ class PurchaseController extends Controller
 
     public function rate(Request $request, int $purchase): View
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        Gate::authorize('activeAccount', User::class);
         $purchase = $request->user()->purchases()->findOrFail($purchase);
-        abort_if($purchase->rating()->exists(), 403, 'This purchase has already been rated.');
+        Gate::authorize('rate', $purchase);
         $purchase->load([
             'listing' => ['seller', ...Listing::ITEM_RELATIONS],
         ]);
@@ -37,10 +38,10 @@ class PurchaseController extends Controller
 
     public function storeRating(Request $request, int $purchase): RedirectResponse
     {
-        abort_unless($request->user()->state === AccountState::Active, 403);
+        Gate::authorize('activeAccount', User::class);
         DB::transaction(function () use ($request, $purchase) {
             $purchase = $request->user()->purchases()->lockForUpdate()->findOrFail($purchase);
-            abort_if($purchase->rating()->exists(), 403, 'This purchase has already been rated.');
+            Gate::authorize('rate', $purchase);
             $data = $request->validate([
                 'score' => ['required', 'integer', 'between:1,5'],
                 'comment' => ['nullable', 'string'],

@@ -1,5 +1,3 @@
-@use('App\Enums\AccountState')
-
 @extends('layouts.app')
 
 @section('title', 'Purchases | OpenFloat')
@@ -29,7 +27,7 @@
                     @elseif ($purchase->rating->comment)
                         <p class="whitespace-pre-line break-words text-sm">{{ $purchase->rating->comment }}</p>
                     @endif
-                @elseif (auth()->user()->state === AccountState::Active)
+                @elseif (auth()->user()->can('rate', $purchase))
                     <a class="btn btn-primary btn-sm" href="{{ route('purchases.rate', $purchase) }}">Rate seller</a>
                 @endif
             </x-item-display>
