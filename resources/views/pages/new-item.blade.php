@@ -31,11 +31,13 @@
                 </div>
                 <div class="mt-3 font-semibold">{{ $variant->item->name }}</div>
                 <div class="text-foreground-muted text-sm">{{ $variant->edition->label() }}</div>
-                <form class="mt-auto pt-4" method="POST" action="{{ route('inventory.store') }}">
-                    @csrf
-                    <input name="variant_id" type="hidden" value="{{ $variant->id }}">
-                    <button class="btn btn-secondary btn-sm w-full" type="submit">Add to inventory</button>
-                </form>
+                @can('activeAccount', \App\Models\User::class)
+                    <form class="mt-auto pt-4" method="POST" action="{{ route('inventory.store') }}">
+                        @csrf
+                        <input name="variant_id" type="hidden" value="{{ $variant->id }}">
+                        <button class="btn btn-secondary btn-sm w-full" type="submit">Add to inventory</button>
+                    </form>
+                @endcan
             </li>
         @empty
             <li class="border-border bg-card col-span-full rounded-xl border p-6">No catalogue items match

@@ -1,5 +1,4 @@
 @use('Illuminate\Support\Str')
-@use('App\Enums\AccountState')
 
 @extends('layouts.app')
 
@@ -12,10 +11,10 @@
                 <p class="text-foreground/60 mt-2 text-sm">Joined {{ $user->created_at->format('F Y') }}</p>
             </x-slot:metadata>
             <x-slot:actions>
-                @if (auth()->id() === $user->id && $user->state === AccountState::Active)
-                    <a class="btn border-border bg-card hover:bg-border border shadow-sm"
-                        href="{{ route('profile.edit') }}">Edit profile</a>
-                @endif
+                @can('update', $user)
+                    <a class="btn border-border bg-card hover:bg-border border shadow-sm" href="{{ route('profile.edit') }}">Edit
+                        profile</a>
+                @endcan
             </x-slot:actions>
         </x-profile-header>
         @if ($user->biography)
