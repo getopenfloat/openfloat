@@ -79,7 +79,8 @@
                 </div>
             </form>
             @if ($draft && auth()->user()->can('deleteDraft', $draft))
-                <form method="POST" action="{{ route('listing-drafts.destroy', $draft) }}" data-delete-draft>
+                <form method="POST" action="{{ route('listing-drafts.destroy', $draft) }}"
+                    data-confirm="Delete this draft? This cannot be undone.">
                     @csrf
                     @method('DELETE')
                     <button class="btn border-destructive/30 text-destructive hover:bg-destructive/10 border"

@@ -14,6 +14,7 @@ import { initializeLiveListings } from './listing-live';
 import { initializeAdminTables } from './admin-tables';
 import { initializeAdminEdit } from './admin-edit';
 import { initializeMarketFilters } from './market-filters';
+import { initializeFormConfirm } from './form-confirm';
 
 initializeRemotePopovers();
 initializeMarketScroll();
@@ -21,3 +22,4 @@ initializeLiveListings();
 initializeAdminTables();
 initializeAdminEdit();
 initializeMarketFilters();
+initializeFormConfirm();

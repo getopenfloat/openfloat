@@ -34,16 +34,11 @@ class ListingController extends Controller
         return view('pages.my-listings', compact('listings', 'status'));
     }
 
-    public function __invoke(Listing $listing): View
+    public function show(Listing $listing): View
     {
         Gate::authorize('view', $listing);
 
-        $listing->load([
-            'seller',
-            'leadingBid',
-            'purchase.buyer',
-            ...Listing::ITEM_RELATIONS,
-        ])->loadCount(['bids', 'followers']);
+        $listing->load(['seller', 'leadingBid', 'purchase.buyer', ...Listing::ITEM_RELATIONS])->loadCount(['bids', 'followers']);
 
         return view('pages.listing', compact('listing'));
     }
