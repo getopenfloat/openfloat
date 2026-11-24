@@ -11,7 +11,9 @@
     <div class="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
         {{ $slot }}
 
-        <button type="submit" hidden>{{ $label }}</button>
-        <a class="btn btn-secondary btn-sm h-10" href="{{ $action }}" data-clear-filters>Clear</a>
+        <div class="flex gap-2">
+            <button class="btn btn-primary btn-sm h-10" type="submit">Apply</button>
+            <a class="btn btn-secondary btn-sm h-10" href="{{ $action }}" data-clear-filters>Clear</a>
+        </div>
     </div>
 </form>
