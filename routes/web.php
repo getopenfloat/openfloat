@@ -28,58 +28,23 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
 
-// Public landing page.
-Route::get('/', LandingController::class)->name('landing');
-Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
-Route::view('/about', 'pages.about')->name('about');
-Route::view('/contact', 'pages.contact')->name('contact');
-Route::get('/market', MarketController::class)->name('market');
-Route::get('/listings/live/events', [ListingLiveController::class, 'events'])->name('listings.live.events');
-Route::get('/listings/{listing}', ListingController::class)->whereNumber('listing')->name('listings.show');
-Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
-Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
+Route::patterns([
+    'instance' => '[0-9]+',
+    'listing' => '[0-9]+',
+    'purchase' => '[0-9]+',
+    'user' => '[0-9]+',
+    'variant' => '[0-9]+',
+]);
 
-// Reference of the shared Blade components. Public for now.
-Route::view('/system-design', 'pages.system-design')->name('system-design');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
-    Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->whereNumber('purchase')->name('purchases.rate');
-    Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->whereNumber('purchase')->name('purchases.rating.store');
-    Route::get('/my-listings', [ListingController::class, 'index'])->name('listings.index');
-    Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->whereNumber('listing')->name('listings.edit');
-    Route::patch('/listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');
-    Route::post('/listings/{listing}/withdraw', [ListingController::class, 'withdraw'])->whereNumber('listing')->name('listings.withdraw');
-    Route::get('/inventory', InventoryController::class)->name('inventory');
-    Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->whereNumber('instance')->name('listing-drafts.create');
-    Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->whereNumber('instance')->name('listing-drafts.store');
-    Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->whereNumber('listing')->name('listing-drafts.edit');
-    Route::patch('/listing-drafts/{listing}', [ListingDraftController::class, 'update'])->whereNumber('listing')->name('listing-drafts.update');
-    Route::delete('/listing-drafts/{listing}', [ListingDraftController::class, 'destroy'])->whereNumber('listing')->name('listing-drafts.destroy');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
-    Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
-    Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
-    Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
-    Route::get('/following', [FollowController::class, 'index'])->name('following');
-    Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->whereNumber('listing')->name('listings.follow');
-    Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->whereNumber('listing')->name('listings.bid');
-    Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->whereNumber('listing')->name('listings.buy');
-});
-Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
-
-// Authentication.
+// M01: Authentication.
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
 });
 
-Route::controller(LogoutController::class)->group(function () {
-    Route::post('/logout', 'logout')->name('logout');
-});
+Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
 
-Route::controller(RegisterController::class)->group(function () {
+Route::controller(RegisterController::class)->middleware('guest')->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
@@ -87,7 +52,55 @@ Route::controller(RegisterController::class)->group(function () {
 Route::get('/password/setup/{token}', [PasswordSetupController::class, 'show'])->name('password.setup');
 Route::post('/password/setup/{token}', [PasswordSetupController::class, 'store'])->name('password.setup.store');
 
-// Administration.
+// M02: Marketplace and public content.
+Route::get('/market', MarketController::class)->name('market');
+Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
+
+// Fragments/event streams  (not full pages).
+Route::prefix('api')->group(function () {
+    Route::get('/listings/events', [ListingLiveController::class, 'events'])->name('listings.live.events');
+    Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
+    Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
+});
+
+Route::get('/', LandingController::class)->name('landing');
+Route::view('/about', 'pages.about')->name('about');
+Route::view('/contact', 'pages.contact')->name('contact');
+Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
+
+// M04: User account. Profiles are public; the other M04 routes need sign-in.
+Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
+
+Route::middleware('auth')->group(function () {
+    // M03: Trading.
+    Route::get('/inventory', InventoryController::class)->name('inventory');
+    Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
+    Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
+    Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->name('listing-drafts.create');
+    Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->name('listing-drafts.store');
+    Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->name('listing-drafts.edit');
+    Route::patch('/listing-drafts/{listing}', [ListingDraftController::class, 'update'])->name('listing-drafts.update');
+    Route::delete('/listing-drafts/{listing}', [ListingDraftController::class, 'destroy'])->name('listing-drafts.destroy');
+    Route::get('/my-listings', [ListingController::class, 'index'])->name('listings.index');
+    Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->name('listings.edit');
+    Route::patch('/listings/{listing}', [ListingController::class, 'update'])->name('listings.update');
+    Route::delete('/listings/{listing}', [ListingController::class, 'withdraw'])->name('listings.withdraw');
+    Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->name('listings.bid');
+    Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->name('listings.buy');
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
+    Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
+    Route::get('/following', [FollowController::class, 'index'])->name('following');
+    Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->name('listings.follow');
+
+    // M04: User account.
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
+});
+
+// M05: Administration.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::redirect('/', '/admin/login')->name('index');
 
