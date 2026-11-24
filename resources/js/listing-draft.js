@@ -28,11 +28,4 @@ if (draftForm) {
             event.preventDefault();
         }
     });
-
-    const deleteForm = document.querySelector('[data-delete-draft]');
-    deleteForm?.addEventListener('submit', (event) => {
-        if (!window.confirm('Delete this draft? This cannot be undone.')) {
-            event.preventDefault();
-        }
-    });
 }

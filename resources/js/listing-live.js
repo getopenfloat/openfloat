@@ -33,7 +33,19 @@ export function initializeLiveListings() {
                     if (!card) continue;
                     // Was the listing removed?
                     if (html === null) card.remove();
-                    else card.outerHTML = html;
+                    else {
+                        // Keep a bid that is being typed!
+                        const bid = card.querySelector('[data-bid-input]');
+                        const typed =
+                            bid && bid.value !== bid.defaultValue
+                                ? bid.value
+                                : null;
+                        card.outerHTML = html;
+                        const fresh = container.querySelector(
+                            `[data-live-card][data-listing-id="${id}"] [data-bid-input]`,
+                        );
+                        if (typed !== null && fresh) fresh.value = typed;
+                    }
                 }
                 initializeRemotePopovers();
                 updateCountdowns();
