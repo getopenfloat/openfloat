@@ -6,7 +6,7 @@
         </x-slot:heading>
         <x-slot:metadata>
             <div class="mt-2">
-                <x-account-state-pill :state="$user->state" />
+                <x-state-pill :state="$user->state" />
                 <span class="text-foreground/70 text-sm">User since: {{ $user->created_at->format('F Y') }}</span>
             </div>
         </x-slot:metadata>

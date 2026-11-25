@@ -54,6 +54,11 @@ class Listing extends Model
         ];
     }
 
+    public function displayTitle(): string
+    {
+        return $this->title ?? $this->snapshot->observed_name ?? $this->snapshot->instance->variant->item->name;
+    }
+
     public function currentPrice(): ?string
     {
         return $this->leadingBid?->amount ?? $this->price;

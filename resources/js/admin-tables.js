@@ -9,12 +9,8 @@ function isPlainClick(event) {
 }
 
 export function initializeAdminTables() {
-    const form = document.querySelector(
-        '[data-users-filters], [data-listings-filters], [data-reports-filters]',
-    );
-    const results = document.querySelector(
-        '[data-users-results], [data-listings-results], [data-reports-results]',
-    );
+    const form = document.querySelector('[data-admin-filters]');
+    const results = document.querySelector('[data-admin-results]');
     if (!form || !results) return;
 
     const messages = form.querySelector('[data-filter-messages]');

@@ -20,7 +20,6 @@
             $params = ['listing' => $listing, ...$listParams];
             $variant = $listing->snapshot->instance->variant;
             $image = $variant->image ?: $variant->item->image;
-            $title = $listing->title ?? ($listing->snapshot->observed_name ?? $variant->item->name);
             $active = $listing->state === ListingState::Active && !$listing->deleted_at;
             $price = $listing->currentPrice();
         @endphp
@@ -32,12 +31,15 @@
                             loading="lazy">
                     @endif
                     <div class="min-w-0 break-words">
-                        <div class="font-medium">{{ $title }}</div>
+                        <div class="font-medium">
+                            {{ $listing->displayTitle() }}
+                        </div>
                         @if ($listing->state !== ListingState::Draft && !$listing->deleted_at)
                             <a class="text-primary underline" href="{{ route('listings.show', $listing) }}"
                                 aria-label="View public listing {{ $listing->id }}">#{{ $listing->id }}</a>
                         @else
-                            <span class="text-foreground-muted">#{{ $listing->id }}</span>
+                            <a class="text-primary underline" href="{{ route('admin.listings.show', $listing) }}"
+                                aria-label="Inspect listing {{ $listing->id }}">#{{ $listing->id }}</a>
                         @endif
                     </div>
                 </div>
@@ -73,7 +75,8 @@
                                 data-open-dialog="stop-{{ $listing->id }}">Stop listing</button>
                             <x-confirm-dialog :id="'stop-' . $listing->id" :title="'Stop listing #' . $listing->id . '?'" confirm="Stop listing"
                                 :action="route('admin.listings.stop', $params)" reason>
-                                This immediately stops trading on {{ $title }} and releases any reserved bid
+                                This immediately stops trading on {{ $listing->displayTitle() }} and releases any
+                                reserved bid
                                 credit.
                             </x-confirm-dialog>
                         </form>
