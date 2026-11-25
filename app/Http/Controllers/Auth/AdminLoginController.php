@@ -16,7 +16,7 @@ class AdminLoginController extends Controller
             return redirect()->route('admin.home');
         }
 
-        return view('auth.admin-login');
+        return view('admin.login');
     }
 
     public function authenticate(Request $request): RedirectResponse

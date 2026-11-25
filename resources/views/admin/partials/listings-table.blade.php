@@ -3,7 +3,7 @@
     $listParams = $listings->onFirstPage() ? $filters : [...$filters, 'page' => $listings->currentPage()];
 @endphp
 
-<x-table-extended title="Listings" :paginator="$listings" :columns="['Listing', 'Seller', 'Sale', 'Price', 'Deadline', 'Actions']" empty="No listings found.">
+<x-admin.table-extended title="Listings" :paginator="$listings" :columns="['Listing', 'Seller', 'Sale', 'Price', 'Deadline', 'Actions']" empty="No listings found.">
     <x-slot:colgroup>
         <colgroup>
             <col class="w-64">
@@ -23,8 +23,8 @@
             $active = $listing->state === ListingState::Active && !$listing->deleted_at;
             $price = $listing->currentPrice();
         @endphp
-        <x-table-compact.row>
-            <x-table-compact.cell>
+        <x-admin.table-compact.row>
+            <x-admin.table-compact.cell>
                 <div class="flex items-center gap-2">
                     @if ($image)
                         <img class="size-12 shrink-0 object-contain" src="{{ $image }}" alt=""
@@ -43,9 +43,10 @@
                         @endif
                     </div>
                 </div>
-            </x-table-compact.cell>
-            <x-table-compact.cell class="break-words">{{ $listing->seller->display_name }}</x-table-compact.cell>
-            <x-table-compact.cell>
+            </x-admin.table-compact.cell>
+            <x-admin.table-compact.cell
+                class="break-words">{{ $listing->seller->display_name }}</x-admin.table-compact.cell>
+            <x-admin.table-compact.cell>
                 {{ $listing->kind->label() }}
                 <div class="text-foreground-muted text-xs">
                     {{ $active && $listing->deadline?->isPast() ? 'Awaiting settlement' : ucfirst($listing->state->value) }}
@@ -53,16 +54,16 @@
                         · Deleted
                     @endif
                 </div>
-            </x-table-compact.cell>
-            <x-table-compact.cell>
+            </x-admin.table-compact.cell>
+            <x-admin.table-compact.cell>
                 @if ($price !== null)
                     <x-credit :amount="$price" class="max-w-full flex-wrap break-all" />
                 @else
                     —
                 @endif
-            </x-table-compact.cell>
-            <x-table-compact.cell>{{ $listing->deadline?->format('j M Y H:i') ?? '—' }}</x-table-compact.cell>
-            <x-table-compact.cell>
+            </x-admin.table-compact.cell>
+            <x-admin.table-compact.cell>{{ $listing->deadline?->format('j M Y H:i') ?? '—' }}</x-admin.table-compact.cell>
+            <x-admin.table-compact.cell>
                 <div class="flex items-center justify-end gap-2">
                     <a class="btn btn-secondary btn-sm whitespace-nowrap"
                         href="{{ route('admin.listings.show', $params) }}"
@@ -85,7 +86,7 @@
                             listing</button>
                     @endif
                 </div>
-            </x-table-compact.cell>
-        </x-table-compact.row>
+            </x-admin.table-compact.cell>
+        </x-admin.table-compact.row>
     @endforeach
-</x-table-extended>
+</x-admin.table-extended>

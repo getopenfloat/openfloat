@@ -55,14 +55,14 @@
             </form>
         @endif
     </section>
-    <x-table-compact title="Moderation history" :columns="['Action', 'Administrator', 'Reason', 'When (UTC)']" empty="No moderation actions recorded.">
+    <x-admin.table-compact title="Moderation history" :columns="['Action', 'Administrator', 'Reason', 'When (UTC)']" empty="No moderation actions recorded.">
         @foreach ($listing->moderationActions as $action)
-            <x-table-compact.row>
-                <x-table-compact.cell>{{ Str::headline($action->kind->value) }}</x-table-compact.cell>
-                <x-table-compact.cell>{{ $action->administrator->name }}</x-table-compact.cell>
-                <x-table-compact.cell class="break-words">{{ $action->reason }}</x-table-compact.cell>
-                <x-table-compact.cell>{{ $action->created_at->format('j M Y H:i') }}</x-table-compact.cell>
-            </x-table-compact.row>
+            <x-admin.table-compact.row>
+                <x-admin.table-compact.cell>{{ Str::headline($action->kind->value) }}</x-admin.table-compact.cell>
+                <x-admin.table-compact.cell>{{ $action->administrator->name }}</x-admin.table-compact.cell>
+                <x-admin.table-compact.cell class="break-words">{{ $action->reason }}</x-admin.table-compact.cell>
+                <x-admin.table-compact.cell>{{ $action->created_at->format('j M Y H:i') }}</x-admin.table-compact.cell>
+            </x-admin.table-compact.row>
         @endforeach
-    </x-table-compact>
+    </x-admin.table-compact>
 @endsection

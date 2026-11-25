@@ -85,7 +85,7 @@ class UsersController extends Controller
 
         abort_if($users->currentPage() > $users->lastPage(), 404);
 
-        $view = $request->ajax() ? 'partials.admin-users-table' : 'admin.users';
+        $view = $request->ajax() ? 'admin.partials.users-table' : 'admin.users';
 
         return response()->view($view, compact('users', 'filters'))
             ->header('Vary', 'X-Requested-With');

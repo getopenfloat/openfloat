@@ -19,7 +19,7 @@ class AdminAuthTest extends TestCase
     {
         $this->get('/admin/login')
             ->assertOk()
-            ->assertViewIs('auth.admin-login')
+            ->assertViewIs('admin.login')
             ->assertSee('action="'.route('admin.login').'"', false)
             ->assertSee('Administrator sign-in')
             ->assertDontSee("I don't have an account", false);

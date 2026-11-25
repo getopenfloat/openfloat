@@ -70,7 +70,7 @@ class ListingsController extends Controller
             return to_route('admin.listings', [...$filters, 'page' => $listings->lastPage()]);
         }
 
-        $view = $request->ajax() ? 'partials.admin-listings-table' : 'admin.listings';
+        $view = $request->ajax() ? 'admin.partials.listings-table' : 'admin.listings';
 
         return response()->view($view, ['listings' => $listings, 'filters' => $filters, 'deadlines' => self::DEADLINES])
             ->header('Vary', 'X-Requested-With');

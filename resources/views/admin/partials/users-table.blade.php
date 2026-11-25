@@ -2,7 +2,7 @@
     $listParams = $users->onFirstPage() ? $filters : [...$filters, 'page' => $users->currentPage()];
 @endphp
 
-<x-table-extended :paginator="$users" title="All Users" :columns="['ID', 'Name', 'Email', 'Created', 'State', 'Actions']" empty="No users found.">
+<x-admin.table-extended :paginator="$users" title="All Users" :columns="['ID', 'Name', 'Email', 'Created', 'State', 'Actions']" empty="No users found.">
     <x-slot:colgroup>
         <colgroup>
             <col class="w-20">
@@ -23,22 +23,22 @@
     </x-slot:icon>
 
     @foreach ($users as $user)
-        <x-table-compact.row>
-            <x-table-compact.cell>{{ $user->id }}</x-table-compact.cell>
-            <x-table-compact.cell class="font-medium">{{ $user->display_name }}</x-table-compact.cell>
-            <x-table-compact.cell class="break-words">{{ $user->email ?? '—' }}</x-table-compact.cell>
-            <x-table-compact.cell nowrap>
+        <x-admin.table-compact.row>
+            <x-admin.table-compact.cell>{{ $user->id }}</x-admin.table-compact.cell>
+            <x-admin.table-compact.cell class="font-medium">{{ $user->display_name }}</x-admin.table-compact.cell>
+            <x-admin.table-compact.cell class="break-words">{{ $user->email ?? '—' }}</x-admin.table-compact.cell>
+            <x-admin.table-compact.cell nowrap>
                 <time
                     datetime="{{ $user->created_at->toIso8601String() }}">{{ $user->created_at->format('j M Y') }}</time>
-            </x-table-compact.cell>
-            <x-table-compact.cell>
-                <x-state-pill :state="$user->state" />
-            </x-table-compact.cell>
-            <x-table-compact.cell nowrap>
+            </x-admin.table-compact.cell>
+            <x-admin.table-compact.cell>
+                <x-admin.state-pill :state="$user->state" />
+            </x-admin.table-compact.cell>
+            <x-admin.table-compact.cell nowrap>
                 <a class="btn btn-secondary btn-sm"
                     href="{{ route('admin.users.show', ['user' => $user, ...$listParams]) }}"
                     aria-label="Inspect {{ $user->display_name }}">Inspect</a>
-            </x-table-compact.cell>
-        </x-table-compact.row>
+            </x-admin.table-compact.cell>
+        </x-admin.table-compact.row>
     @endforeach
-</x-table-extended>
+</x-admin.table-extended>
