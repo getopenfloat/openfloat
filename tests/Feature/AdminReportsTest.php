@@ -150,7 +150,7 @@ class AdminReportsTest extends TestCase
             $this->get(route('admin.reports', $filters), $headers)
                 ->assertOk()
                 ->assertHeader('Vary', 'X-Requested-With')
-                ->assertViewIs('partials.admin-reports-table')
+                ->assertViewIs('admin.partials.reports-table')
                 ->assertDontSee('data-admin-filters')
                 ->assertSee($secondPage)
                 ->assertSeeText('Test report 9')
@@ -158,7 +158,7 @@ class AdminReportsTest extends TestCase
                 ->assertDontSeeText('Dismissed');
             $this->get($secondPage, $headers)
                 ->assertOk()
-                ->assertViewIs('partials.admin-reports-table')
+                ->assertViewIs('admin.partials.reports-table')
                 ->assertSeeText('Test report 1')
                 ->assertDontSeeText('Test report 9');
             $this->get(route('admin.reports', $filters))

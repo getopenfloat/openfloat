@@ -16,11 +16,11 @@
         @endif
     </div>
 
-    @include('partials.admin-user-header')
+    @include('admin.partials.user-header')
 
     <div data-admin-edit-panel>
         @if ($editing)
-            @include('partials.admin-user-edit-form')
+            @include('admin.partials.user-edit-form')
         @else
             @error('account')
                 <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
@@ -28,7 +28,7 @@
         @endif
     </div>
 
-    <x-table-extended title="Inventory" :paginator="$instances" :columns="['Item', 'Condition', 'Listing status']" empty="This inventory is empty.">
+    <x-admin.table-extended title="Inventory" :paginator="$instances" :columns="['Item', 'Condition', 'Listing status']" empty="This inventory is empty.">
         @foreach ($instances as $instance)
             @php
                 $variant = $instance->variant;
@@ -36,8 +36,8 @@
                 $image = $variant->image ?: $variant->item->image;
                 $listing = $instance->inventoryListing;
             @endphp
-            <x-table-compact.row>
-                <x-table-compact.cell>
+            <x-admin.table-compact.row>
+                <x-admin.table-compact.cell>
                     <div class="flex items-center gap-3">
                         @if ($image)
                             <img class="size-12 shrink-0 object-contain" src="{{ $image }}" alt=""
@@ -53,8 +53,8 @@
                             </div>
                         </div>
                     </div>
-                </x-table-compact.cell>
-                <x-table-compact.cell>
+                </x-admin.table-compact.cell>
+                <x-admin.table-compact.cell>
                     @if ($instance->float_value !== null)
                         <div>{{ $instance->exterior()->label() }}</div>
                         <div class="text-foreground-muted text-xs">Float {{ $instance->float_value }}</div>
@@ -64,8 +64,8 @@
                     @elseif ($instance->float_value === null)
                         —
                     @endif
-                </x-table-compact.cell>
-                <x-table-compact.cell>
+                </x-admin.table-compact.cell>
+                <x-admin.table-compact.cell>
                     <div>{{ $listing ? ucfirst($listing->state->value) : 'Not listed' }}</div>
                     @if ($listing)
                         <div class="text-foreground-muted text-xs">
@@ -77,8 +77,8 @@
                             @endif
                         </div>
                     @endif
-                </x-table-compact.cell>
-            </x-table-compact.row>
+                </x-admin.table-compact.cell>
+            </x-admin.table-compact.row>
         @endforeach
-    </x-table-extended>
+    </x-admin.table-extended>
 @endsection

@@ -7,7 +7,7 @@
     ];
 @endphp
 
-<x-table-compact :title="$title" :columns="$columns" :empty="$empty" {{ $attributes }}>
+<x-admin.table-compact :title="$title" :columns="$columns" :empty="$empty" {{ $attributes }}>
     <x-slot:icon>{{ $icon ?? '' }}</x-slot:icon>
     <x-slot:colgroup>{{ $colgroup ?? '' }}</x-slot:colgroup>
     <x-slot:action>
@@ -26,4 +26,4 @@
         </div>
     </x-slot:action>
     {{ $slot }}
-</x-table-compact>
+</x-admin.table-compact>

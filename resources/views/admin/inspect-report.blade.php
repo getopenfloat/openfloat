@@ -15,7 +15,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
                 <h1 id="report-heading" class="text-2xl font-bold">Report #{{ $report->id }}</h1>
-                <x-state-pill :state="$report->state" />
+                <x-admin.state-pill :state="$report->state" />
             </div>
             @if ($report->state === ReportState::Open)
                 <div class="flex items-center gap-2">

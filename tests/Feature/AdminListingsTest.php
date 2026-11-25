@@ -27,7 +27,7 @@ class AdminListingsTest extends TestCase
         $filters = ['query' => 'Redline with Crown', 'kind' => 'auction', 'ends_in' => '10080', 'market' => 'on'];
         $fragment = ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html'];
         $this->get(route('admin.listings', $filters), $fragment)->assertOk()
-            ->assertViewIs('partials.admin-listings-table')->assertSee(route('admin.listings.stop', 1))
+            ->assertViewIs('admin.partials.listings-table')->assertSee(route('admin.listings.stop', 1))
             ->assertSee(route('listings.show', 1))
             ->assertSee(route('admin.listings.show', 1))
             ->assertSee('Redline with Crown')

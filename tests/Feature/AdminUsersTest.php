@@ -36,7 +36,7 @@ class AdminUsersTest extends TestCase
         $this->get('/admin/users?query=ada%40example.com', self::FRAGMENT_HEADERS)
             ->assertOk()
             ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
-            ->assertViewIs('partials.admin-users-table')
+            ->assertViewIs('admin.partials.users-table')
             ->assertSee('data-table-pagination', false)
             ->assertSee('ada@example.com')
             ->assertDontSee('bruno@example.com')
@@ -139,7 +139,7 @@ class AdminUsersTest extends TestCase
 
             $this->get($editUrl, self::FRAGMENT_HEADERS)
                 ->assertOk()
-                ->assertViewIs('partials.admin-user-edit-form')
+                ->assertViewIs('admin.partials.user-edit-form')
                 ->assertSee($updateUrl)
                 ->assertSee('name="_method" value="PATCH"', false)
                 ->assertDontSee('data-admin-edit-panel', false);

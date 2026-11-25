@@ -34,7 +34,7 @@ class ReportsController extends Controller
             return to_route('admin.reports', [...$filters, 'page' => $reports->lastPage()]);
         }
 
-        $view = $request->ajax() ? 'partials.admin-reports-table' : 'admin.reports';
+        $view = $request->ajax() ? 'admin.partials.reports-table' : 'admin.reports';
 
         return response()->view($view, compact('reports', 'state', 'listParams'))
             ->header('Vary', 'X-Requested-With');

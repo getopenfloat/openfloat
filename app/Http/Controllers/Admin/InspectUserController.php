@@ -33,7 +33,7 @@ class InspectUserController extends Controller
         }
 
         if ($request->ajax()) {
-            return view('partials.admin-user-edit-form', [
+            return view('admin.partials.user-edit-form', [
                 'user' => $user,
                 'params' => $this->inspectParams($request, $user),
             ]);
