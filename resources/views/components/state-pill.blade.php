@@ -1,4 +1,5 @@
 @use('App\Enums\AccountState')
+@use('App\Enums\ReportState')
 
 @props(['state'])
 
@@ -7,6 +8,9 @@
         AccountState::Active => 'bg-success/30',
         AccountState::Blocked => 'bg-destructive/30',
         AccountState::Closed => 'bg-secondary/50',
+        ReportState::Open => 'bg-info/20',
+        ReportState::Resolved => 'bg-success/25',
+        ReportState::Dismissed => 'bg-secondary',
     };
 @endphp
 

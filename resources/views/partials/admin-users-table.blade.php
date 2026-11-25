@@ -32,7 +32,7 @@
                     datetime="{{ $user->created_at->toIso8601String() }}">{{ $user->created_at->format('j M Y') }}</time>
             </x-table-compact.cell>
             <x-table-compact.cell>
-                <x-account-state-pill :state="$user->state" />
+                <x-state-pill :state="$user->state" />
             </x-table-compact.cell>
             <x-table-compact.cell nowrap>
                 <a class="btn btn-secondary btn-sm"

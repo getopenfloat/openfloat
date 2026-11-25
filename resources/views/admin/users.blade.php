@@ -5,7 +5,7 @@
 @section('title', 'Administration - OpenFloat')
 
 @section('content')
-    <x-filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()" data-users-filters>
+    <x-filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()" data-admin-filters>
         <x-filter-field for="users-query" label="Search">
             <input class="input" id="users-query" name="query" type="search" placeholder="ID, name, or email" maxlength="250"
                 value="{{ old('query', $filters['query'] ?? '') }}">
@@ -34,7 +34,7 @@
         </x-filter-field>
     </x-filter-bar>
 
-    <div class="mt-6" data-users-results aria-live="polite">
+    <div class="mt-6" data-admin-results aria-live="polite">
         @include('partials.admin-users-table', ['users' => $users])
     </div>
 @endsection
