@@ -2,8 +2,6 @@
 -- Users: 1 Ada, 2 Bruno, 3 Clara, 4 Diego. Administrator: 1 Moderator.
 SET search_path TO lbaw2621, public;
 
-BEGIN ISOLATION LEVEL SERIALIZABLE;
-
 -- Administrator and four users.
 INSERT INTO administrator (email, name, password_hash)
 VALUES ('moderator@example.com', 'Moderator',
@@ -349,5 +347,4 @@ UPDATE notification SET read_at = clock_timestamp()
 WHERE recipient_id = 2 AND event_id = (
   SELECT min(event_id) FROM notification WHERE recipient_id = 2);
 
-COMMIT;
 ANALYZE;

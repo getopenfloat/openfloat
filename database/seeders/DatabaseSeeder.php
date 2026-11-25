@@ -18,8 +18,7 @@ class DatabaseSeeder extends Seeder
         DB::transaction(fn () => DB::unprepared($sql));
 
         $sql = file_get_contents(database_path('population.sql'));
-        // population.sql has its own transaction
-        DB::unprepared($sql);
+        DB::transaction(fn () => DB::unprepared($sql));
 
         $this->command?->info('Database seeded.');
     }
