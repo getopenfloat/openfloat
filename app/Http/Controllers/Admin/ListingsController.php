@@ -87,9 +87,7 @@ class ListingsController extends Controller
     {
         $reason = $request->post('reason');
         if (! is_string($reason) || trim($reason) === '') {
-            return response($this->show($request, $listing)->with([
-                'redactError' => 'Enter a moderation reason.',
-            ]), 422);
+            return $this->fail($request, $listing, 'redact', 'Enter a moderation reason.');
         }
 
         // TRAN07. Record the decision only if a description was actually cleared.
@@ -103,8 +101,7 @@ class ListingsController extends Controller
         ", [$listing->id, $request->user('admin')->id, $reason]);
 
         if (! $changed) {
-            return response($this->show($request, $listing->refresh())
-                ->with('redactError', 'This listing has no description to redact.'), 422);
+            return $this->fail($request, $listing, 'redact', 'This listing has no description to redact.');
         }
 
         return to_route('admin.listings.show', ['listing' => $listing, ...$this->listParams($request)])
@@ -116,7 +113,7 @@ class ListingsController extends Controller
     {
         $reason = $request->post('reason');
         if (! is_string($reason) || trim($reason) === '') {
-            return response($this->show($request, $listing)->with('stopError', 'Enter a moderation reason.'), 422);
+            return $this->fail($request, $listing, 'stop', 'Enter a moderation reason.');
         }
 
         $changed = DB::affectingStatement("
@@ -129,10 +126,17 @@ class ListingsController extends Controller
         ", [$reason, $listing->id, $request->user('admin')->id, $reason]);
 
         if (! $changed) {
-            return response($this->show($request, $listing->refresh())->with('stopError', 'Only active listings can be stopped.'), 422);
+            return $this->fail($request, $listing, 'stop', 'Only active listings can be stopped.');
         }
 
         return to_route('admin.listings.show', ['listing' => $listing, ...$this->listParams($request)])->withSuccess('Listing stopped.');
+    }
+
+    // Redirects back to the listing with the error, as action resources never render a page.
+    private function fail(Request $request, Listing $listing, string $action, string $message): RedirectResponse
+    {
+        return to_route('admin.listings.show', ['listing' => $listing, ...$this->listParams($request)])
+            ->withErrors([$action => $message]);
     }
 
     private function listParams(Request $request): array

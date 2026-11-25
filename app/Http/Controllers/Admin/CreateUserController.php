@@ -19,7 +19,7 @@ class CreateUserController extends Controller
         return view('admin.create-user');
     }
 
-    public function store(Request $request, InviteUser $invite): Response|RedirectResponse
+    public function store(Request $request, InviteUser $invite): RedirectResponse
     {
         $input = $request->only('email', 'display_name');
         if (is_string($input['email'] ?? null)) {
@@ -32,7 +32,7 @@ class CreateUserController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response(view('admin.create-user', compact('input'))->withErrors($validator), 422);
+            return to_route('admin.users.create')->withErrors($validator)->withInput($input);
         }
 
         try {
@@ -44,9 +44,9 @@ class CreateUserController extends Controller
                 throw $exception;
             }
 
-            return response(view('admin.create-user', compact('input'))->withErrors([
+            return to_route('admin.users.create')->withErrors([
                 'email' => 'The email has already been taken.',
-            ]), 422);
+            ])->withInput($input);
         }
 
         return to_route('admin.users.setup-link', $userId)

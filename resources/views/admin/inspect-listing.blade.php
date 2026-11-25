@@ -18,12 +18,12 @@
             </form>
         @endif
     </div>
-    @isset($redactError)
-        <x-alert type="error" class="mt-4">{{ $redactError }}</x-alert>
-    @endisset
-    @isset($stopError)
-        <x-alert type="error" class="mt-4">{{ $stopError }}</x-alert>
-    @endisset
+    @error('redact')
+        <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
+    @enderror
+    @error('stop')
+        <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
+    @enderror
     <section class="border-border bg-card my-6 rounded-xl border p-5">
         <h1 class="break-words text-2xl font-bold">
             {{ $listing->displayTitle() }}
@@ -46,12 +46,12 @@
         @if ($listing->stop_reason)
             <p class="mt-4 break-words">Stop reason: {{ $listing->stop_reason }}</p>
         @endif
-        @if (isset($stopError) && $listing->state === \App\Enums\ListingState::Active)
+        @if ($errors->has('stop') && $listing->state === \App\Enums\ListingState::Active)
             <form class="mt-4 grid max-w-sm gap-2" method="POST"
                 action="{{ route('admin.listings.stop', ['listing' => $listing, ...$filters]) }}">
                 @csrf
                 <x-form-field name="reason" label="Moderation reason" required />
-                <button class="btn bg-destr uctive text-destructive-foreground" type="submit">Stop listing</button>
+                <button class="btn bg-destructive text-destructive-foreground" type="submit">Stop listing</button>
             </form>
         @endif
     </section>

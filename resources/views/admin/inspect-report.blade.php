@@ -7,9 +7,9 @@
 @section('content')
     <a class="btn btn-secondary btn-sm" href="{{ route('admin.reports', $listParams) }}">Back to reports</a>
 
-    @isset($reviewError)
-        <x-alert type="error" class="mt-4">{{ $reviewError }}</x-alert>
-    @endisset
+    @error('review')
+        <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
+    @enderror
 
     <section class="border-border bg-card mt-6 rounded-xl border p-5" aria-labelledby="report-heading">
         <div class="flex flex-wrap items-center justify-between gap-3">

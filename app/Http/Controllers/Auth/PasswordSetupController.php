@@ -6,6 +6,7 @@ use App\Enums\AccountState;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -21,11 +22,11 @@ class PasswordSetupController extends Controller
             : response()->view('auth.password-setup', ['token' => $token]);
     }
 
-    public function store(Request $request, string $token): Response
+    public function store(Request $request, string $token): RedirectResponse
     {
         $id = $this->accountId($token);
         if ($id === null) {
-            return $this->invalidLink();
+            return to_route('password.setup', $token);
         }
 
         $validator = Validator::make($request->isJson() ? $request->json()->all() : $request->post(), [
@@ -33,7 +34,7 @@ class PasswordSetupController extends Controller
             'confirm_password' => ['required', 'string', 'same:password'],
         ]);
         if ($validator->fails()) {
-            return response(view('auth.password-setup', compact('token'))->withErrors($validator), 422);
+            return to_route('password.setup', $token)->withErrors($validator);
         }
 
         try {
@@ -44,10 +45,10 @@ class PasswordSetupController extends Controller
                 throw $exception;
             }
 
-            return $this->invalidLink();
+            return to_route('password.setup', $token);
         }
 
-        return response()->view('auth.password-setup', ['complete' => true]);
+        return to_route('login')->withSuccess('Your password is set. You can now sign in.');
     }
 
     private function accountId(string $token): ?int
