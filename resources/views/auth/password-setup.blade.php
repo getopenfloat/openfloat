@@ -20,7 +20,7 @@
                         </svg>
                     </button>
                 </x-form-field>
-                <x-form-field :errors="$errors" name="confirm_password" type="password" label="Confirm password"
+                <x-form-field :errors="$errors" name="password_confirmation" type="password" label="Confirm password"
                     autocomplete="new-password" minlength="8" required />
                 <button type="submit" class="btn btn-primary">Set password</button>
             </x-form-fieldset>

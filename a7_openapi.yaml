@@ -199,13 +199,13 @@ paths:
                   type: string
                   format: password
                   minLength: 8
-                confirm_password:
+                password_confirmation:
                   type: string
                   format: password
                   description: Must match the password.
               required:
                 - password
-                - confirm_password
+                - password_confirmation
       responses:
         '302':
           description: 'Redirect after processing the new password.'
