@@ -26,11 +26,7 @@
             </x-form-fieldset>
         </form>
     @else
-        @if (isset($invalid))
-            <x-alert type="error">This password setup link is invalid or has expired.</x-alert>
-        @else
-            <x-alert type="success">Your password is set. You can now sign in.</x-alert>
-        @endif
+        <x-alert type="error">This password setup link is invalid or has expired.</x-alert>
         <a class="btn btn-primary mt-4" href="{{ route('login') }}">Sign in</a>
     @endisset
 @endsection

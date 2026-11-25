@@ -65,17 +65,24 @@ class ReportsController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response($this->show($request, $report)->with('reviewError', $validator->errors()->first()), 422);
+            return $this->fail($request, $report, $validator->errors()->first());
         }
 
         $data = $validator->validated();
         $decision = ReportState::from($data['decision']);
         if (! $report->review($decision, $request->user('admin'), $data['reason'])) {
-            return response($this->show($request, $report->refresh())->with('reviewError', 'This report has already been reviewed.'), 422);
+            return $this->fail($request, $report, 'This report has already been reviewed.');
         }
 
         return to_route('admin.reports.show', ['report' => $report, ...$this->listParams($request)])
             ->withSuccess($decision === ReportState::Resolved ? 'Report resolved.' : 'Report dismissed.');
+    }
+
+    // Redirects back to the report with the error, as action resources never render a page.
+    private function fail(Request $request, ListingReport $report, string $message): RedirectResponse
+    {
+        return to_route('admin.reports.show', ['report' => $report, ...$this->listParams($request)])
+            ->withErrors(['review' => $message]);
     }
 
     private function filterValidator(Request $request): \Illuminate\Validation\Validator

@@ -207,12 +207,19 @@ paths:
                 - password
                 - confirm_password
       responses:
-        '200':
-          description: 'Password saved. Show a confirmation with a link to sign in.'
-        '400':
-          description: 'The link is invalid or has expired, or was already used.'
-        '422':
-          description: 'Invalid password. Show the form again with errors.'
+        '302':
+          description: 'Redirect after processing the new password.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Password saved. Redirect to the login form.'
+                  value: '/login'
+                302Error:
+                  description: 'Invalid password, or the link is invalid, expired or already used. Redirect to the setup form (R106).'
+                  value: '/password/setup/{token}'
   # M02: Marketplace and Public Content
 
   /market:
@@ -480,7 +487,7 @@ paths:
             text/event-stream:
               schema:
                 type: string
-              example: "data: {\"42\": \"<div data-live-card data-listing-id=\\\"42\\\">...</div>\"}\n\n: keep-alive\n\n" # The EventSource handles this, dw 🫣
+              example: "data: {\"42\": \"<div data-live-card data-listing-id=\\\"42\\\">...</div>\"}\n\n: keep-alive\n\n"
         '302':
           description: 'Invalid parameters. Redirect back with errors.'
 
@@ -1182,14 +1189,18 @@ paths:
                 - email
       responses:
         '302':
-          description: 'Account created. Redirect to the setup link page.'
+          description: 'Redirect after processing the new account.'
           headers:
             Location:
               schema:
                 type: string
-              example: '/admin/users/{id}/setup-link'
-        '422':
-          description: 'Invalid data or email already taken. Show the form again with errors.'
+              examples:
+                302Success:
+                  description: 'Account created. Redirect to the setup link page (R522).'
+                  value: '/admin/users/{id}/setup-link'
+                302Error:
+                  description: 'Invalid data or email already taken. Redirect to the form with errors.'
+                  value: '/admin/users/create'
 
   /admin/users/create:
     get:
@@ -1438,7 +1449,7 @@ paths:
         $ref: '#/components/requestBodies/ModerationReason'
       responses:
         '302':
-          description: 'Listing stopped. Redirect to the listing.'
+          description: 'Redirect to the listing after stopping it, or with an error when the reason is missing or the listing is not active.'
           headers:
             Location:
               schema:
@@ -1457,7 +1468,7 @@ paths:
         $ref: '#/components/requestBodies/ModerationReason'
       responses:
         '302':
-          description: 'Description redacted. Redirect to the listing.'
+          description: 'Redirect to the listing after redacting the description, or with an error when the reason is missing or there is nothing to redact.'
           headers:
             Location:
               schema:
@@ -1532,7 +1543,7 @@ paths:
                 - reason
       responses:
         '302':
-          description: 'Report reviewed. Redirect to the report.'
+          description: 'Redirect to the report after reviewing it, or with an error when the reason is missing or the report was already reviewed.'
           headers:
             Location:
               schema:
@@ -1540,8 +1551,6 @@ paths:
               example: '/admin/reports/{id}'
         '404':
           description: 'Report not found.'
-        '422':
-          description: 'The report was already reviewed or the reason is missing.'
 components:
   parameters:
     page:
