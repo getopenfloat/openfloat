@@ -5,6 +5,8 @@
 @section('title', 'Administration - OpenFloat')
 
 @section('content')
+    <a class="btn btn-primary btn-sm mb-4" href="{{ route('admin.users.create') }}">Create user</a>
+
     <x-filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()" data-admin-filters>
         <x-filter-field for="users-query" label="Search">
             <input class="input" id="users-query" name="query" type="search" placeholder="ID, name, or email" maxlength="250"
