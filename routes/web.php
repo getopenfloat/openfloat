@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CreateUserController;
 use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\InspectUserController;
 use App\Http\Controllers\Admin\ListingsController as AdminListingsController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\FollowController;
@@ -79,6 +81,9 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
+Route::get('/password/setup/{token}', [PasswordSetupController::class, 'show'])->name('password.setup');
+Route::post('/password/setup/{token}', [PasswordSetupController::class, 'store'])->name('password.setup.store');
+
 // Administration.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::redirect('/', '/admin/login')->name('index');
@@ -91,6 +96,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:admin')->group(function () {
         Route::get('/home', AdminHomeController::class)->name('home');
         Route::get('/users', AdminUsersController::class)->name('users');
+        Route::get('/users/create', [CreateUserController::class, 'create'])->name('users.create');
+        Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/setup-link', [CreateUserController::class, 'showSetupLink'])->whereNumber('user')->name('users.setup-link');
         Route::get('/users/{user}', [InspectUserController::class, 'show'])->whereNumber('user')->name('users.show');
         Route::get('/users/{user}/edit', [InspectUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
         Route::patch('/users/{user}', [InspectUserController::class, 'update'])->whereNumber('user')->name('users.update');
