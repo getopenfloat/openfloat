@@ -67,8 +67,6 @@ Route::get('/', LandingController::class)->name('landing');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/contact', 'pages.contact')->name('contact');
 Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
-
-// M04: User account. Profiles are public; the other M04 routes need sign-in.
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
 
 Route::middleware('auth')->group(function () {
