@@ -9,18 +9,11 @@ function isPlainClick(event) {
 }
 
 export function initializeAdminTables() {
-    const form = document.querySelector(
-        '[data-users-filters], [data-listings-filters]',
-    );
-    const results = document.querySelector(
-        '[data-users-results], [data-listings-results]',
-    );
+    const form = document.querySelector('[data-admin-filters]');
+    const results = document.querySelector('[data-admin-results]');
     if (!form || !results) return;
 
     const messages = form.querySelector('[data-filter-messages]');
-    const search = form.elements.namedItem('query');
-    let appliedQuery =
-        new URLSearchParams(window.location.search).get(search.name) ?? '';
     let activeRequest;
 
     function showMessages(errors) {
@@ -80,22 +73,11 @@ export function initializeAdminTables() {
         }
     }
 
-    function applyFilters() {
-        const filters = new URLSearchParams(new FormData(form));
-        filters.set(search.name, appliedQuery);
-        const url = new URL(form.action);
-        url.search = filters.toString();
-        loadResults(url);
-    }
-
-    form.addEventListener('change', (event) => {
-        if (event.target !== search) applyFilters();
-    });
-
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        appliedQuery = search.value;
-        applyFilters();
+        const url = new URL(form.action);
+        url.search = new URLSearchParams(new FormData(form)).toString();
+        loadResults(url);
     });
 
     form.querySelector('[data-clear-filters]').addEventListener(
@@ -109,8 +91,6 @@ export function initializeAdminTables() {
             )) {
                 filter.value = '';
             }
-            appliedQuery = '';
-            loadResults(event.currentTarget.href);
         },
     );
 

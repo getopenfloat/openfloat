@@ -23,8 +23,8 @@ class AdminUsersTest extends TestCase
         $this->get('/admin/users?query=ada%40example.com')
             ->assertOk()
             ->assertViewIs('admin.users')
-            ->assertSee('data-users-filters', false)
-            ->assertSee('data-users-results', false)
+            ->assertSee('data-admin-filters', false)
+            ->assertSee('data-admin-results', false)
             ->assertSee('ada@example.com')
             ->assertDontSee('bruno@example.com');
     }
@@ -40,7 +40,7 @@ class AdminUsersTest extends TestCase
             ->assertSee('data-table-pagination', false)
             ->assertSee('ada@example.com')
             ->assertDontSee('bruno@example.com')
-            ->assertDontSee('data-users-filters', false);
+            ->assertDontSee('data-admin-filters', false);
     }
 
     public function test_invalid_dates_return_a_validation_message_for_each_request_type(): void

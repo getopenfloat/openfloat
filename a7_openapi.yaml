@@ -1241,13 +1241,13 @@ paths:
                   enum:
                     - resolved
                     - dismissed
-                decision_reason:
+                reason:
                   type: string
                   minLength: 1
                   pattern: '\S'
               required:
                 - decision
-                - decision_reason
+                - reason
       responses:
         '302':
           description: Redirect to the reviewed report.
