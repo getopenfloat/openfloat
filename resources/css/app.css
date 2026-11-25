@@ -11,13 +11,7 @@
 /* Apply `dark:` classes when our theme sets data-theme='dark' */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-.rarity-color {
-    color: oklch(from var(--rarity-color) min(l, 0.45) c h);
-}
-
-:root[data-theme='dark'] .rarity-color {
-    color: oklch(from var(--rarity-color) max(l, 0.8) c h);
-}
+/* Theme */
 
 /* These color names are heavily inspired by Shadcn's color naming conventions 😁 */
 @theme inline {
@@ -30,12 +24,12 @@
     --color-input: var(--input);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-secondary-active: var(--secondary-active);
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary-hover: var(--primary-hover);
     --color-primary-active: var(--primary-active);
-    --color-secondary-hover: var(--secondary-hover);
-    --color-secondary-active: var(--secondary-active);
     --color-info: var(--info);
     --color-info-foreground: var(--info-foreground);
     --color-success: var(--success);
@@ -98,7 +92,17 @@
     --destructive-foreground: oklch(18% 0.05 25);
 }
 
+.rarity-color {
+    color: oklch(from var(--rarity-color) min(l, 0.45) c h);
+}
+
+:root[data-theme='dark'] .rarity-color {
+    color: oklch(from var(--rarity-color) max(l, 0.8) c h);
+}
+
 @layer components {
+    /* Buttons */
+
     .btn {
         @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-background px-4 py-2 font-semibold text-foreground transition-colors duration-150 motion-reduce:transition-none;
     }
@@ -124,9 +128,6 @@
     .btn-primary:not(:disabled):active {
         @apply bg-primary-active;
     }
-    .btn-ghost {
-        @apply bg-transparent;
-    }
     .btn-secondary {
         @apply bg-secondary text-secondary-foreground;
     }
@@ -136,12 +137,8 @@
     .btn-secondary:not(:disabled):active {
         @apply bg-secondary-active;
     }
-    .btn[aria-current='page'] {
-        @apply ring-1 ring-primary/35 ring-inset;
-    }
-    .btn-ghost[aria-current='page'],
-    .btn-ghost[aria-current='page']:hover {
-        @apply bg-primary/12;
+    .btn-ghost {
+        @apply bg-transparent;
     }
     .btn-xs {
         @apply px-2 py-1 text-xs;
@@ -155,6 +152,21 @@
     .btn-square.btn-xs {
         @apply size-6;
     }
+    .btn[aria-current='page'] {
+        @apply ring-1 ring-primary/35 ring-inset;
+    }
+    .btn-ghost[aria-current='page'],
+    .btn-ghost[aria-current='page']:hover {
+        @apply bg-primary/12;
+    }
+    .btn:not(.btn-ghost)[aria-pressed='true'] {
+        @apply bg-primary text-primary-foreground;
+    }
+    /* E.g. the follow heart button */
+    .btn-ghost[aria-pressed='true'] {
+        @apply text-primary;
+    }
+
     /* Header menu on small screens (<x-navbar>): slides open via grid rows 0fr -> 1fr,
        invisible while closed so its links can't be tabbed to. Buttons become full-width rows. */
     @media (width < 48rem) {
@@ -172,8 +184,18 @@
             @apply static w-full;
         }
     }
+
+    /* Inputs */
+
     .input {
         @apply rounded-lg border border-input bg-card px-3 py-2 text-foreground;
+    }
+    /* Our own chevron, so selects match the inputs and the arrow isn't squeezed against the edge */
+    select.input:not(.admin-select) {
+        @apply cursor-pointer appearance-none bg-no-repeat pr-9;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-size: 1rem;
     }
     @supports (appearance: base-select) and selector(::picker(select)) {
         .admin-select,
@@ -196,29 +218,9 @@
             @apply outline-2 -outline-offset-2 outline-primary;
         }
     }
-    .filter-field {
-        @apply grid min-w-0 grow gap-1 lg:basis-36;
-    }
-    .filter-field > label {
-        @apply text-sm font-medium;
-    }
-    .filter-field > .input {
-        @apply h-10 w-full min-w-0 text-sm;
-    }
-    /* Our own chevron, so selects match the inputs and the arrow isn't squeezed against the edge */
-    select.input:not(.admin-select) {
-        @apply cursor-pointer appearance-none bg-no-repeat pr-9;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-        background-position: right 0.75rem center;
-        background-size: 1rem;
-    }
-    .btn:not(.btn-ghost)[aria-pressed='true'] {
-        @apply bg-primary text-primary-foreground;
-    }
-    /* E.g. the follow heart button */
-    .btn-ghost[aria-pressed='true'] {
-        @apply text-primary;
-    }
+
+    /* Alerts and tooltips */
+
     .alert {
         @apply flex items-center gap-3 rounded-lg p-4 text-black;
     }
@@ -231,6 +233,7 @@
     .alert-info {
         @apply bg-info;
     }
+
     /* Adapted from https://handoff.design/js-for-css-devs/data-attributes/#css-only-tooltip-using-attr-for-content */
     .tooltip {
         @apply relative;
@@ -250,47 +253,9 @@
     .tooltip-end[data-tip]::after {
         @apply right-0 left-auto translate-x-0;
     }
-}
 
-/* Skin guide text and figures */
-@layer components {
-    .guide h2 {
-        @apply mt-14 scroll-mt-8 text-2xl font-bold;
-    }
-    .guide h3 {
-        @apply mt-8 font-semibold;
-    }
-    .guide p {
-        @apply mt-3 text-foreground-muted;
-    }
-    .guide dt {
-        @apply font-semibold;
-    }
-    .guide dd {
-        @apply text-foreground-muted;
-    }
-    .wear-row {
-        @apply flex justify-between border-b border-border py-2;
-    }
-    .wear-row span:last-child {
-        @apply text-foreground-muted;
-    }
-    .dot {
-        @apply inline-block size-2 rounded-full;
-    }
-    .guide-figure {
-        @apply overflow-hidden rounded-xl border border-border bg-card;
-    }
-    .guide-figure img {
-        @apply w-full;
-    }
-    .guide-figure figcaption {
-        @apply border-t border-border px-3 py-2 text-xs text-foreground-muted;
-    }
-}
+    /* Market filters */
 
-/* Market filters */
-@layer components {
     .filter-section {
         @apply py-4;
     }
@@ -303,6 +268,16 @@
     .filter-option input {
         @apply size-4 shrink-0 cursor-pointer accent-primary;
     }
+    .filter-field {
+        @apply grid min-w-0 grow gap-1 lg:basis-36;
+    }
+    .filter-field > label {
+        @apply text-sm font-medium;
+    }
+    .filter-field > .input {
+        @apply h-10 w-full min-w-0 text-sm;
+    }
+
     /* Radio buttons as one segmented control, like https://taimurtools.com/css/tailwind-radio-buttons/ #3 */
     .segmented {
         @apply flex rounded-lg bg-background p-1 text-sm font-semibold;
@@ -319,22 +294,57 @@
     .segmented input {
         @apply sr-only;
     }
-    /* Two range inputs over the wear bar */
+
+    /* Two range inputs over the wear bar. The thumb needs both vendor selectors, they can't be grouped. */
     .wear-slider {
         @apply relative h-5;
     }
     .wear-dim {
-        /* DIM the left and right */
         @apply pointer-events-none absolute top-1/2 h-2.5 -translate-y-1/2 bg-card/80;
     }
     .wear-range {
         @apply pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent;
     }
-    /* unfortunately still no way to support both at once */
     .wear-range::-webkit-slider-thumb {
         @apply pointer-events-auto size-4 cursor-grab appearance-none rounded-full border-2 border-card bg-foreground shadow;
     }
     .wear-range::-moz-range-thumb {
         @apply pointer-events-auto size-4 cursor-grab appearance-none rounded-full border-2 border-card bg-foreground shadow;
+    }
+
+    /* Skin guide text and figures */
+
+    .guide h2 {
+        @apply mt-14 scroll-mt-8 text-2xl font-bold;
+    }
+    .guide h3 {
+        @apply mt-8 font-semibold;
+    }
+    .guide p {
+        @apply mt-3 text-foreground-muted;
+    }
+    .guide dt {
+        @apply font-semibold;
+    }
+    .guide dd {
+        @apply text-foreground-muted;
+    }
+    .guide-figure {
+        @apply overflow-hidden rounded-xl border border-border bg-card;
+    }
+    .guide-figure img {
+        @apply w-full;
+    }
+    .guide-figure figcaption {
+        @apply border-t border-border px-3 py-2 text-xs text-foreground-muted;
+    }
+    .wear-row {
+        @apply flex justify-between border-b border-border py-2;
+    }
+    .wear-row span:last-child {
+        @apply text-foreground-muted;
+    }
+    .dot {
+        @apply inline-block size-2 rounded-full;
     }
 }
