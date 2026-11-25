@@ -21,7 +21,7 @@
 @endphp
 
 @section('content')
-    <x-filter-bar label="Filter listings" :action="route('admin.listings')" :messages="$errors->all()" data-listings-filters>
+    <x-filter-bar label="Filter listings" :action="route('admin.listings')" :messages="$errors->all()" data-admin-filters>
         <x-filter-field for="query" label="Search">
             <input id="query" type="search" name="query" class="input" placeholder="Listing title or ID" maxlength="250"
                 value="{{ old('query', $filters['query'] ?? '') }}">
@@ -37,5 +37,5 @@
             </x-filter-field>
         @endforeach
     </x-filter-bar>
-    <div class="mt-6" data-listings-results aria-live="polite">@include('partials.admin-listings-table')</div>
+    <div class="mt-6" data-admin-results aria-live="polite">@include('partials.admin-listings-table')</div>
 @endsection
