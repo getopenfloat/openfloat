@@ -26,7 +26,7 @@
     @endisset
     <section class="border-border bg-card my-6 rounded-xl border p-5">
         <h1 class="break-words text-2xl font-bold">
-            {{ $listing->title ?? ($listing->snapshot->observed_name ?? $listing->snapshot->instance->variant->item->name) }}
+            {{ $listing->displayTitle() }}
         </h1>
         <p class="text-foreground-muted mt-1">#{{ $listing->id }} · {{ $listing->seller->display_name }} ·
             {{ $listing->kind->label() }} ·
