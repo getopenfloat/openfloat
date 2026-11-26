@@ -1,7 +1,7 @@
 {{-- Btw, the icon follows the text colour, so it also reads on inverted tooltips and popovers --}}
 @props(['amount', 'icon' => 'opacity-70'])
 
-<span {{ $attributes->class('inline-flex items-center gap-[0.3em] tabular-nums') }}>
+<span {{ $attributes->class('inline-flex items-center gap-[0.3em] align-middle tabular-nums') }}>
     <svg class="{{ $icon }} h-[0.85em] w-auto shrink-0" viewBox="0 0 992 1084" fill="currentColor" role="img"
         aria-label="credit">
         <path transform="translate(0 1084) scale(0.1 -0.1)"
