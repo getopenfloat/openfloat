@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Listing;
 use Illuminate\View\View;
 
@@ -23,6 +24,8 @@ class LandingController extends Controller
             ->inRandomOrder()
             ->first();
 
-        return view('pages.landing', compact('featuredListing'));
+        $categories = Category::whereNull('parent_id')->orderBy('name')->get();
+
+        return view('pages.landing', compact('featuredListing', 'categories'));
     }
 }

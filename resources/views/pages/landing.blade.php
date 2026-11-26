@@ -3,16 +3,27 @@
 @section('title', 'OpenFloat, an open-source CS2 marketplace')
 
 @section('content')
-    <div class="grid items-center gap-10 py-6 lg:grid-cols-2 lg:gap-16">
+    <div class="grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:pb-16 lg:pt-24">
         <div>
             <h1 class="text-4xl font-bold sm:text-5xl">Buy, sell and auction CS2 items.</h1>
             <p class="text-foreground-muted mt-5 text-lg">An open-source marketplace for Counter-Strike 2 items.
                 Shop safely, while knowing everything you need about the skin and seller.</p>
-            <div class="mt-7 flex flex-wrap gap-3">
+            <form class="mt-7 flex gap-2" action="{{ route('market') }}" method="GET">
+                <input class="input max-w-86 w-full" name="query" type="search"
+                    placeholder="Search skins, knives, stickers..." maxlength="100">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+            <div class="mt-3 flex flex-wrap gap-2">
+                @foreach ($categories as $category)
+                    <a class="btn btn-secondary btn-sm rounded-full"
+                        href="{{ route('market', ['category' => $category->code]) }}">{{ $category->name }}</a>
+                @endforeach
+            </div>
+            {{-- <div class="mt-5 flex flex-wrap gap-3">
                 <a class="btn btn-primary" href="{{ route('market') }}">Browse market</a>
                 <a class="btn btn-secondary" href="{{ route('skin-guide') }}">How skins
                     work</a>
-            </div>
+            </div> --}}
         </div>
         <div class="flex flex-col items-center px-6 py-10">
             @if ($featuredListing)
