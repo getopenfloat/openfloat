@@ -15,6 +15,14 @@ class Format
     }
 
     /**
+     * Format a percentage with at most one decimal place, e.g. 12.0 -> "12%".
+     */
+    public static function percentage(int|float|string $value): string
+    {
+        return self::decimal((float) $value, 1).'%';
+    }
+
+    /**
      * Shorten a number with a magnitude unit, keeping the suffix apart so it can be styled separately.
      * e.g. (4700, "$") -> ["4.7k", "$"], (1250000) -> ["1.3M", ""].
      *
@@ -32,11 +40,13 @@ class Format
             $unit++;
         }
 
-        $digits = number_format($number, $precision, '.', '');
-        if ($precision > 0) {
-            $digits = rtrim(rtrim($digits, '0'), '.');
-        }
+        return [self::decimal($number, $precision).self::UNITS[$unit], $suffix];
+    }
 
-        return [$digits.self::UNITS[$unit], $suffix];
+    private static function decimal(float $number, int $precision): string
+    {
+        $digits = number_format($number, $precision, '.', '');
+
+        return $precision > 0 ? rtrim(rtrim($digits, '0'), '.') : $digits;
     }
 }
