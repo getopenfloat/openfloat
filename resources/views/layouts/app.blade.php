@@ -45,6 +45,8 @@
         @yield('content')
     </main>
 
+    <x-confirm-dialog id="form-confirm" title="Are you sure?" />
+
     @section('footer')
         <footer class="border-border bg-card border-t text-sm">
             <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
