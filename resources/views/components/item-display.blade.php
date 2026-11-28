@@ -20,9 +20,6 @@
         $inspectLink = null;
     }
     $description = trim($description);
-    $attachments = ($snapshot?->attachments ?? collect())
-        ->sortBy('attachment_index')
-        ->groupBy(fn($attachment) => $attachment->variant->item->category->attachment_kind->value);
 @endphp
 
 <article {{ $attributes->class(['rounded-xl', 'min-w-0', 'bg-card', 'shadow']) }}>
@@ -93,15 +90,7 @@
             </div>
             {{-- Attachments --}}
             <div class="pointer-events-none absolute bottom-2 left-0 right-8 flex flex-col items-start">
-                @foreach (['patch', 'charm', 'sticker'] as $kind)
-                    @if ($attachments->has($kind))
-                        <ul class="grid w-full grid-cols-5 items-end gap-1">
-                            @foreach ($attachments[$kind] as $attachment)
-                                <x-attachment :attachment="$attachment" />
-                            @endforeach
-                        </ul>
-                    @endif
-                @endforeach
+                <x-attachment-list :attachments="$snapshot?->attachments ?? collect()" />
             </div>
         </div>
 
