@@ -333,6 +333,89 @@ ORDER BY l.id, b.amount;
 SELECT delete_listing(4, (SELECT id FROM listing WHERE title = 'Withdrawn Candy Apple'));
 SELECT process_due_events();
 
+-- Sticker crafts and charms: up to 5 stickers, or 3 patches on the agent, plus one charm with its pattern.
+DO $$
+DECLARE r record; item bigint; created bigint; snap bigint; n integer;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+      -- seller, item, edition, kind, title, price, time left, stickers or patches, their wear, charm, charm pattern
+      (1, 'skin-91a429af4a60', 'normal', 'auction', 'Redline, Bish Bash Bosh craft', 140, '9 days',
+        ARRAY['sticker-31', 'sticker-32', 'sticker-33'], ARRAY[0, 0, 0]::numeric[], 'keychain-7', 412),
+      (2, 'skin-09205674e246', 'normal', 'fixed_price', 'AK-47 Asiimov, 4x Headhunter', 260, NULL,
+        ARRAY['sticker-108', 'sticker-108', 'sticker-108', 'sticker-108'], ARRAY[0, 0, 0, 0.12], NULL, NULL),
+      (3, 'skin-bb633c21fc25', 'normal', 'auction', 'AWP Asiimov, Flammable and Hot Wurst', 190, '18 days',
+        ARRAY['sticker-107', 'sticker-107', 'sticker-37'], ARRAY[0, 0.2, 0], 'keychain-16', 77),
+      (4, 'skin-8e45a15cf7f5', 'normal', 'fixed_price', 'Printstream, 5x Unicorn Holo', 310, NULL,
+        ARRAY['sticker-368', 'sticker-368', 'sticker-368', 'sticker-368', 'sticker-368'], ARRAY[0, 0, 0, 0, 0], 'keychain-11', 903),
+      (1, 'skin-32a30647e564', 'normal', 'fixed_price', 'Deagle Printstream, Lucky Cat and Lil'' Monster', 175, NULL,
+        ARRAY['sticker-279'], ARRAY[0.05], 'keychain-9', 150),
+      (2, 'skin-cf4c11689014', 'normal', 'auction', 'Kill Confirmed, Winged Defuser pair', 230, '6 days',
+        ARRAY['sticker-118', 'sticker-118'], ARRAY[0, 0], 'keychain-2', 35),
+      (3, 'skin-405f5570d1f6', 'normal', 'fixed_price', 'Nightwish, Kawaii Killer CT', 95, NULL,
+        ARRAY['sticker-180', 'sticker-180', 'sticker-180'], ARRAY[0.3, 0.3, 0.6], NULL, NULL),
+      (4, 'skin-7dc4b0b65850', 'normal', 'auction', 'The Traitor, Bomb Doge and Hot Howl', 60, '3 days',
+        ARRAY['sticker-104', 'sticker-104'], ARRAY[0, 0.5], 'keychain-7', 640),
+      (1, 'skin-99526dbb85e6', 'normal', 'fixed_price', 'Umbral Rabbit, 4x Howling Dawn', 85, NULL,
+        ARRAY['sticker-103', 'sticker-103', 'sticker-103', 'sticker-103'], ARRAY[0, 0, 0, 0], NULL, NULL),
+      (2, 'skin-405f5570d1f6', 'stattrak', 'auction', 'StatTrak Nightwish, full holo craft', 210, '25 days',
+        ARRAY['sticker-31', 'sticker-32', 'sticker-33', 'sticker-368', 'sticker-108'], ARRAY[0, 0, 0, 0, 0], 'keychain-11', 12),
+      (3, 'skin-42f5954907eb', 'normal', 'fixed_price', 'M4A1-S Nitro, budget craft', 24, NULL,
+        ARRAY['sticker-104', 'sticker-180'], ARRAY[0.4, 0.7], 'keychain-2', 500),
+      (4, 'skin-d229cfef01df', 'normal', 'fixed_price', 'Candy Apple with Lil'' Monster', 9, NULL,
+        ARRAY[]::text[], ARRAY[]::numeric[], 'keychain-9', 222),
+      (1, 'skin-47412dd518bb', 'normal', 'auction', 'MAC-10 Silver, Headhunter', 15, '2 days',
+        ARRAY['sticker-108'], ARRAY[0.25], NULL, NULL),
+      (2, 'skin-91a429af4a60', 'stattrak', 'fixed_price', 'StatTrak Redline, Crown and Flammable', 220, NULL,
+        ARRAY['sticker-37', 'sticker-107', 'sticker-107'], ARRAY[0, 0, 0], 'keychain-16', 808),
+      (3, 'agent-4732', 'normal', 'fixed_price', 'Number K, triple Crazy Banana', 45, NULL,
+        ARRAY['patch-4550', 'patch-4550', 'patch-4550'], ARRAY[NULL, NULL, NULL]::numeric[], NULL, NULL)
+    ) AS t (seller, code, edition, kind, title, price, time_left, attached, wears, charm, charm_seed)
+  LOOP
+    item := create_local_item(r.seller, (
+      SELECT v.id FROM item_variant v JOIN item i ON i.id = v.item_id
+      WHERE i.catalogue_code = r.code AND v.edition = r.edition::special_variant));
+    SELECT id INTO snap FROM item_snapshot WHERE instance_id = item AND sealed_at IS NULL;
+    n := COALESCE(array_length(r.attached, 1), 0);
+    -- Stickers and patches fill slots 0, 1, 2...; the charm goes after them in its own slot 0.
+    INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
+    SELECT snap, v.id, a.position - 1, a.position - 1, r.wears[a.position]
+    FROM unnest(r.attached) WITH ORDINALITY AS a (code, position)
+      JOIN item i ON i.catalogue_code = a.code
+      JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+    IF r.charm IS NOT NULL THEN
+      INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, pattern_seed)
+      SELECT snap, v.id, n, 0, r.charm_seed
+      FROM item_variant v JOIN item i ON i.id = v.item_id
+      WHERE i.catalogue_code = r.charm AND v.edition = 'normal';
+    END IF;
+    created := create_listing_draft(r.seller, item, r.kind::listing_kind, r.title, r.price,
+      clock_timestamp() + r.time_left::interval);
+    PERFORM publish_listing(r.seller, created);
+  END LOOP;
+END
+$$;
+
+INSERT INTO auction_follow (user_id, listing_id)
+SELECT f.user_id, l.id
+FROM (VALUES
+  (2, 'Redline, Bish Bash Bosh craft'), (3, 'Redline, Bish Bash Bosh craft'),
+  (1, 'AWP Asiimov, Flammable and Hot Wurst'), (4, 'Kill Confirmed, Winged Defuser pair'),
+  (3, 'StatTrak Nightwish, full holo craft')
+) AS f (user_id, title)
+JOIN listing l ON l.title = f.title;
+
+SELECT place_bid(b.bidder, l.id, b.amount)
+FROM (VALUES
+  (2, 'Redline, Bish Bash Bosh craft', 140), (3, 'Redline, Bish Bash Bosh craft', 155),
+  (4, 'AWP Asiimov, Flammable and Hot Wurst', 190),
+  (1, 'Kill Confirmed, Winged Defuser pair', 230), (4, 'Kill Confirmed, Winged Defuser pair', 245),
+  (3, 'StatTrak Nightwish, full holo craft', 210),
+  (2, 'The Traitor, Bomb Doge and Hot Howl', 65)
+) AS b (bidder, title, amount)
+JOIN listing l ON l.title = b.title
+ORDER BY l.id, b.amount;
+
 -- Bruno reports Ada's Redline auction; Moderator dismisses report 1.
 INSERT INTO listing_report (reporter_id, listing_id, reason)
 VALUES (2, 1, 'Please check the sticker description.');
