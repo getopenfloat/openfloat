@@ -20,6 +20,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingDraftController;
 use App\Http\Controllers\ListingLiveController;
+use App\Http\Controllers\ListingReportController;
 use App\Http\Controllers\ListingTradeController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
@@ -90,6 +91,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
     Route::get('/following', [FollowController::class, 'index'])->name('following');
     Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->name('listings.follow');
+    Route::post('/listings/{listing}/reports', [ListingReportController::class, 'store'])->name('listings.report');
 
     // M04: User account.
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
