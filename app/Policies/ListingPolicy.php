@@ -39,6 +39,21 @@ class ListingPolicy
             : Response::denyAsNotFound();
     }
 
+    public function report(User $user, Listing $listing): Response
+    {
+        if (! $this->view($user, $listing)->allowed()) {
+            return Response::denyAsNotFound();
+        }
+
+        if (! $user->isActive()) {
+            return Response::deny();
+        }
+
+        return (string) $user->id === (string) $listing->seller?->id
+            ? Response::deny('You cannot report your own listing.')
+            : Response::allow();
+    }
+
     public function update(User $user, Listing $listing): Response
     {
         if ($this->canManage($user, $listing)
