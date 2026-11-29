@@ -416,6 +416,93 @@ FROM (VALUES
 JOIN listing l ON l.title = b.title
 ORDER BY l.id, b.amount;
 
+-- Months of daily sales of the popular editions, so the price history on the listing page has something to show.
+-- Each edition drifts around a base price; days without a sale are skipped. Weapons sometimes sell with stickers.
+-- The sales are completed now and moved into the past afterwards.
+CREATE TEMP TABLE sale_time (purchase_id bigint PRIMARY KEY, sold_at timestamptz NOT NULL);
+
+DO $$
+DECLARE
+  r record; vid bigint; day integer; k integer; slot integer; n integer;
+  seller bigint; buyer bigint; price numeric; item bigint; snap bigint; created bigint; sold bigint; name text; pick text;
+  stickers text[] := ARRAY['sticker-31', 'sticker-32', 'sticker-33', 'sticker-37', 'sticker-103', 'sticker-104',
+    'sticker-107', 'sticker-108', 'sticker-118', 'sticker-180', 'sticker-279', 'sticker-368'];
+BEGIN
+  PERFORM setseed(0.42);
+  FOR r IN
+    SELECT * FROM (VALUES
+      -- item, edition, base price, swing, chance of a sale per day, takes stickers
+      ('skin-91a429af4a60', 'normal', 55, 0.12, 0.95, true),
+      ('skin-91a429af4a60', 'stattrak', 138, 0.10, 0.5, true),
+      ('skin-8e45a15cf7f5', 'normal', 125, 0.10, 0.8, true),
+      ('skin-8e45a15cf7f5', 'stattrak', 245, 0.09, 0.45, true),
+      ('skin-32a30647e564', 'normal', 150, 0.11, 0.7, true),
+      ('skin-bb633c21fc25', 'normal', 85, 0.13, 0.8, true),
+      ('skin-09205674e246', 'normal', 85, 0.12, 0.6, true),
+      ('skin-09205674e246', 'stattrak', 175, 0.10, 0.35, true),
+      ('skin-cf4c11689014', 'normal', 200, 0.09, 0.5, true),
+      ('skin-405f5570d1f6', 'normal', 74, 0.12, 0.55, true),
+      ('skin-99526dbb85e6', 'stattrak', 130, 0.10, 0.4, true),
+      ('skin-7dc4b0b65850', 'normal', 38, 0.14, 0.6, true),
+      ('skin-c1ae7186f829', 'normal', 365, 0.08, 0.22, false),
+      ('skin-39fd4dd08be3', 'normal', 590, 0.07, 0.15, false),
+      ('skin-d466b1683b88', 'normal', 440, 0.07, 0.15, false),
+      ('crate-4846', 'normal', 0.32, 0.20, 0.9, false),
+      ('crate-4880', 'normal', 1.2, 0.15, 0.7, false),
+      ('sticker-103', 'normal', 11, 0.15, 0.5, false)
+    ) AS t (code, edition, base, swing, busy, craftable)
+  LOOP
+    SELECT v.id, i.name INTO vid, name FROM item_variant v JOIN item i ON i.id = v.item_id
+    WHERE i.catalogue_code = r.code AND v.edition = r.edition::special_variant;
+    FOR day IN REVERSE 119..0 LOOP
+      CONTINUE WHEN random() > r.busy;
+      FOR k IN 1..(1 + floor(random() * 2)::integer) LOOP
+        seller := 1 + floor(random() * 4)::integer;
+        buyer := (seller + floor(random() * 3)::integer) % 4 + 1;
+        price := r.base * (1 + r.swing * sin(day / 9.0 + r.base) + 0.0008 * (60 - day)) * (0.97 + random() * 0.06);
+        item := create_local_item(seller, vid);
+        n := 0;
+        IF r.craftable AND random() < 0.3 THEN
+          n := 1 + floor(random() * 5)::integer;
+          SELECT id INTO snap FROM item_snapshot WHERE instance_id = item AND sealed_at IS NULL;
+          FOR slot IN 0..n - 1 LOOP
+            pick := stickers[1 + floor(random() * array_length(stickers, 1))::integer];
+            INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
+            SELECT snap, v.id, slot, slot, CASE WHEN random() < 0.3 THEN round(random()::numeric * 0.5, 2) ELSE 0 END
+            FROM item_variant v JOIN item i ON i.id = v.item_id
+            WHERE i.catalogue_code = pick AND v.edition = 'normal';
+          END LOOP;
+          price := price * (1 + 0.04 * n);
+        END IF;
+        price := greatest(round(price, 2), 0.05);
+        created := create_listing_draft(seller, item, 'fixed_price', name, price);
+        PERFORM publish_listing(seller, created);
+        IF get_available_credit(buyer) < price THEN
+          INSERT INTO credit_movement (user_id, kind, amount) VALUES (buyer, 'top_up', 2000);
+        END IF;
+        sold := buy_listing(buyer, created, price);
+        INSERT INTO sale_time VALUES (sold, least(
+          date_trunc('day', now()) - make_interval(days => day)
+            + make_interval(hours => 8 + floor(random() * 15)::integer, mins => floor(random() * 60)::integer),
+          now() - interval '5 minutes'));
+      END LOOP;
+    END LOOP;
+  END LOOP;
+END
+$$;
+
+-- Purchases and their credit are immutable, so lift that for this one backdating.
+ALTER TABLE purchase DISABLE TRIGGER immutable_purchase;
+ALTER TABLE credit_movement DISABLE TRIGGER immutable_movement;
+UPDATE purchase p SET created_at = s.sold_at FROM sale_time s WHERE s.purchase_id = p.id;
+UPDATE credit_movement m SET created_at = s.sold_at FROM sale_time s WHERE s.purchase_id = m.purchase_id;
+ALTER TABLE credit_movement ENABLE TRIGGER immutable_movement;
+ALTER TABLE purchase ENABLE TRIGGER immutable_purchase;
+
+-- Keep the notification panels readable: these sales are history, not news.
+DELETE FROM notification WHERE event_id IN (
+  SELECT e.id FROM event e JOIN sale_time s ON s.purchase_id = e.purchase_id);
+
 -- Bruno reports Ada's Redline auction; Moderator dismisses report 1.
 INSERT INTO listing_report (reporter_id, listing_id, reason)
 VALUES (2, 1, 'Please check the sticker description.');
