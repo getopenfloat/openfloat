@@ -20,7 +20,7 @@
         @foreach ($crumbs as [$label, $url])
             <li class="flex items-center gap-1.5">
                 <a class="hover:text-foreground hover:underline" href="{{ $url }}">{{ $label }}</a>
-                <x-chevron direction="right" class="size-3.5 opacity-60" />
+                <x-icons.chevron direction="right" class="size-3.5 opacity-60" />
             </li>
         @endforeach
         <li class="text-foreground font-medium">{{ $name }}</li>

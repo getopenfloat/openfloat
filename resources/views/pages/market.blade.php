@@ -35,7 +35,7 @@
             <details class="group" open data-filters-panel>
                 <summary class="flex cursor-pointer list-none items-center justify-between font-bold lg:hidden">
                     Search and filters
-                    <x-chevron class="h-4 w-4 transition-transform group-open:rotate-180" />
+                    <x-icons.chevron class="h-4 w-4 transition-transform group-open:rotate-180" />
                 </summary>
 
                 <div class="divide-border flex flex-col divide-y max-lg:mt-4">
@@ -46,12 +46,9 @@
                             <a class="btn btn-ghost btn-xs ml-auto" href="{{ route('market') }}">Reset all</a>
                         </div>
                         <div class="relative">
-                            <svg class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" aria-hidden="true">
-                                <circle cx="10.5" cy="10.5" r="6.5" />
-                                <path d="m16 16 5 5" />
-                            </svg>
+                            <x-icons.search
+                                class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                                stroke-width="2" />
                             <label class="sr-only" for="query">Search listings</label>
                             <input class="input w-full pl-9" id="query" name="query" type="search"
                                 value="{{ $query }}" maxlength="100" placeholder="Search items">
@@ -118,9 +115,9 @@
                         {{-- The actual float inputs (what really gets submitted - the rest just follows) --}}
                         <div class="mt-3 grid grid-cols-2 gap-2">
                             <label class="text-foreground-muted text-xs">Minimum
-                                <input class="input mt-1 w-full text-base" id="min_float" name="min_float"
-                                    type="number" min="0" max="1" step="0.01" inputmode="decimal"
-                                    placeholder="0.00" value="{{ $minFloat }}">
+                                <input class="input mt-1 w-full text-base" id="min_float" name="min_float" type="number"
+                                    min="0" max="1" step="0.01" inputmode="decimal" placeholder="0.00"
+                                    value="{{ $minFloat }}">
                             </label>
                             <label class="text-foreground-muted text-xs">Maximum
                                 <input class="input mt-1 w-full text-base" id="max_float" name="max_float"
@@ -183,13 +180,13 @@
                     @foreach ($categoryMenus as $menu)
                         {{-- OMG this is genuinely so useful I love Laravel I'm starting to use this everywhere --}}
                         @if (!$loop->first)
-                            <x-chevron direction="right" class="text-foreground-muted size-3.5" />
+                            <x-icons.chevron direction="right" class="text-foreground-muted size-3.5" />
                         @endif
                         <div class="relative" data-dropdown>
                             <button class="btn btn-ghost btn-sm" type="button" data-dropdown-trigger
                                 aria-expanded="false">
                                 {{ $menu['label'] }}
-                                <x-chevron direction="down" class="size-3" />
+                                <x-icons.chevron direction="down" class="size-3" />
                             </button>
                             <div class="absolute left-0 top-full z-50 w-48 pt-1" data-dropdown-panel hidden>
                                 <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
@@ -211,14 +208,11 @@
                     @endforeach
 
                     @if ($categoryChildren !== [])
-                        <x-chevron direction="right" class="text-foreground-muted size-3.5" />
+                        <x-icons.chevron direction="right" class="text-foreground-muted size-3.5" />
                         <div class="relative" data-dropdown>
                             <button class="btn btn-secondary btn-sm btn-square" type="button" data-dropdown-trigger
                                 aria-expanded="false" aria-label="Filter by subcategory" title="Filter by subcategory">
-                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                    <path d="M12 5v14M5 12h14" />
-                                </svg>
+                                <x-icons.plus class="size-4" />
                             </button>
                             <div class="absolute left-0 top-full z-50 w-48 pt-1" data-dropdown-panel hidden>
                                 <div class="border-border bg-card rounded-lg border p-1 shadow-lg">

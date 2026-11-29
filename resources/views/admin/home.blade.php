@@ -16,12 +16,7 @@
     <div class="mt-8 grid items-start gap-6 xl:grid-cols-2">
         <x-admin.table-compact title="Pending Reports" :columns="['Listing', 'Reason', 'Reported']" empty="No reports are awaiting review.">
             <x-slot:icon>
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                    <path d="M14 2v6h6M8 13h8M8 17h6" />
-                </svg>
+                <x-icons.document class="size-5" />
             </x-slot:icon>
             <x-slot:action>
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.reports') }}">See all</a>
@@ -44,12 +39,7 @@
 
         <x-admin.table-compact title="Recent Activity" :columns="['Action', 'Target', 'When']" empty="No moderation activity yet.">
             <x-slot:icon>
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 6v6l4 2" />
-                </svg>
+                <x-icons.clock class="size-5" />
             </x-slot:icon>
 
             @foreach ($recentActions as $moderation)
