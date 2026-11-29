@@ -39,10 +39,7 @@
                     <label
                         class="btn btn-primary peer-focus-visible:outline-primary shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
                         for="picture">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4" />
-                        </svg>
+                        <x-icons.upload class="size-5" />
                         {{ $hasPicture ? 'Change picture' : 'Choose picture' }}
                     </label>
                     <span class="text-foreground/60 min-w-0 flex-1 break-all text-sm" data-picture-filename

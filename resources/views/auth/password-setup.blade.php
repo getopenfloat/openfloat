@@ -12,12 +12,7 @@
                     <button type="button" aria-label="Show password" aria-controls="password" aria-pressed="false"
                         class="text-foreground-muted hover:text-foreground focus-visible:outline-primary group absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg"
                         onclick="const input = this.form.elements.namedItem('password'); input.type = input.type === 'password' ? 'text' : 'password'; this.setAttribute('aria-pressed', input.type === 'text')">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                            <circle cx="12" cy="12" r="3" />
-                            <path class="hidden group-aria-pressed:block" d="m3 3 18 18" />
-                        </svg>
+                        <x-icons.eye class="size-5" />
                     </button>
                 </x-form-field>
                 <x-form-field :errors="$errors" name="password_confirmation" type="password" label="Confirm password"
