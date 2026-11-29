@@ -23,14 +23,8 @@
 
         <button class="group/toggle btn btn-ghost btn-sm btn-square ml-auto md:hidden" type="button"
             aria-expanded="false" aria-controls="navbar-menu" aria-label="Open menu" data-navbar-toggle>
-            <svg class="h-5 w-5 group-aria-expanded/toggle:hidden" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-            <svg class="hidden h-5 w-5 group-aria-expanded/toggle:block" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <x-icons.menu class="h-5 w-5 group-aria-expanded/toggle:hidden" />
+            <x-icons.close class="hidden h-5 w-5 group-aria-expanded/toggle:block" />
         </button>
 
         <div id="navbar-menu" class="navbar-menu md:flex md:flex-1" data-navbar-menu>
@@ -142,7 +136,7 @@
                                             </span>
                                         @endif
                                         <span class="md:hidden">Account</span>
-                                        <x-chevron class="size-3" stroke-width="1.75" />
+                                        <x-icons.chevron class="size-3" stroke-width="1.75" />
                                     </button>
                                     <div class="w-full pt-2 md:absolute md:right-0 md:top-full md:z-50 md:w-48"
                                         id="account-panel" data-dropdown-panel hidden>
