@@ -3,6 +3,10 @@
 @section('title', $listing->snapshot->observed_name . ' | OpenFloat')
 
 @section('content')
+    <div class="mb-5">
+        @include('partials.listing-breadcrumbs', ['listing' => $listing])
+    </div>
+
     <div class="mx-auto flex max-w-sm flex-col gap-4" data-live-listings data-context="details"
         data-events-url="{{ route('listings.live.events') }}">
         <div>
