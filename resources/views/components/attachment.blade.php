@@ -7,8 +7,8 @@
 @endphp
 
 <li class="pointer-events-auto">
-    <x-remote-popover :url="route('variants.market', $attachment->variant)" :id="'attachment-' . $attachment->id" :label="$attachmentItem->name"
-        trigger-class="block w-full rounded cursor-help">
+    <x-remote-popover :url="route('variants.market', $attachment->variant)" :id="'attachment-' . $attachment->id" :label="$attachmentItem->name" :href="route('market', ['query' => $attachmentItem->name, 'fulltext' => 0])"
+        trigger-class="block w-full rounded">
         <x-slot:trigger>
             <span class="relative block">
                 @if ($attachment->wear > 0)
