@@ -250,6 +250,9 @@
     .tooltip[data-tip]:focus-within::after {
         @apply opacity-100;
     }
+    .tooltip-start[data-tip]::after {
+        @apply left-0 translate-x-0;
+    }
     .tooltip-end[data-tip]::after {
         @apply right-0 left-auto translate-x-0;
     }
