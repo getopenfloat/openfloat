@@ -8,6 +8,11 @@
     $instance = $snapshot->instance;
     $isOwner = (string) auth()->id() === (string) $instance->user_id;
     $isAuction = $listing->kind === ListingKind::Auction;
+    $isWinning =
+        $isAuction &&
+        auth()->check() &&
+        $listing->leadingBid !== null &&
+        (string) $listing->leadingBid->bidder_id === (string) auth()->id();
     $available = $listing->state === ListingState::Active && $listing->deleted_at === null;
     $pending = $available && $listing->deadline?->isPast();
     $url = $linked ? route('listings.show', $listing) : null;
@@ -58,14 +63,16 @@
         <x-slot:actions>
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <p class="text-xl font-bold"><x-credit :amount="$listing->currentPrice()" /></p>
-                @if (!$pending && !$isOwner && $url)
+                @if ($isOwner && !$pending)
+                    <span class="text-foreground-muted text-xs font-semibold">Your listing</span>
+                @elseif ($isWinning && !$pending)
+                    <span class="text-primary text-xs font-semibold">You're winning</span>
+                @elseif (!$pending && $url)
                     <a class="btn btn-xs" data-listing-action href="{{ $url }}">
                         {{ $actionLabel }}
                     </a>
-                @elseif (!$pending && !$isOwner)
+                @elseif (!$pending)
                     <button class="btn btn-xs" data-listing-action type="button" disabled>{{ $actionLabel }}</button>
-                @elseif ($isOwner && !$pending)
-                    <span class="text-foreground-muted text-xs font-semibold">Your listing</span>
                 @endif
             </div>
             <p class="text-foreground-muted break-words" role="status" data-listing-status
