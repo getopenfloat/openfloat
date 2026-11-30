@@ -17,15 +17,4 @@ if (draftForm) {
     };
 
     kind.addEventListener('change', updateFields);
-
-    draftForm.addEventListener('submit', (event) => {
-        if (
-            event.submitter?.value === 'publish' &&
-            !window.confirm(
-                'Publish this listing? It will be visible on the market.',
-            )
-        ) {
-            event.preventDefault();
-        }
-    });
 }

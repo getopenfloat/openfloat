@@ -23,7 +23,7 @@
                 formaction="{{ $action }}"
                 @if (!$reason) formnovalidate @endif>{{ $confirm }}</button>
         @else
-            <button class="btn btn-primary" type="button" data-confirm-accept>{{ $confirm }}</button>
+            <button class="btn btn-primary" type="button" data-close-dialog="accepted">{{ $confirm }}</button>
         @endif
     </div>
 </dialog>
