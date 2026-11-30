@@ -6,8 +6,22 @@ document.addEventListener('click', (event) => {
             document.getElementById(trigger.dataset.openDialog).showModal();
         }
     }
-    event.target.closest('[data-close-dialog]')?.closest('dialog').close();
+    const closer = event.target.closest('[data-close-dialog]');
+    closer?.closest('dialog').close(closer.dataset.closeDialog);
 });
+
+export async function confirmAction(message, confirmLabel = 'Confirm') {
+    const dialog = document.getElementById('form-confirm');
+    dialog.querySelector('#form-confirm-description').textContent = message;
+    dialog.querySelector('[data-close-dialog="accepted"]').textContent =
+        confirmLabel;
+    dialog.returnValue = '';
+    dialog.showModal();
+    await new Promise((resolve) =>
+        dialog.addEventListener('close', resolve, { once: true }),
+    );
+    return dialog.returnValue === 'accepted';
+}
 
 document.addEventListener('submit', (event) => {
     const dialog = event.submitter?.closest('dialog');
