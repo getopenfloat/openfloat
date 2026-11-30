@@ -73,7 +73,8 @@
                 <div class="flex flex-wrap gap-3">
                     <button class="btn btn-primary" type="submit">Save draft</button>
                     @if ($draft && auth()->user()->can('publish', $draft))
-                        <button class="btn" type="submit" name="action" value="publish">Publish listing</button>
+                        <button class="btn" type="submit" name="action" value="publish"
+                            data-confirm="Publish this listing? It will be visible on the market.">Publish listing</button>
                     @endif
                     <a class="btn" href="{{ route('inventory') }}" data-confirm-discard>Back to inventory</a>
                 </div>
