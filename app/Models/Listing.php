@@ -62,6 +62,16 @@ class Listing extends Model
         return $this->title ?? $this->snapshot->observed_name ?? $this->snapshot->instance->variant->item->name;
     }
 
+    public function isAuction(): bool
+    {
+        return $this->kind === ListingKind::Auction;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->state === ListingState::Active && $this->deleted_at === null;
+    }
+
     public function currentPrice(): ?string
     {
         return $this->leadingBid?->amount ?? $this->price;
