@@ -6,6 +6,9 @@
     </div>
     <div class="flex min-w-0 flex-col gap-5 [grid-area:side]">
         @include('partials.listing-sidebar')
+        @if ($listing->isAuction())
+            @include('partials.listing-bids')
+        @endif
     </div>
     <div class="flex min-w-0 flex-col gap-5 [grid-area:info]">
         @include('partials.listing-info')
