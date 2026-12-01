@@ -2,6 +2,7 @@
     data-live-card data-listing-id="{{ $listing->id }}">
     <div class="flex min-w-0 flex-col gap-5 [grid-area:card]">
         <x-item-card :listing="$listing" detailed />
+        @include('partials.listing-sales')
     </div>
     <div class="flex min-w-0 flex-col gap-5 [grid-area:side]">
         @include('partials.listing-sidebar')

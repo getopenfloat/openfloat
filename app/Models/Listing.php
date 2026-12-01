@@ -82,6 +82,16 @@ class Listing extends Model
             ->get();
     }
 
+    public function recentSales(int $limit = 30): Collection
+    {
+        return Purchase::query()
+            ->whereRelation('listing.snapshot.instance', 'variant_id', $this->snapshot->instance->variant_id)
+            ->with('listing.snapshot.instance')
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+    }
+
     public function isAuction(): bool
     {
         return $this->kind === ListingKind::Auction;
