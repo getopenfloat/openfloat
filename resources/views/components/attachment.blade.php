@@ -6,7 +6,7 @@
     $opacity = 1 - ($attachment->wear ?? 0);
 @endphp
 
-<li class="pointer-events-auto">
+<li {{ $attributes->class('pointer-events-auto') }}>
     <x-remote-popover :url="route('variants.market', $attachment->variant)" :id="'attachment-' . $attachment->id" :label="$attachmentItem->name" :href="route('market', ['query' => $attachmentItem->name, 'fulltext' => 0])"
         trigger-class="block w-full rounded">
         <x-slot:trigger>

@@ -1,0 +1,12 @@
+<div class="grid items-start gap-5 [grid-template-areas:'card'_'side'_'info'] xl:grid-cols-[17rem_minmax(0,1fr)_20rem] xl:[grid-template-areas:'info_card_side']"
+    data-live-card data-listing-id="{{ $listing->id }}">
+    <div class="flex min-w-0 flex-col gap-5 [grid-area:card]">
+        <x-item-card :listing="$listing" detailed />
+    </div>
+    <div class="flex min-w-0 flex-col gap-5 [grid-area:side]">
+        @include('partials.listing-sidebar')
+    </div>
+    <div class="flex min-w-0 flex-col gap-5 [grid-area:info]">
+        @include('partials.listing-info')
+    </div>
+</div>
