@@ -15,6 +15,7 @@ import { initializeAdminTables } from './admin-tables';
 import { initializeAdminEdit } from './admin-edit';
 import { initializeMarketFilters } from './market-filters';
 import { initializeFormConfirm } from './form-confirm';
+import { initializePriceCharts } from './price-chart';
 
 initializeRemotePopovers();
 initializeMarketScroll();
@@ -23,3 +24,4 @@ initializeAdminTables();
 initializeAdminEdit();
 initializeMarketFilters();
 initializeFormConfirm();
+initializePriceCharts();
