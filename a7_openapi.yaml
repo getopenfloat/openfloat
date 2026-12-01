@@ -820,20 +820,28 @@ paths:
                 302Error:
                   description: 'Purchase rejected, for example not enough credit, price changed or already sold.'
                   value: '/listings/{id}'
-  /purchases:
+  /me/trades/{side}:
     get:
       operationId: R315
-      summary: 'R315: View purchases'
-      description: "Show the signed-in user's purchases and won auctions, with rating actions (UI16). Access: USR."
+      summary: 'R315: View trades'
+      description: "Show the signed-in user's trades with a summary of totals. side=bought lists purchases and won auctions, with rating actions (UI16); side=sold lists sales with the rating received. Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
+        - in: path
+          name: side
+          required: true
+          schema:
+            type: string
+            enum: [bought, sold]
         - $ref: '#/components/parameters/page'
       responses:
         '200':
-          description: 'Ok. Show the purchases.'
+          description: 'Ok. Show the trades for that side.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Unknown side or page.'
   /purchases/{purchase}/rating:
     parameters:
       - $ref: '#/components/parameters/purchaseId'
@@ -876,8 +884,8 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Rating saved. Redirect to the purchases.'
-                  value: '/purchases'
+                  description: 'Rating saved. Redirect to the trades as buyer.'
+                  value: '/me/trades/bought'
                 302Error:
                   description: 'Invalid score. Redirect back with errors.'
                   value: '/purchases/{id}/rating'

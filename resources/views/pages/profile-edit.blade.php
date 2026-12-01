@@ -71,4 +71,28 @@
             </div>
         </div>
     </form>
+
+    {{-- A separate form, so saving the profile never sends password fields (and the other way round). --}}
+    <form class="border-border mx-auto mt-12 max-w-xl scroll-mt-24 border-t pt-12" id="change-password" method="POST"
+        action="{{ route('profile.password') }}">
+        @csrf
+        @method('PATCH')
+
+        <h2 class="mb-2 text-2xl font-bold">Change password</h2>
+        <p class="text-foreground/60 mb-8">Enter your current password, then the new one twice. It can't be a password
+            you've used before. "Remember me" sign-ins on other devices will stop working.</p>
+
+        <div class="flex flex-col gap-6">
+            <x-form-field name="current_password" label="Current password" type="password" autocomplete="current-password"
+                required />
+            <x-form-field name="password" label="New password" type="password" autocomplete="new-password" minlength="8"
+                required />
+            <x-form-field name="password_confirmation" label="Confirm new password" type="password"
+                autocomplete="new-password" minlength="8" required />
+
+            <div>
+                <button class="btn btn-primary" type="submit">Change password</button>
+            </div>
+        </div>
+    </form>
 @endsection

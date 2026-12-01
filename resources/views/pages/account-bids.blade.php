@@ -6,11 +6,23 @@
 @section('title', 'My bids | OpenFloat')
 
 @section('content')
-    @include('partials.account-tabs')
-
     <h1 class="mb-3 text-3xl font-bold">My bids</h1>
     <p class="text-foreground-muted mb-6">Every auction you bid on, most recent bid first. Credit for a leading bid stays on
         hold until you are outbid or the auction ends.</p>
+
+    <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach ([
+            'Bids placed' => $stats['bids'],
+            'Auctions joined' => $stats['joined'],
+            'Auctions won' => $stats['won'],
+            'Win rate' => $stats['joined'] ? round(($stats['won'] / $stats['joined']) * 100) . '%' : 'No auctions yet',
+        ] as $label => $value)
+            <div class="border-border bg-card rounded-xl border p-4">
+                <p class="text-foreground-muted text-sm">{{ $label }}</p>
+                <p class="text-2xl font-semibold tabular-nums">{{ $value }}</p>
+            </div>
+        @endforeach
+    </div>
 
     <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         @forelse ($listings as $listing)

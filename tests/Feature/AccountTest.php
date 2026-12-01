@@ -30,22 +30,41 @@ class AccountTest extends TestCase
 
     public function test_guests_are_redirected_to_sign_in(): void
     {
-        foreach (['/account/bids', '/account/sales', '/account/stats', '/account/credit', '/account/password'] as $url) {
+        foreach (['/me/bids', '/me/trades/bought', '/me/trades/sold', '/me/credit'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
-        $this->post('/account/credit', ['amount' => 10])->assertRedirect('/login');
-        $this->patch('/account/password')->assertRedirect('/login');
+        $this->post('/me/credit', ['amount' => 10])->assertRedirect('/login');
+        $this->patch('/profile/password')->assertRedirect('/login');
     }
 
     public function test_every_account_page_loads(): void
     {
         $this->actingAs($this->ada());
 
-        $this->get('/account/bids')->assertOk()->assertSee('My bids');
-        $this->get('/account/sales')->assertOk()->assertSee('Sales');
-        $this->get('/account/stats')->assertOk()->assertSee('As a seller');
-        $this->get('/account/credit')->assertOk()->assertSee('Total balance');
-        $this->get('/account/password')->assertOk()->assertSee('Current password');
+        $this->get('/me/bids')->assertOk()->assertSee('My bids')->assertSee('Win rate');
+        $this->get('/me/trades/bought')->assertOk()->assertSee('Items bought')->assertSee('Credit spent');
+        $this->get('/me/trades/sold')->assertOk()->assertSee('Items sold')->assertSee('Average rating');
+        $this->get('/me/credit')->assertOk()->assertSee('Total balance');
+        $this->get('/profile')->assertOk()->assertSee('Change password')->assertSee('Current password');
+    }
+
+    public function test_trades_only_accept_buyer_or_seller_side(): void
+    {
+        $this->actingAs($this->ada());
+
+        $this->get('/me/trades')->assertRedirect('/me/trades/bought');
+        $this->get('/me/trades/other')->assertNotFound();
+    }
+
+    public function test_trades_show_the_other_person_in_each_trade(): void
+    {
+        $purchase = DB::table('purchase')->first();
+        $this->assertNotNull($purchase, 'The seed data should contain at least one purchase.');
+        $buyer = User::findOrFail($purchase->buyer_id);
+        $seller = User::findOrFail(DB::table('listing_owner')->where('listing_id', $purchase->listing_id)->value('seller_id'));
+
+        $this->actingAs($buyer)->get('/me/trades/bought')->assertOk()->assertSee('Seller:')->assertSee($seller->display_name);
+        $this->actingAs($seller)->get('/me/trades/sold')->assertOk()->assertSee('Buyer:')->assertSee($buyer->display_name);
     }
 
     public function test_top_up_adds_a_credit_movement(): void
@@ -53,8 +72,8 @@ class AccountTest extends TestCase
         $ada = $this->ada();
         $before = (float) $ada->creditMovements()->sum('amount');
 
-        $this->actingAs($ada)->post('/account/credit', ['amount' => '25.50'])
-            ->assertRedirect('/account/credit')
+        $this->actingAs($ada)->post('/me/credit', ['amount' => '25.50'])
+            ->assertRedirect('/me/credit')
             ->assertSessionHas('success');
 
         $this->assertEqualsWithDelta($before + 25.5, (float) $ada->creditMovements()->sum('amount'), 0.001);
@@ -67,8 +86,8 @@ class AccountTest extends TestCase
         $count = $ada->creditMovements()->count();
 
         foreach (['0', '-5', '1.234', 'abc', '10001'] as $amount) {
-            $this->actingAs($ada)->from('/account/credit')->post('/account/credit', ['amount' => $amount])
-                ->assertRedirect('/account/credit')
+            $this->actingAs($ada)->from('/me/credit')->post('/me/credit', ['amount' => $amount])
+                ->assertRedirect('/me/credit')
                 ->assertSessionHasErrors('amount');
         }
 
@@ -79,11 +98,11 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->from('/account/password')->patch('/account/password', [
+        $this->actingAs($ada)->from('/profile')->patch('/profile/password', [
             'current_password' => 'wrong-password',
             'password' => 'new-password-123',
             'password_confirmation' => 'new-password-123',
-        ])->assertRedirect('/account/password')->assertSessionHasErrors('current_password');
+        ])->assertRedirect('/profile#change-password')->assertSessionHasErrors('current_password');
 
         $this->assertTrue(Hash::check('openfloat', $ada->fresh()->password_hash));
     }
@@ -92,11 +111,11 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->patch('/account/password', [
+        $this->actingAs($ada)->patch('/profile/password', [
             'current_password' => 'openfloat',
             'password' => 'new-password-123',
             'password_confirmation' => 'new-password-123',
-        ])->assertRedirect('/account/password')->assertSessionHas('success');
+        ])->assertRedirect('/profile')->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('new-password-123', $ada->fresh()->password_hash));
     }
@@ -105,17 +124,17 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->from('/account/password')->patch('/account/password', [
+        $this->actingAs($ada)->from('/profile')->patch('/profile/password', [
             'current_password' => 'openfloat',
             'password' => 'openfloat',
             'password_confirmation' => 'openfloat',
-        ])->assertRedirect('/account/password')->assertSessionHasErrors(['password' => "You've used this password before. Please choose a new one."]);
+        ])->assertRedirect('/profile#change-password')->assertSessionHasErrors(['password' => "You've used this password before. Please choose a new one."]);
     }
 
     public function test_an_earlier_password_cannot_be_reused(): void
     {
         $ada = $this->ada();
-        $change = fn (string $current, string $new) => $this->actingAs($ada->fresh())->from('/account/password')->patch('/account/password', [
+        $change = fn (string $current, string $new) => $this->actingAs($ada->fresh())->from('/profile')->patch('/profile/password', [
             'current_password' => $current,
             'password' => $new,
             'password_confirmation' => $new,
