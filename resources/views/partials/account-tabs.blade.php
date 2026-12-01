@@ -8,6 +8,7 @@
         'account.sales' => 'Sales',
         'purchases.index' => 'Purchases',
         'account.credit' => 'Credit',
+        'account.stats' => 'Statistics',
     ];
 @endphp
 
