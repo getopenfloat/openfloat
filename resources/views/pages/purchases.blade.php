@@ -3,6 +3,8 @@
 @section('title', 'Purchases | OpenFloat')
 
 @section('content')
+    @include('partials.account-tabs')
+
     <h1 class="mb-3 text-3xl font-bold">Purchases</h1>
     <p class="text-foreground/60 mb-6">Items bought and auctions won after settlement. Your history stays here if you resell
         an item. You can rate the seller once for each purchase.</p>
