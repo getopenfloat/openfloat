@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
+use App\Models\Purchase;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Read-only pages of the account hub: my bids.
+// Read-only pages of the account hub: my bids and my sales.
 class AccountActivityController extends Controller
 {
     // One card per auction I bid on (not one per bid), latest activity first.
@@ -27,5 +28,23 @@ class AccountActivityController extends Controller
         abort_if($listings->currentPage() > $listings->lastPage(), 404);
 
         return view('pages.account-bids', compact('listings'));
+    }
+
+    // Purchases where I was the seller.
+    public function sales(Request $request): View
+    {
+        $sales = $this->salesOf($request->user()->id)
+            ->with(['buyer', 'rating', 'listing' => Listing::ITEM_RELATIONS])
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->paginate(12);
+
+        abort_if($sales->currentPage() > $sales->lastPage(), 404);
+
+        return view('pages.account-sales', compact('sales'));
+    }
+
+    private function salesOf(int $userId)
+    {
+        return Purchase::query()->whereRelation('listing.seller', 'user_account.id', $userId);
     }
 }

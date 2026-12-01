@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
     // M04: Account hub (bids, sales, credit, stats, password).
     Route::prefix('account')->name('account.')->group(function () {
         Route::get('/bids', [AccountActivityController::class, 'bids'])->name('bids');
+        Route::get('/sales', [AccountActivityController::class, 'sales'])->name('sales');
     });
 });
 
