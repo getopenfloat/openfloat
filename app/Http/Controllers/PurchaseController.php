@@ -12,18 +12,7 @@ use Illuminate\View\View;
 
 class PurchaseController extends Controller
 {
-    public function index(Request $request): View
-    {
-        $purchases = $request->user()->purchases()->with([
-            'rating',
-            'listing' => ['seller', ...Listing::ITEM_RELATIONS],
-        ])->orderByDesc('created_at')->orderByDesc('id')->paginate(12);
-
-        abort_if($purchases->currentPage() > $purchases->lastPage(), 404);
-
-        return view('pages.purchases', compact('purchases'));
-    }
-
+    // The purchases list itself is the "As buyer" tab of /me/trades (AccountActivityController@trades).
     public function rate(Request $request, int $purchase): View
     {
         Gate::authorize('activeAccount', User::class);
@@ -49,6 +38,6 @@ class PurchaseController extends Controller
             $purchase->rating()->create($data);
         });
 
-        return redirect()->route('purchases.index')->withSuccess('Your seller rating has been saved.');
+        return redirect()->route('account.trades', 'bought')->withSuccess('Your seller rating has been saved.');
     }
 }

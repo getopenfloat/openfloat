@@ -88,7 +88,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/listings/{listing}', [ListingController::class, 'withdraw'])->name('listings.withdraw');
     Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->name('listings.bid');
     Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->name('listings.buy');
-    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
     Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
     Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
     Route::get('/following', [FollowController::class, 'index'])->name('following');
@@ -97,18 +96,17 @@ Route::middleware('auth')->group(function () {
     // M04: User account.
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
 
-    // M04: Account hub (bids, sales, credit, stats, password).
-    Route::prefix('account')->name('account.')->group(function () {
+    // M04: My pages (trades as buyer or seller, bids, credit).
+    Route::prefix('me')->name('account.')->group(function () {
+        Route::redirect('/trades', '/me/trades/bought');
+        Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['bought', 'sold'])->name('trades');
         Route::get('/bids', [AccountActivityController::class, 'bids'])->name('bids');
-        Route::get('/sales', [AccountActivityController::class, 'sales'])->name('sales');
-        Route::get('/stats', [AccountActivityController::class, 'stats'])->name('stats');
         Route::get('/credit', [CreditController::class, 'index'])->name('credit');
         Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
-        Route::get('/password', [PasswordController::class, 'edit'])->name('password');
-        Route::patch('/password', [PasswordController::class, 'update'])->name('password.update');
     });
 });
 

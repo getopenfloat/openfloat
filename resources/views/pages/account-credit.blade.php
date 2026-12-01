@@ -5,8 +5,6 @@
 @section('title', 'Credit | OpenFloat')
 
 @section('content')
-    @include('partials.account-tabs')
-
     <h1 class="mb-3 text-3xl font-bold">Credit</h1>
     <p class="text-foreground-muted mb-6">Your balance and every credit movement. Movements can't be edited or deleted.</p>
 

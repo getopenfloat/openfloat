@@ -25,7 +25,7 @@
             </div>
             <div class="flex flex-wrap gap-3">
                 <button class="btn btn-primary" type="submit">Submit rating</button>
-                <a class="btn" href="{{ route('purchases.index') }}" data-confirm-discard>Back to purchases</a>
+                <a class="btn" href="{{ route('account.trades', 'bought') }}" data-confirm-discard>Back to trades</a>
             </div>
         </form>
     </div>
