@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
@@ -65,6 +66,14 @@ class User extends Authenticatable
     public function getAuthPasswordName(): string
     {
         return 'password_hash';
+    }
+
+    // True if this is the current password or one kept in password_history (filled by a trigger).
+    public function hasUsedPassword(string $password): bool
+    {
+        $hashes = DB::table('password_history')->where('user_id', $this->id)->pluck('password_hash')->push($this->password_hash);
+
+        return $hashes->contains(fn (?string $hash) => $hash !== null && Hash::check($password, $hash));
     }
 
     public function hasProfilePicture(): bool
