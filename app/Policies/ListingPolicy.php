@@ -49,6 +49,10 @@ class ListingPolicy
             return Response::deny();
         }
 
+        if ($listing->state !== ListingState::Active) {
+            return Response::deny('Only active listings can be reported.');
+        }
+
         return (string) $user->id === (string) $listing->seller?->id
             ? Response::deny('You cannot report your own listing.')
             : Response::allow();
