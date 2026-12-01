@@ -13,7 +13,7 @@
         ->limit(8)
         ->get();
     $unreadCount = auth()->user()->notifications()->whereNull('read_at')->count();
-    $snoozedUntil = auth()->user()->notificationSettings?->snoozed_until;
+    $snoozedUntil = auth()->user()->notificationSettings()->first()?->snoozed_until;
     $snoozed = $snoozedUntil?->isFuture() ?? false;
     // "Until I turn them back on" is stored as a date far in the future.
     $turnedOff = $snoozed && $snoozedUntil->isAfter(now()->addYear());
@@ -22,8 +22,8 @@
 <x-dropdown id="notifications-panel"
     class="w-full md:absolute md:right-0 md:top-full md:z-50 md:w-72 md:max-w-[calc(100vw-3rem)]" role="region"
     aria-labelledby="notifications-heading" tabindex="0">
-    <x-slot:trigger class="btn-ghost btn-square" data-notifications :data-read-url="route('notifications.read')" :data-csrf="csrf_token()"
-        :data-has-unread="$unreadCount > 0" :aria-label="'Notifications' . ($snoozed ? ', snoozed' : ($unreadCount ? ', ' . $unreadCount . ' unread' : ''))">
+    <x-slot:trigger class="btn-ghost btn-square" data-notifications :data-events-url="route('notifications.events')" :data-read-url="route('notifications.read')"
+        :data-csrf="csrf_token()" :data-has-unread="$unreadCount > 0" :aria-label="'Notifications' . ($snoozed ? ', snoozed' : ($unreadCount ? ', ' . $unreadCount . ' unread' : ''))">
         <span class="relative shrink-0" aria-hidden="true">
             <x-icons.bell class="size-5" :snoozed="$snoozed" />
             {{-- No dot while snoozed: the notifications wait until the snooze ends. --}}
@@ -36,7 +36,7 @@
     <div class="overflow-hidden rounded-lg">
         <h2 class="border-border border-b px-4 py-3 text-sm font-semibold" id="notifications-heading">Notifications
         </h2>
-        <ul class="divide-border max-h-80 divide-y overflow-y-auto">
+        <ul class="divide-border max-h-80 divide-y overflow-y-auto" data-notification-list>
             @forelse ($events as $event)
                 @php($listingId = $event->listing_id ?? $event->purchase?->listing_id)
                 <li class="hover:bg-foreground/5 relative px-4 py-3">
@@ -57,7 +57,8 @@
                 <li class="text-foreground/60 px-4 py-6 text-sm">No notifications yet.</li>
             @endforelse
         </ul>
-        <div class="border-border flex flex-wrap items-center gap-1 border-t px-4 py-2 text-xs">
+        <div class="border-border flex flex-wrap items-center gap-1 border-t px-4 py-2 text-xs"
+            data-notification-settings>
             @if ($snoozed)
                 <span class="text-foreground/60 mr-auto">
                     @if ($turnedOff)
