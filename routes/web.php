@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
+use App\Http\Controllers\CreditController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
@@ -102,6 +103,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('account')->name('account.')->group(function () {
         Route::get('/bids', [AccountActivityController::class, 'bids'])->name('bids');
         Route::get('/sales', [AccountActivityController::class, 'sales'])->name('sales');
+        Route::get('/credit', [CreditController::class, 'index'])->name('credit');
+        Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
     });
 });
 
