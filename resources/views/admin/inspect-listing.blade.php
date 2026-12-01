@@ -51,7 +51,7 @@
                 action="{{ route('admin.listings.stop', ['listing' => $listing, ...$filters]) }}">
                 @csrf
                 <x-form-field name="reason" label="Moderation reason" required />
-                <button class="btn bg-destructive text-destructive-foreground" type="submit">Stop listing</button>
+                <button class="btn btn-destructive" type="submit">Stop listing</button>
             </form>
         @endif
     </section>

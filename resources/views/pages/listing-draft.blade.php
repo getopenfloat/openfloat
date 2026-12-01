@@ -84,8 +84,7 @@
                     data-confirm="Delete this draft? This cannot be undone.">
                     @csrf
                     @method('DELETE')
-                    <button class="btn border-destructive/30 text-destructive hover:bg-destructive/10 border"
-                        type="submit">Delete draft</button>
+                    <button class="btn btn-destructive" type="submit">Delete draft</button>
                 </form>
             @endif
         </div>
