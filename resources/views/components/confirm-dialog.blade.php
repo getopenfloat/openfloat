@@ -19,8 +19,7 @@
     <div class="mt-5 flex flex-wrap justify-end gap-2">
         <button class="btn btn-secondary" type="button" data-close-dialog autofocus>Cancel</button>
         @if ($action)
-            <button class="btn bg-destructive text-destructive-foreground hover:bg-destructive/90" type="submit"
-                formaction="{{ $action }}"
+            <button class="btn btn-destructive" type="submit" formaction="{{ $action }}"
                 @if (!$reason) formnovalidate @endif>{{ $confirm }}</button>
         @else
             <button class="btn btn-primary" type="button" data-close-dialog="accepted">{{ $confirm }}</button>

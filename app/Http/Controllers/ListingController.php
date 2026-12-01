@@ -38,7 +38,7 @@ class ListingController extends Controller
     {
         Gate::authorize('view', $listing);
 
-        $listing->load(['seller', 'leadingBid', 'purchase.buyer', ...Listing::ITEM_RELATIONS])->loadCount(['bids', 'followers']);
+        $listing->load(Listing::DETAIL_RELATIONS)->loadCount(['bids', 'followers']);
 
         return view('pages.listing', compact('listing'));
     }
