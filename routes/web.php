@@ -26,6 +26,7 @@ use App\Http\Controllers\ListingTradeController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
@@ -106,6 +107,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/stats', [AccountActivityController::class, 'stats'])->name('stats');
         Route::get('/credit', [CreditController::class, 'index'])->name('credit');
         Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
+        Route::get('/password', [PasswordController::class, 'edit'])->name('password');
+        Route::patch('/password', [PasswordController::class, 'update'])->name('password.update');
     });
 });
 

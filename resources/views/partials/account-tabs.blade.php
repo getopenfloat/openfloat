@@ -9,6 +9,7 @@
         'purchases.index' => 'Purchases',
         'account.credit' => 'Credit',
         'account.stats' => 'Statistics',
+        'account.password' => 'Password',
     ];
 @endphp
 
