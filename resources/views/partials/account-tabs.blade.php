@@ -7,6 +7,7 @@
         'account.bids' => 'My bids',
         'account.sales' => 'Sales',
         'purchases.index' => 'Purchases',
+        'account.credit' => 'Credit',
     ];
 @endphp
 
