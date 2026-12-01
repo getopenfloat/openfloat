@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountActivityController;
 use App\Http\Controllers\Admin\CreateUserController;
 use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\InspectUserController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
+use App\Http\Controllers\CreditController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\ListingTradeController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
@@ -85,7 +88,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/listings/{listing}', [ListingController::class, 'withdraw'])->name('listings.withdraw');
     Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->name('listings.bid');
     Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->name('listings.buy');
-    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
     Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
     Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
     Route::get('/following', [FollowController::class, 'index'])->name('following');
@@ -94,8 +96,19 @@ Route::middleware('auth')->group(function () {
     // M04: User account.
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
+
+    // M04: My pages (trades = purchases, sales, bids or statistics; credit).
+    Route::prefix('me')->name('account.')->group(function () {
+        Route::redirect('/trades', '/me/trades/purchases');
+        Route::get('/trades/bids', [AccountActivityController::class, 'bids'])->name('bids');
+        Route::get('/trades/stats', [AccountActivityController::class, 'stats'])->name('stats');
+        Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['purchases', 'sales'])->name('trades');
+        Route::get('/credit', [CreditController::class, 'index'])->name('credit');
+        Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
+    });
 });
 
 // M05: Administration.
