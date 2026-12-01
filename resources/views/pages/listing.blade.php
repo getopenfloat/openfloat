@@ -7,43 +7,26 @@
         @include('partials.listing-breadcrumbs', ['listing' => $listing])
     </div>
 
-    <div class="mx-auto flex max-w-sm flex-col gap-4" data-live-listings data-context="details"
-        data-events-url="{{ route('listings.live.events') }}">
-        <div>
-            @include('partials.live-listing', ['listing' => $listing, 'linked' => false])
-            <p class="border-border bg-card text-foreground-muted rounded-xl border p-6" data-live-empty hidden>
-                This listing is no longer available.</p>
-        </div>
+    @error('trade')
+        <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
+    @enderror
+    @error('reason')
+        <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
+    @enderror
 
-        <div class="flex flex-col gap-4">
-            <div class="border-border bg-card rounded-xl border p-4">
-                <p class="text-foreground-muted text-xs">Seller</p>
-                <a class="font-semibold hover:underline"
-                    href="{{ route('profile.show', $listing->seller) }}">{{ $listing->seller->display_name }}</a>
-                @if ($listing->title && $listing->title !== $listing->snapshot->observed_name)
-                    <p class="text-foreground-muted mt-2 break-words text-sm">“{{ $listing->title }}”</p>
-                @endif
-            </div>
-
-            @canany(['update', 'withdraw'], $listing)
-                <div class="flex gap-2">
-                    @can('update', $listing)
-                        <a class="btn btn-secondary flex-1" href="{{ route('listings.edit', $listing) }}">Edit</a>
-                    @endcan
-                    @can('withdraw', $listing)
-                        <form class="flex-1" method="POST" action="{{ route('listings.withdraw', $listing) }}"
-                            data-confirm="Withdraw this listing? The item stays in your inventory.">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn border-destructive/30 text-destructive hover:bg-destructive/10 w-full border"
-                                type="submit">Withdraw</button>
-                        </form>
-                    @endcan
-                </div>
-            @endcanany
-
-            <p class="border-border text-foreground-muted rounded-xl border border-dashed p-4 text-sm">
-                Latest sales and similar listings: soon!</p>
-        </div>
+    <div data-live-listings data-context="details" data-events-url="{{ route('listings.live.events') }}">
+        @include('partials.listing-details', ['listing' => $listing])
+        <p class="border-border bg-card text-foreground-muted rounded-xl border p-6" data-live-empty hidden>
+            This listing is no longer available.</p>
     </div>
+
+    @can('report', $listing)
+        <form method="POST" action="{{ route('listings.report', $listing) }}">
+            @csrf
+            <x-confirm-dialog id="report-listing" title="Report this listing?" confirm="Send report" :action="route('listings.report', $listing)" reason
+                reasonLabel="What is wrong with it?">
+                An administrator will review your report. Please describe the problem.
+            </x-confirm-dialog>
+        </form>
+    @endcan
 @endsection

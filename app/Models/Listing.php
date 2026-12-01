@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ListingKind;
 use App\Enums\ListingState;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -25,6 +26,13 @@ class Listing extends Model
     public $timestamps = false;
 
     protected $fillable = ['kind', 'title', 'description', 'price', 'deadline'];
+
+    public const DETAIL_RELATIONS = [
+        'seller',
+        'leadingBid',
+        'purchase.buyer',
+        ...self::ITEM_RELATIONS,
+    ];
 
     public static function activeForMarket(): Builder
     {
@@ -60,6 +68,18 @@ class Listing extends Model
     public function displayTitle(): string
     {
         return $this->title ?? $this->snapshot->observed_name ?? $this->snapshot->instance->variant->item->name;
+    }
+
+    /** Other active listings of the same edition, cheapest first. */
+    public function similar(int $limit = 5): Collection
+    {
+        return static::activeForMarket()
+            ->whereRelation('snapshot.instance', 'variant_id', $this->snapshot->instance->variant_id)
+            ->whereKeyNot($this->id)
+            ->with(['snapshot.instance.variant.item', 'snapshot.attachments.variant.item'])
+            ->orderBy('current_price')
+            ->limit($limit)
+            ->get();
     }
 
     public function isAuction(): bool
