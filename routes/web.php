@@ -103,6 +103,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('account')->name('account.')->group(function () {
         Route::get('/bids', [AccountActivityController::class, 'bids'])->name('bids');
         Route::get('/sales', [AccountActivityController::class, 'sales'])->name('sales');
+        Route::get('/stats', [AccountActivityController::class, 'stats'])->name('stats');
         Route::get('/credit', [CreditController::class, 'index'])->name('credit');
         Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
     });
