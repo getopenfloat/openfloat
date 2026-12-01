@@ -100,4 +100,34 @@ class AccountTest extends TestCase
 
         $this->assertTrue(Hash::check('new-password-123', $ada->fresh()->password_hash));
     }
+
+    public function test_the_current_password_cannot_be_reused(): void
+    {
+        $ada = $this->ada();
+
+        $this->actingAs($ada)->from('/account/password')->patch('/account/password', [
+            'current_password' => 'openfloat',
+            'password' => 'openfloat',
+            'password_confirmation' => 'openfloat',
+        ])->assertRedirect('/account/password')->assertSessionHasErrors(['password' => "You've used this password before. Please choose a new one."]);
+    }
+
+    public function test_an_earlier_password_cannot_be_reused(): void
+    {
+        $ada = $this->ada();
+        $change = fn (string $current, string $new) => $this->actingAs($ada->fresh())->from('/account/password')->patch('/account/password', [
+            'current_password' => $current,
+            'password' => $new,
+            'password_confirmation' => $new,
+        ]);
+
+        // openfloat → second-password → third-password, then try to go back to each earlier one.
+        $change('openfloat', 'second-password')->assertSessionHas('success');
+        $change('second-password', 'third-password')->assertSessionHas('success');
+        $this->assertSame(2, DB::table('password_history')->where('user_id', $ada->id)->count());
+
+        $change('third-password', 'openfloat')->assertSessionHasErrors('password');
+        $change('third-password', 'second-password')->assertSessionHasErrors('password');
+        $this->assertTrue(Hash::check('third-password', $ada->fresh()->password_hash));
+    }
 }

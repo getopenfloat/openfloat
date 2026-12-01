@@ -10,8 +10,8 @@
         @method('PATCH')
 
         <h1 class="mb-2 text-3xl font-bold">Change password</h1>
-        <p class="text-foreground-muted mb-8">Enter your current password, then the new one twice. "Remember me" sign-ins on
-            other devices will stop working.</p>
+        <p class="text-foreground-muted mb-8">Enter your current password, then the new one twice. It can't be a password
+            you've used before. "Remember me" sign-ins on other devices will stop working.</p>
 
         <div class="flex flex-col gap-6">
             <x-form-field name="current_password" label="Current password" type="password" autocomplete="current-password"
