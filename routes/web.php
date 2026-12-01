@@ -100,11 +100,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
 
-    // M04: My pages (trades as buyer or seller, bids, credit).
+    // M04: My pages (trades = purchases, sales, bids or statistics; credit).
     Route::prefix('me')->name('account.')->group(function () {
-        Route::redirect('/trades', '/me/trades/bought');
-        Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['bought', 'sold'])->name('trades');
-        Route::get('/bids', [AccountActivityController::class, 'bids'])->name('bids');
+        Route::redirect('/trades', '/me/trades/purchases');
+        Route::get('/trades/bids', [AccountActivityController::class, 'bids'])->name('bids');
+        Route::get('/trades/stats', [AccountActivityController::class, 'stats'])->name('stats');
+        Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['purchases', 'sales'])->name('trades');
         Route::get('/credit', [CreditController::class, 'index'])->name('credit');
         Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
     });

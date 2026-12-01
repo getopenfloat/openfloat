@@ -30,7 +30,7 @@ class AccountTest extends TestCase
 
     public function test_guests_are_redirected_to_sign_in(): void
     {
-        foreach (['/me/bids', '/me/trades/bought', '/me/trades/sold', '/me/credit'] as $url) {
+        foreach (['/me/trades/bids', '/me/trades/purchases', '/me/trades/sales', '/me/trades/stats', '/me/credit'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
         $this->post('/me/credit', ['amount' => 10])->assertRedirect('/login');
@@ -41,18 +41,19 @@ class AccountTest extends TestCase
     {
         $this->actingAs($this->ada());
 
-        $this->get('/me/bids')->assertOk()->assertSee('My bids')->assertSee('Win rate');
-        $this->get('/me/trades/bought')->assertOk()->assertSee('Items bought')->assertSee('Credit spent');
-        $this->get('/me/trades/sold')->assertOk()->assertSee('Items sold')->assertSee('Average rating');
+        $this->get('/me/trades/bids')->assertOk()->assertSee('Trades')->assertSee('Every auction you bid on');
+        $this->get('/me/trades/purchases')->assertOk()->assertSeeInOrder(['Trades', 'Purchases', 'Sales', 'My bids', 'Statistics', 'Items you bought']);
+        $this->get('/me/trades/sales')->assertOk()->assertSee('Trades')->assertSee('Items you sold');
+        $this->get('/me/trades/stats')->assertOk()->assertSeeInOrder(['As a seller', 'Average rating', 'As a buyer', 'Credit spent']);
         $this->get('/me/credit')->assertOk()->assertSee('Total balance');
         $this->get('/profile')->assertOk()->assertSee('Change password')->assertSee('Current password');
     }
 
-    public function test_trades_only_accept_buyer_or_seller_side(): void
+    public function test_trades_only_accept_purchases_or_sales(): void
     {
         $this->actingAs($this->ada());
 
-        $this->get('/me/trades')->assertRedirect('/me/trades/bought');
+        $this->get('/me/trades')->assertRedirect('/me/trades/purchases');
         $this->get('/me/trades/other')->assertNotFound();
     }
 
@@ -63,8 +64,8 @@ class AccountTest extends TestCase
         $buyer = User::findOrFail($purchase->buyer_id);
         $seller = User::findOrFail(DB::table('listing_owner')->where('listing_id', $purchase->listing_id)->value('seller_id'));
 
-        $this->actingAs($buyer)->get('/me/trades/bought')->assertOk()->assertSee('Seller:')->assertSee($seller->display_name);
-        $this->actingAs($seller)->get('/me/trades/sold')->assertOk()->assertSee('Buyer:')->assertSee($buyer->display_name);
+        $this->actingAs($buyer)->get('/me/trades/purchases')->assertOk()->assertSee('Seller:')->assertSee($seller->display_name);
+        $this->actingAs($seller)->get('/me/trades/sales')->assertOk()->assertSee('Buyer:')->assertSee($buyer->display_name);
     }
 
     public function test_top_up_adds_a_credit_movement(): void

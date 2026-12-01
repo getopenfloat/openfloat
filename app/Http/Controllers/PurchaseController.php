@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class PurchaseController extends Controller
 {
-    // The purchases list itself is the "As buyer" tab of /me/trades (AccountActivityController@trades).
+    // The purchases list itself is the "Purchases" tab of /me/trades (AccountActivityController@trades).
     public function rate(Request $request, int $purchase): View
     {
         Gate::authorize('activeAccount', User::class);
@@ -38,6 +38,6 @@ class PurchaseController extends Controller
             $purchase->rating()->create($data);
         });
 
-        return redirect()->route('account.trades', 'bought')->withSuccess('Your seller rating has been saved.');
+        return redirect()->route('account.trades', 'purchases')->withSuccess('Your seller rating has been saved.');
     }
 }
