@@ -149,11 +149,9 @@
                                         <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('profile.show', auth()->user()) }}"
-                                                @if (request()->routeIs('profile.show') && auth()->user()->is(request()->route('user'))) aria-current="page" @endif>My
+                                                @if (request()->routeIs('profile.edit') ||
+                                                        (request()->routeIs('profile.show') && auth()->user()->is(request()->route('user')))) aria-current="page" @endif>My
                                                 profile</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('profile.edit') }}"
-                                                @if (request()->routeIs('profile.edit')) aria-current="page" @endif>Settings</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('inventory') }}"
                                                 @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
@@ -161,11 +159,8 @@
                                                 href="{{ route('listings.index') }}"
                                                 @if (request()->routeIs('listings.index')) aria-current="page" @endif>Listings</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('account.trades', 'bought') }}"
-                                                @if (request()->routeIs('account.trades', 'purchases.*')) aria-current="page" @endif>Trades</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('account.bids') }}"
-                                                @if (request()->routeIs('account.bids')) aria-current="page" @endif>My bids</a>
+                                                href="{{ route('account.trades', 'purchases') }}"
+                                                @if (request()->routeIs('account.trades', 'account.bids', 'account.stats', 'purchases.*')) aria-current="page" @endif>Trades</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('following') }}"
                                                 @if (request()->routeIs('following')) aria-current="page" @endif>Following</a>

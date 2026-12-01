@@ -4,29 +4,12 @@
 
 @section('content')
     @php
-        // One page for both sides of a purchase. The tabs are plain links to /me/trades/bought and /me/trades/sold.
-        $bought = $side === 'bought';
-        $tiles = $bought
-            ? [
-                ['Items bought', $stats['count'], false],
-                ['Credit spent', $stats['total'], true],
-                ['Auctions won', $stats['auctions_won'], false],
-            ]
-            : [
-                ['Items sold', $stats['count'], false],
-                ['Credit earned', $stats['total'], true],
-                [
-                    'Average rating',
-                    $stats['ratings']
-                        ? number_format($stats['rating'], 1) . ' / 5 (' . $stats['ratings'] . ')'
-                        : 'No ratings yet',
-                    false,
-                ],
-                ['Active listings', $stats['active_listings'], false],
-            ];
+        // One view for both sides of a purchase: /me/trades/purchases and /me/trades/sales.
+        $bought = $side === 'purchases';
     @endphp
 
-    <h1 class="mb-3 text-3xl font-bold">Trades</h1>
+    @include('partials.trades-tabs')
+
     <p class="text-foreground-muted mb-6">
         @if ($bought)
             Items you bought and auctions you won. Your history stays here if you resell an item. You can rate the seller
@@ -36,31 +19,6 @@
             settled.
         @endif
     </p>
-
-    <nav class="border-border mb-6 flex gap-1 border-b pb-2" aria-label="Trade side">
-        @foreach (['bought' => 'As buyer', 'sold' => 'As seller'] as $value => $label)
-            <a class="btn btn-ghost btn-sm" href="{{ route('account.trades', $value) }}"
-                @if ($side === $value) aria-current="page" @endif>{{ $label }}</a>
-        @endforeach
-    </nav>
-
-    <div @class([
-        'mb-8 grid gap-4 sm:grid-cols-2',
-        'lg:grid-cols-3' => $bought,
-        'lg:grid-cols-4' => !$bought,
-    ])>
-        @foreach ($tiles as [$label, $value, $isCredit])
-            <div class="border-border bg-card rounded-xl border p-4">
-                <p class="text-foreground-muted text-sm">{{ $label }}</p>
-                @if ($isCredit)
-                    <x-credit class="text-2xl font-semibold" :amount="$value" />
-                @else
-                    <p class="text-2xl font-semibold tabular-nums">{{ $value }}</p>
-                @endif
-            </div>
-        @endforeach
-    </div>
-
     <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         @forelse ($trades as $trade)
             @php
