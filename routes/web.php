@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountActivityController;
 use App\Http\Controllers\Admin\CreateUserController;
 use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\InspectUserController;
@@ -96,6 +97,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
+
+    // M04: Account hub (bids, sales, credit, stats, password).
+    Route::prefix('account')->name('account.')->group(function () {
+        Route::get('/bids', [AccountActivityController::class, 'bids'])->name('bids');
+    });
 });
 
 // M05: Administration.
