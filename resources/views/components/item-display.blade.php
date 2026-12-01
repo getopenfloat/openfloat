@@ -1,117 +1,21 @@
-@use('Illuminate\Support\Str')
-@use('App\Enums\SpecialVariant')
+@props(['instance', 'snapshot' => null, 'href' => null, 'description' => '', 'detailed' => false, 'title' => null])
 
-@props(['instance', 'snapshot' => null, 'href' => null, 'description' => ''])
+<article {{ $attributes->class('border-border bg-card min-w-0 rounded-xl border') }}>
+    <div class="flex flex-1 flex-col gap-3 p-4 text-sm">
+        <x-item.heading :instance="$instance" :snapshot="$snapshot" :href="$href" :detailed="$detailed" :title="$title">
+            @if ($detailed)
+                {{ $controls ?? '' }}
+            @endif
+        </x-item.heading>
 
-@php
-    $variant = $instance->variant;
-    $item = $variant->item;
-    $image = $variant->image ?: $item->image;
-    $name = $snapshot?->observed_name ?? $item->name;
-    $nameParts = explode(' | ', $name, 2);
-    $edition = $variant->edition === SpecialVariant::Normal ? null : $variant->edition->label();
-    $exteriorLabel = $instance->exterior()?->label();
-    $category = $item->category;
-    $categoryName = $category->name === 'Other' ? $category->parent?->name ?? $category->name : $category->name;
-    // Items without an exterior, such as stickers, use their rarity and category instead.
-    $subtitle = $exteriorLabel ?: trim(($item->rarity?->name ?? '') . ' ' . Str::singular($categoryName));
-    $inspectLink = trim($snapshot->inspect_link ?? '');
-    if (Str::startsWith($inspectLink, 'steam://')) {
-        $inspectLink = null;
-    }
-    $description = trim($description);
-@endphp
-
-<article {{ $attributes->class(['rounded-xl', 'min-w-0', 'bg-card', 'shadow']) }}>
-    <div class="flex flex-1 flex-col gap-2 px-4 py-5 text-sm">
-        <h2 class="-mb-1 truncate text-lg font-bold leading-5">
-            @if ($href)
-                <a class="hover:underline" href="{{ $href }}">
-            @endif
-            @isset($nameParts[1])
-                <span>{{ $nameParts[0] }} |</span>
-            @endisset
-            <span
-                @if ($item->rarity?->color) class="rarity-color" style="--rarity-color: {{ $item->rarity->color }};" @endif>{{ $nameParts[1] ?? $nameParts[0] }}</span>
-            @if ($href)
-                </a>
-            @endif
-        </h2>
-        <p>
-            @if ($edition)
-                <span
-                    @if ($variant->edition === SpecialVariant::StatTrak) class="text-orange-700 tooltip dark:text-orange-400" data-tip="This skin tracks its kills" @endif>{{ $edition }}</span>
-            @endif
-            @if ($subtitle)
-                <span class="text-foreground-muted">{{ $subtitle }}</span>
-            @endif
-        </p>
-        <div class="h-42 relative flex">
-            <a class="h-full w-full" @if ($href) href="{{ $href }}" @endif>
-                @if ($image)
-                    <img class="h-full w-full object-contain" src="{{ $image }}" alt="{{ $name }}"
-                        width="256" height="168" loading="lazy" decoding="async">
-                @else
-                    <span class="text-foreground-muted">No image available</span>
-                @endif
-            </a>
-            {{ $imageActions ?? '' }}
-            <div class="absolute bottom-1 right-0 flex flex-col gap-1">
-                @if ($description !== '')
-                    <div class="tooltip tooltip-end" data-tip="{{ $description }}">
-                        <button class="btn btn-ghost btn-xs btn-square" type="button" aria-label="Listing description">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M12 11v6M12 7h.01" />
-                            </svg>
-                        </button>
-                    </div>
-                @endif
-                @if ($inspectLink)
-                    <a class="btn btn-ghost btn-xs btn-square tooltip tooltip-end" href="{{ $inspectLink }}"
-                        target="_blank" rel="noopener noreferrer" aria-label="Inspect item" data-tip="Inspect item">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="10.5" cy="10.5" r="6.5" />
-                            <path d="m16 16 5 5" />
-                        </svg>
-                    </a>
-                @else
-                    <button class="btn btn-ghost btn-xs btn-square" type="button" disabled
-                        aria-label="Inspect unavailable">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="10.5" cy="10.5" r="6.5" />
-                            <path d="m16 16 5 5" />
-                        </svg>
-                    </button>
-                @endif
-            </div>
-            {{-- Attachments --}}
-            <div class="pointer-events-none absolute bottom-2 left-0 right-8 flex flex-col items-start">
-                <x-attachment-list :attachments="$snapshot?->attachments ?? collect()" />
-            </div>
-        </div>
+        <x-item.image :instance="$instance" :snapshot="$snapshot" :href="$href" :description="$description" :detailed="$detailed">
+            @unless ($detailed)
+                {{ $controls ?? '' }}
+            @endunless
+        </x-item.image>
 
         {{ $actions ?? '' }}
-
-        @if ($instance->float_value !== null)
-            <x-wear-bar class="tooltip" :float="$instance->float_value" :min="$item->min_float" :max="$item->max_float"
-                data-tip="Float range: {{ $item->min_float }} to {{ $item->max_float }}" />
-        @endif
-
-        @if ($instance->float_value !== null || $instance->pattern_seed !== null)
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                @if ($instance->float_value !== null)
-                    <span class="tooltip" data-tip="Float value">{{ $instance->float_value }}</span>
-                @endif
-                @if ($instance->pattern_seed !== null)
-                    <span class="tooltip" data-tip="Pattern seed">#{{ $instance->pattern_seed }}</span>
-                @endif
-            </div>
-        @endif
-
+        <x-item.wear :instance="$instance" />
         {{ $slot }}
     </div>
 </article>

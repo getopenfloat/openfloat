@@ -72,6 +72,16 @@ class Listing extends Model
         return $this->state === ListingState::Active && $this->deleted_at === null;
     }
 
+    public function isPending(): bool
+    {
+        return $this->isOpen() && $this->deadline?->isPast() === true;
+    }
+
+    public function isOwnedBy(?int $userId): bool
+    {
+        return $userId !== null && (string) $userId === (string) $this->snapshot->instance->user_id;
+    }
+
     public function currentPrice(): ?string
     {
         return $this->leadingBid?->amount ?? $this->price;
