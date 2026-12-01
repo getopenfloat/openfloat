@@ -17,7 +17,6 @@ class BidHistoryController extends Controller
         $bids = $listing->bids()
             ->with('bidder')
             ->orderByDesc('amount')
-            ->orderByDesc('id')
             ->simplePaginate(10);
 
         abort_if($bids->currentPage() > 1 && $bids->isEmpty(), 404);

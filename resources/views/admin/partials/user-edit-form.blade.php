@@ -28,8 +28,8 @@
                 <button class="btn btn-secondary" type="submit"
                     formaction="{{ route('admin.users.unblock', $params) }}" formnovalidate>Unblock user</button>
             @endif
-            <button class="btn bg-destructive text-destructive-foreground hover:bg-destructive/90" type="button"
-                data-open-dialog="delete-user-dialog" data-validate-field="reason">
+            <button class="btn btn-destructive" type="button" data-open-dialog="delete-user-dialog"
+                data-validate-field="reason">
                 Delete user
             </button>
         </div>
