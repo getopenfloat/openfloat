@@ -92,6 +92,11 @@ class Listing extends Model
             ->get();
     }
 
+    public function topBids(int $limit = 10): Collection
+    {
+        return $this->bids()->with('bidder')->orderByDesc('amount')->limit($limit)->get();
+    }
+
     public function isAuction(): bool
     {
         return $this->kind === ListingKind::Auction;
