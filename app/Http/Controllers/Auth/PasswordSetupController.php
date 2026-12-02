@@ -30,8 +30,7 @@ class PasswordSetupController extends Controller
         }
 
         $validator = Validator::make($request->isJson() ? $request->json()->all() : $request->post(), [
-            'password' => ['required', 'string', 'min:8'],
-            'confirm_password' => ['required', 'string', 'same:password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
         if ($validator->fails()) {
             return to_route('password.setup', $token)->withErrors($validator);

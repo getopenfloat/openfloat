@@ -1,9 +1,11 @@
+import { confirmAction } from './confirm-dialog';
+
 document.querySelectorAll('[data-unsaved-form]').forEach((form) => {
     const savedValues = JSON.parse(form.dataset.savedValues);
     const normalize = (value) => String(value ?? '').replace(/\r\n/g, '\n');
 
     form.querySelectorAll('[data-confirm-discard]').forEach((link) => {
-        link.addEventListener('click', (event) => {
+        link.addEventListener('click', async (event) => {
             const values = new FormData(form);
             const hasChanges =
                 Object.entries(savedValues).some(
@@ -14,13 +16,12 @@ document.querySelectorAll('[data-unsaved-form]').forEach((form) => {
                     (input) => input.files.length > 0,
                 );
 
-            if (
-                hasChanges &&
-                !window.confirm(
-                    'You have unsaved changes. Discard them and leave this page?',
-                )
-            ) {
-                event.preventDefault();
+            if (!hasChanges) return;
+            event.preventDefault();
+            const message =
+                'You have unsaved changes. Discard them and leave this page?';
+            if (await confirmAction(message, 'Discard')) {
+                window.location.href = link.href;
             }
         });
     });

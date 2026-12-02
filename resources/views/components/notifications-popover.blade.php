@@ -25,17 +25,7 @@
     <x-slot:trigger class="btn-ghost btn-square" data-notifications :data-read-url="route('notifications.read')" :data-csrf="csrf_token()"
         :data-has-unread="$unreadCount > 0" :aria-label="'Notifications' . ($snoozed ? ', snoozed' : ($unreadCount ? ', ' . $unreadCount . ' unread' : ''))">
         <span class="relative shrink-0" aria-hidden="true">
-            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                stroke-linecap="round" stroke-linejoin="round">
-                @if ($snoozed)
-                    <path d="M8.7 3A6 6 0 0 1 18 8c0 2.2.2 3.8.6 5" />
-                    <path d="M17 17H3c0-2 3-2 3-9 0-.6.1-1.2.3-1.7" />
-                    <path d="m2 2 20 20" />
-                @else
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                @endif
-                <path d="M10 21h4" />
-            </svg>
+            <x-icons.bell class="size-5" :snoozed="$snoozed" />
             {{-- No dot while snoozed: the notifications wait until the snooze ends. --}}
             @if ($unreadCount && !$snoozed)
                 <span class="bg-primary absolute -right-0.5 -top-0.5 size-2 rounded-full" data-unread-dot></span>

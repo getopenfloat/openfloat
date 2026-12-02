@@ -333,6 +333,176 @@ ORDER BY l.id, b.amount;
 SELECT delete_listing(4, (SELECT id FROM listing WHERE title = 'Withdrawn Candy Apple'));
 SELECT process_due_events();
 
+-- Sticker crafts and charms: up to 5 stickers, or 3 patches on the agent, plus one charm with its pattern.
+DO $$
+DECLARE r record; item bigint; created bigint; snap bigint; n integer;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+      -- seller, item, edition, kind, title, price, time left, stickers or patches, their wear, charm, charm pattern
+      (1, 'skin-91a429af4a60', 'normal', 'auction', 'Redline, Bish Bash Bosh craft', 140, '9 days',
+        ARRAY['sticker-31', 'sticker-32', 'sticker-33'], ARRAY[0, 0, 0]::numeric[], 'keychain-7', 412),
+      (2, 'skin-09205674e246', 'normal', 'fixed_price', 'AK-47 Asiimov, 4x Headhunter', 260, NULL,
+        ARRAY['sticker-108', 'sticker-108', 'sticker-108', 'sticker-108'], ARRAY[0, 0, 0, 0.12], NULL, NULL),
+      (3, 'skin-bb633c21fc25', 'normal', 'auction', 'AWP Asiimov, Flammable and Hot Wurst', 190, '18 days',
+        ARRAY['sticker-107', 'sticker-107', 'sticker-37'], ARRAY[0, 0.2, 0], 'keychain-16', 77),
+      (4, 'skin-8e45a15cf7f5', 'normal', 'fixed_price', 'Printstream, 5x Unicorn Holo', 310, NULL,
+        ARRAY['sticker-368', 'sticker-368', 'sticker-368', 'sticker-368', 'sticker-368'], ARRAY[0, 0, 0, 0, 0], 'keychain-11', 903),
+      (1, 'skin-32a30647e564', 'normal', 'fixed_price', 'Deagle Printstream, Lucky Cat and Lil'' Monster', 175, NULL,
+        ARRAY['sticker-279'], ARRAY[0.05], 'keychain-9', 150),
+      (2, 'skin-cf4c11689014', 'normal', 'auction', 'Kill Confirmed, Winged Defuser pair', 230, '6 days',
+        ARRAY['sticker-118', 'sticker-118'], ARRAY[0, 0], 'keychain-2', 35),
+      (3, 'skin-405f5570d1f6', 'normal', 'fixed_price', 'Nightwish, Kawaii Killer CT', 95, NULL,
+        ARRAY['sticker-180', 'sticker-180', 'sticker-180'], ARRAY[0.3, 0.3, 0.6], NULL, NULL),
+      (4, 'skin-7dc4b0b65850', 'normal', 'auction', 'The Traitor, Bomb Doge and Hot Howl', 60, '3 days',
+        ARRAY['sticker-104', 'sticker-104'], ARRAY[0, 0.5], 'keychain-7', 640),
+      (1, 'skin-99526dbb85e6', 'normal', 'fixed_price', 'Umbral Rabbit, 4x Howling Dawn', 85, NULL,
+        ARRAY['sticker-103', 'sticker-103', 'sticker-103', 'sticker-103'], ARRAY[0, 0, 0, 0], NULL, NULL),
+      (2, 'skin-405f5570d1f6', 'stattrak', 'auction', 'StatTrak Nightwish, full holo craft', 210, '25 days',
+        ARRAY['sticker-31', 'sticker-32', 'sticker-33', 'sticker-368', 'sticker-108'], ARRAY[0, 0, 0, 0, 0], 'keychain-11', 12),
+      (3, 'skin-42f5954907eb', 'normal', 'fixed_price', 'M4A1-S Nitro, budget craft', 24, NULL,
+        ARRAY['sticker-104', 'sticker-180'], ARRAY[0.4, 0.7], 'keychain-2', 500),
+      (4, 'skin-d229cfef01df', 'normal', 'fixed_price', 'Candy Apple with Lil'' Monster', 9, NULL,
+        ARRAY[]::text[], ARRAY[]::numeric[], 'keychain-9', 222),
+      (1, 'skin-47412dd518bb', 'normal', 'auction', 'MAC-10 Silver, Headhunter', 15, '2 days',
+        ARRAY['sticker-108'], ARRAY[0.25], NULL, NULL),
+      (2, 'skin-91a429af4a60', 'stattrak', 'fixed_price', 'StatTrak Redline, Crown and Flammable', 220, NULL,
+        ARRAY['sticker-37', 'sticker-107', 'sticker-107'], ARRAY[0, 0, 0], 'keychain-16', 808),
+      (3, 'agent-4732', 'normal', 'fixed_price', 'Number K, triple Crazy Banana', 45, NULL,
+        ARRAY['patch-4550', 'patch-4550', 'patch-4550'], ARRAY[NULL, NULL, NULL]::numeric[], NULL, NULL)
+    ) AS t (seller, code, edition, kind, title, price, time_left, attached, wears, charm, charm_seed)
+  LOOP
+    item := create_local_item(r.seller, (
+      SELECT v.id FROM item_variant v JOIN item i ON i.id = v.item_id
+      WHERE i.catalogue_code = r.code AND v.edition = r.edition::special_variant));
+    SELECT id INTO snap FROM item_snapshot WHERE instance_id = item AND sealed_at IS NULL;
+    n := COALESCE(array_length(r.attached, 1), 0);
+    -- Stickers and patches fill slots 0, 1, 2...; the charm goes after them in its own slot 0.
+    INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
+    SELECT snap, v.id, a.position - 1, a.position - 1, r.wears[a.position]
+    FROM unnest(r.attached) WITH ORDINALITY AS a (code, position)
+      JOIN item i ON i.catalogue_code = a.code
+      JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+    IF r.charm IS NOT NULL THEN
+      INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, pattern_seed)
+      SELECT snap, v.id, n, 0, r.charm_seed
+      FROM item_variant v JOIN item i ON i.id = v.item_id
+      WHERE i.catalogue_code = r.charm AND v.edition = 'normal';
+    END IF;
+    created := create_listing_draft(r.seller, item, r.kind::listing_kind, r.title, r.price,
+      clock_timestamp() + r.time_left::interval);
+    PERFORM publish_listing(r.seller, created);
+  END LOOP;
+END
+$$;
+
+INSERT INTO auction_follow (user_id, listing_id)
+SELECT f.user_id, l.id
+FROM (VALUES
+  (2, 'Redline, Bish Bash Bosh craft'), (3, 'Redline, Bish Bash Bosh craft'),
+  (1, 'AWP Asiimov, Flammable and Hot Wurst'), (4, 'Kill Confirmed, Winged Defuser pair'),
+  (3, 'StatTrak Nightwish, full holo craft')
+) AS f (user_id, title)
+JOIN listing l ON l.title = f.title;
+
+SELECT place_bid(b.bidder, l.id, b.amount)
+FROM (VALUES
+  (2, 'Redline, Bish Bash Bosh craft', 140), (3, 'Redline, Bish Bash Bosh craft', 155),
+  (4, 'AWP Asiimov, Flammable and Hot Wurst', 190),
+  (1, 'Kill Confirmed, Winged Defuser pair', 230), (4, 'Kill Confirmed, Winged Defuser pair', 245),
+  (3, 'StatTrak Nightwish, full holo craft', 210),
+  (2, 'The Traitor, Bomb Doge and Hot Howl', 65)
+) AS b (bidder, title, amount)
+JOIN listing l ON l.title = b.title
+ORDER BY l.id, b.amount;
+
+-- Months of daily sales of the popular editions, so the price history on the listing page has something to show.
+-- Each edition drifts around a base price; days without a sale are skipped. Weapons sometimes sell with stickers.
+-- The sales are completed now and moved into the past afterwards.
+CREATE TEMP TABLE sale_time (purchase_id bigint PRIMARY KEY, sold_at timestamptz NOT NULL);
+
+DO $$
+DECLARE
+  r record; vid bigint; day integer; k integer; slot integer; n integer;
+  seller bigint; buyer bigint; price numeric; item bigint; snap bigint; created bigint; sold bigint; name text; pick text;
+  stickers text[] := ARRAY['sticker-31', 'sticker-32', 'sticker-33', 'sticker-37', 'sticker-103', 'sticker-104',
+    'sticker-107', 'sticker-108', 'sticker-118', 'sticker-180', 'sticker-279', 'sticker-368'];
+BEGIN
+  PERFORM setseed(0.42);
+  FOR r IN
+    SELECT * FROM (VALUES
+      -- item, edition, base price, swing, chance of a sale per day, takes stickers
+      ('skin-91a429af4a60', 'normal', 55, 0.12, 0.95, true),
+      ('skin-91a429af4a60', 'stattrak', 138, 0.10, 0.5, true),
+      ('skin-8e45a15cf7f5', 'normal', 125, 0.10, 0.8, true),
+      ('skin-8e45a15cf7f5', 'stattrak', 245, 0.09, 0.45, true),
+      ('skin-32a30647e564', 'normal', 150, 0.11, 0.7, true),
+      ('skin-bb633c21fc25', 'normal', 85, 0.13, 0.8, true),
+      ('skin-09205674e246', 'normal', 85, 0.12, 0.6, true),
+      ('skin-09205674e246', 'stattrak', 175, 0.10, 0.35, true),
+      ('skin-cf4c11689014', 'normal', 200, 0.09, 0.5, true),
+      ('skin-405f5570d1f6', 'normal', 74, 0.12, 0.55, true),
+      ('skin-99526dbb85e6', 'stattrak', 130, 0.10, 0.4, true),
+      ('skin-7dc4b0b65850', 'normal', 38, 0.14, 0.6, true),
+      ('skin-c1ae7186f829', 'normal', 365, 0.08, 0.22, false),
+      ('skin-39fd4dd08be3', 'normal', 590, 0.07, 0.15, false),
+      ('skin-d466b1683b88', 'normal', 440, 0.07, 0.15, false),
+      ('crate-4846', 'normal', 0.32, 0.20, 0.9, false),
+      ('crate-4880', 'normal', 1.2, 0.15, 0.7, false),
+      ('sticker-103', 'normal', 11, 0.15, 0.5, false)
+    ) AS t (code, edition, base, swing, busy, craftable)
+  LOOP
+    SELECT v.id, i.name INTO vid, name FROM item_variant v JOIN item i ON i.id = v.item_id
+    WHERE i.catalogue_code = r.code AND v.edition = r.edition::special_variant;
+    FOR day IN REVERSE 119..0 LOOP
+      CONTINUE WHEN random() > r.busy;
+      FOR k IN 1..(1 + floor(random() * 2)::integer) LOOP
+        seller := 1 + floor(random() * 4)::integer;
+        buyer := (seller + floor(random() * 3)::integer) % 4 + 1;
+        price := r.base * (1 + r.swing * sin(day / 9.0 + r.base) + 0.0008 * (60 - day)) * (0.97 + random() * 0.06);
+        item := create_local_item(seller, vid);
+        n := 0;
+        IF r.craftable AND random() < 0.3 THEN
+          n := 1 + floor(random() * 5)::integer;
+          SELECT id INTO snap FROM item_snapshot WHERE instance_id = item AND sealed_at IS NULL;
+          FOR slot IN 0..n - 1 LOOP
+            pick := stickers[1 + floor(random() * array_length(stickers, 1))::integer];
+            INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear)
+            SELECT snap, v.id, slot, slot, CASE WHEN random() < 0.3 THEN round(random()::numeric * 0.5, 2) ELSE 0 END
+            FROM item_variant v JOIN item i ON i.id = v.item_id
+            WHERE i.catalogue_code = pick AND v.edition = 'normal';
+          END LOOP;
+          price := price * (1 + 0.04 * n);
+        END IF;
+        price := greatest(round(price, 2), 0.05);
+        created := create_listing_draft(seller, item, 'fixed_price', name, price);
+        PERFORM publish_listing(seller, created);
+        IF get_available_credit(buyer) < price THEN
+          INSERT INTO credit_movement (user_id, kind, amount) VALUES (buyer, 'top_up', 2000);
+        END IF;
+        sold := buy_listing(buyer, created, price);
+        INSERT INTO sale_time VALUES (sold, least(
+          date_trunc('day', now()) - make_interval(days => day)
+            + make_interval(hours => 8 + floor(random() * 15)::integer, mins => floor(random() * 60)::integer),
+          now() - interval '5 minutes'));
+      END LOOP;
+    END LOOP;
+  END LOOP;
+END
+$$;
+
+-- Purchases and their credit are immutable, so lift that for this one backdating.
+ALTER TABLE purchase DISABLE TRIGGER immutable_purchase;
+ALTER TABLE credit_movement DISABLE TRIGGER immutable_movement;
+UPDATE purchase p SET created_at = s.sold_at FROM sale_time s WHERE s.purchase_id = p.id;
+UPDATE credit_movement m SET created_at = s.sold_at FROM sale_time s WHERE s.purchase_id = m.purchase_id;
+ALTER TABLE credit_movement ENABLE TRIGGER immutable_movement;
+ALTER TABLE purchase ENABLE TRIGGER immutable_purchase;
+
+-- Keep the notification panels readable: these sales are history, not news.
+DELETE FROM notification WHERE event_id IN (
+  SELECT e.id FROM event e JOIN sale_time s ON s.purchase_id = e.purchase_id);
+
 -- Bruno reports Ada's Redline auction; Moderator dismisses report 1.
 INSERT INTO listing_report (reporter_id, listing_id, reason)
 VALUES (2, 1, 'Please check the sticker description.');

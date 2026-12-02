@@ -39,10 +39,7 @@
                     <label
                         class="btn btn-primary peer-focus-visible:outline-primary shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
                         for="picture">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4" />
-                        </svg>
+                        <x-icons.upload class="size-5" />
                         {{ $hasPicture ? 'Change picture' : 'Choose picture' }}
                     </label>
                     <span class="text-foreground/60 min-w-0 flex-1 break-all text-sm" data-picture-filename
@@ -68,6 +65,30 @@
             <div class="flex flex-wrap gap-3">
                 <button class="btn btn-primary" type="submit">Save changes</button>
                 <a class="btn" href="{{ route('profile.show', $user) }}" data-confirm-discard>Preview</a>
+            </div>
+        </div>
+    </form>
+
+    {{-- A separate form, so saving the profile never sends password fields (and the other way round). --}}
+    <form class="border-border mx-auto mt-12 max-w-xl scroll-mt-24 border-t pt-12" id="change-password" method="POST"
+        action="{{ route('profile.password') }}">
+        @csrf
+        @method('PATCH')
+
+        <h2 class="mb-2 text-2xl font-bold">Change password</h2>
+        <p class="text-foreground/60 mb-8">Enter your current password, then the new one twice. It can't be a password
+            you've used before. "Remember me" sign-ins on other devices will stop working.</p>
+
+        <div class="flex flex-col gap-6">
+            <x-form-field name="current_password" label="Current password" type="password" autocomplete="current-password"
+                required />
+            <x-form-field name="password" label="New password" type="password" autocomplete="new-password" minlength="8"
+                required />
+            <x-form-field name="password_confirmation" label="Confirm new password" type="password"
+                autocomplete="new-password" minlength="8" required />
+
+            <div>
+                <button class="btn btn-primary" type="submit">Change password</button>
             </div>
         </div>
     </form>

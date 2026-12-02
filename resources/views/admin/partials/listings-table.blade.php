@@ -71,8 +71,7 @@
                     @if ($active)
                         <form method="POST" action="{{ route('admin.listings.stop', $params) }}">
                             @csrf
-                            <button type="button"
-                                class="btn btn-sm bg-destructive text-destructive-foreground whitespace-nowrap"
+                            <button type="button" class="btn btn-sm btn-destructive whitespace-nowrap"
                                 data-open-dialog="stop-{{ $listing->id }}">Stop listing</button>
                             <x-confirm-dialog :id="'stop-' . $listing->id" :title="'Stop listing #' . $listing->id . '?'" confirm="Stop listing"
                                 :action="route('admin.listings.stop', $params)" reason>

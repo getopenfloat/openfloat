@@ -14,6 +14,11 @@
     @isset($trend)
         @php
             $direction = $trend['percentage'] <=> 0;
+            $trendIcon = match ($direction) {
+                1 => 'icons.trend-up',
+                -1 => 'icons.trend-down',
+                default => 'icons.arrow-right',
+            };
             $trendLabel =
                 ($direction > 0 ? '+' : ($direction < 0 ? '-' : '')) .
                 Format::percentage(abs($trend['percentage'])) .
@@ -25,20 +30,7 @@
             'text-destructive' => $direction < 0,
             'text-foreground/70' => $direction === 0,
         ])>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="size-4 shrink-0" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true">
-                @if ($direction > 0)
-                    <path d="M16 7h6v6" />
-                    <path d="m22 7-8.5 8.5-5-5L2 17" />
-                @elseif ($direction < 0)
-                    <path d="M16 17h6v-6" />
-                    <path d="m22 17-8.5-8.5-5 5L2 7" />
-                @else
-                    <path d="M18 8L22 12L18 16" />
-                    <path d="M2 12H22" />
-                @endif
-            </svg>
+            <x-dynamic-component :component="$trendIcon" class="size-4 shrink-0" />
             <span>{{ $trendLabel }}</span>
         </p>
     @endisset
