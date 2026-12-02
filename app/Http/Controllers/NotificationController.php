@@ -6,11 +6,42 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use PDO;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class NotificationController extends Controller
 {
+    private const PREFERENCES = [
+        'follow_bid' => 'New bid',
+        'follow_ending' => 'Auction ending soon',
+        'follow_ended' => 'Auction ended',
+        'follow_deleted' => 'Auction deleted',
+        'follow_stopped' => 'Auction stopped',
+        'follow_winner' => 'Winner announced',
+    ];
+
+    public function editSettings(Request $request): View
+    {
+        return view('pages.notification-settings', [
+            'settings' => $request->user()->notificationSettings,
+            'preferences' => self::PREFERENCES,
+        ]);
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $preferences = $request->validate(
+            array_fill_keys(array_keys(self::PREFERENCES), ['required', 'boolean']),
+            [],
+            self::PREFERENCES,
+        );
+
+        $request->user()->notificationSettings->update($preferences);
+
+        return redirect()->route('notifications.settings')->with('success', 'Your notification preferences have been saved.');
+    }
+
     public function events(Request $request): StreamedResponse
     {
         // Keep the background request from replacing the previous page URL.
