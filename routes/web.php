@@ -99,6 +99,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
+    Route::get('/notifications/settings', [NotificationController::class, 'editSettings'])->name('notifications.settings');
+    Route::patch('/notifications/settings', [NotificationController::class, 'updateSettings'])->name('notifications.settings.update');
     Route::get('/api/notifications/events', [NotificationController::class, 'events'])->name('notifications.events');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
