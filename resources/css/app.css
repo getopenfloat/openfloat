@@ -137,6 +137,15 @@
     .btn-secondary:not(:disabled):active {
         @apply bg-secondary-active;
     }
+    .btn-destructive {
+        @apply bg-destructive text-destructive-foreground;
+    }
+    .btn-destructive:not(:disabled):hover {
+        @apply bg-destructive/90;
+    }
+    .btn-destructive:not(:disabled):active {
+        @apply bg-destructive/80;
+    }
     .btn-ghost {
         @apply bg-transparent;
     }
@@ -249,6 +258,9 @@
     .tooltip[data-tip]:hover::after,
     .tooltip[data-tip]:focus-within::after {
         @apply opacity-100;
+    }
+    .tooltip-start[data-tip]::after {
+        @apply left-0 translate-x-0;
     }
     .tooltip-end[data-tip]::after {
         @apply right-0 left-auto translate-x-0;

@@ -15,6 +15,7 @@
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
         "blade-formatter": "1.44.6",
+        "chart.js": "^4.6.2",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
         "lefthook": "2.2.2",

@@ -1,0 +1,46 @@
+@use('Illuminate\Support\Str')
+
+@php
+    $sales = $listing->recentSales();
+    $points = $sales
+        ->reverse()
+        ->map(fn($sale) => ['t' => $sale->created_at->toIso8601String(), 'price' => (float) $sale->amount])
+        ->values();
+@endphp
+
+<x-panel title="Sales of this edition">
+    @if ($sales->isEmpty())
+        <p class="text-foreground-muted text-sm">No completed sales yet.</p>
+    @else
+        @if ($points->count() > 1)
+            <div class="mb-4 h-64">
+                <canvas data-price-chart data-points='@json($points)' role="img"
+                    aria-label="Sale price of this edition over time"></canvas>
+            </div>
+        @endif
+        <div class="max-h-72 overflow-y-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-card text-foreground-muted sticky top-0 text-xs">
+                    <tr>
+                        <th class="pb-2 font-medium">Sold</th>
+                        <th class="pb-2 font-medium">Price</th>
+                        <th class="pb-2 text-right font-medium">Float</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-border divide-y">
+                    @foreach ($sales as $sale)
+                        <tr>
+                            <td class="py-2">
+                                <a class="hover:underline" href="{{ route('listings.show', $sale->listing) }}"
+                                    title="{{ $sale->created_at->format('d M Y, H:i') }}">{{ $sale->created_at->diffForHumans() }}</a>
+                            </td>
+                            <td class="py-2 font-semibold"><x-credit :amount="$sale->amount" /></td>
+                            <td class="py-2 text-right tabular-nums">
+                                {{ Str::limit($sale->listing->snapshot->instance->float_value ?? '', 8, '') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</x-panel>

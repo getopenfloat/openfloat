@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ListingKind;
 use App\Enums\ListingState;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -25,6 +26,18 @@ class Listing extends Model
     public $timestamps = false;
 
     protected $fillable = ['kind', 'title', 'description', 'price', 'deadline'];
+
+    public const DETAIL_RELATIONS = [
+        'seller',
+        'leadingBid',
+        'purchase.buyer',
+        ...self::ITEM_RELATIONS,
+        'snapshot.instance.variant.item.collection',
+        'snapshot.instance.variant.item.enclosedSticker.rarity',
+        'snapshot.instance.variant.item.contents.item.rarity',
+        'snapshot.instance.variant.item.keys.rarity',
+        'snapshot.instance.variant.item.containers.rarity',
+    ];
 
     public static function activeForMarket(): Builder
     {
@@ -60,6 +73,53 @@ class Listing extends Model
     public function displayTitle(): string
     {
         return $this->title ?? $this->snapshot->observed_name ?? $this->snapshot->instance->variant->item->name;
+    }
+
+    /** Other active listings of the same edition, cheapest first. */
+    public function similar(int $limit = 5): Collection
+    {
+        return static::activeForMarket()
+            ->whereRelation('snapshot.instance', 'variant_id', $this->snapshot->instance->variant_id)
+            ->whereKeyNot($this->id)
+            ->with(['snapshot.instance.variant.item', 'snapshot.attachments.variant.item'])
+            ->orderBy('current_price')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function recentSales(int $limit = 30): Collection
+    {
+        return Purchase::query()
+            ->whereRelation('listing.snapshot.instance', 'variant_id', $this->snapshot->instance->variant_id)
+            ->with('listing.snapshot.instance')
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function topBids(int $limit = 10): Collection
+    {
+        return $this->bids()->with('bidder')->orderByDesc('amount')->limit($limit)->get();
+    }
+
+    public function isAuction(): bool
+    {
+        return $this->kind === ListingKind::Auction;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->state === ListingState::Active && $this->deleted_at === null;
+    }
+
+    public function isPending(): bool
+    {
+        return $this->isOpen() && $this->deadline?->isPast() === true;
+    }
+
+    public function isOwnedBy(?int $userId): bool
+    {
+        return $userId !== null && (string) $userId === (string) $this->snapshot->instance->user_id;
     }
 
     public function currentPrice(): ?string

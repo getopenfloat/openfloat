@@ -157,6 +157,12 @@ CREATE TABLE credit_movement (
   CHECK ((kind = 'top_up') = (purchase_id IS NULL)), CHECK ((kind = 'purchase_debit' AND amount < 0) OR (kind <> 'purchase_debit' AND amount > 0))
 );
 
+-- Hashes of passwords a user has replaced, so they cannot go back to one.
+CREATE TABLE password_history (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id bigint NOT NULL REFERENCES user_account ON DELETE CASCADE, password_hash nonempty NOT NULL,
+  replaced_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Moderation, events and notifications.
 CREATE TABLE event (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, reference nonempty NOT NULL UNIQUE, kind notification_kind NOT NULL, summary nonempty NOT NULL,
@@ -345,6 +351,23 @@ CREATE TRIGGER account_settings AFTER INSERT ON user_account
 
 CREATE TRIGGER prevent_settings_delete BEFORE DELETE ON notification_settings
   FOR EACH ROW EXECUTE FUNCTION reject_change ();
+
+-- Every password change keeps the old hash. Closing an account clears the password, so its history goes too.
+CREATE FUNCTION record_password_history () RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.password_hash IS NULL THEN
+    DELETE FROM password_history WHERE user_id = NEW.id;
+  ELSIF OLD.password_hash IS NOT NULL THEN
+    INSERT INTO password_history (user_id, password_hash) VALUES (OLD.id, OLD.password_hash);
+  END IF;
+  RETURN NEW;
+END
+$$;
+
+CREATE TRIGGER password_history_update AFTER UPDATE OF password_hash ON user_account
+  FOR EACH ROW WHEN (OLD.password_hash IS DISTINCT FROM NEW.password_hash) EXECUTE FUNCTION record_password_history ();
+
+CREATE INDEX password_history_user ON password_history (user_id);
 
 -- No loops in the category tree.
 CREATE FUNCTION check_category () RETURNS TRIGGER LANGUAGE plpgsql AS $$

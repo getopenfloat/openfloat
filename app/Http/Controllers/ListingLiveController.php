@@ -70,21 +70,16 @@ class ListingLiveController extends Controller
         $listings = Listing::query()
             ->whereKey($ids)
             ->where('state', '!=', ListingState::Draft)
-            ->with([
-                'leadingBid',
-                'purchase.buyer',
-                'snapshot.instance.variant.item.rarity',
-                'snapshot.instance.variant.item.category.parent',
-                'snapshot.attachments.variant.item.category',
-            ])
+            ->with($linked ? ['leadingBid', 'purchase.buyer', ...Listing::ITEM_RELATIONS] : Listing::DETAIL_RELATIONS)
             ->withCount(['bids', 'followers'])
             ->get()
             ->keyBy('id');
 
+        $view = $linked ? 'partials.live-listing' : 'partials.listing-details';
         $cards = [];
         foreach ($ids as $id) {
             $listing = $listings->get($id);
-            $cards[$id] = $listing ? view('partials.live-listing', compact('listing', 'linked'))->render() : null;
+            $cards[$id] = $listing ? view($view, compact('listing', 'linked'))->render() : null;
         }
         echo 'data: '.json_encode($cards, JSON_FORCE_OBJECT)."\n\n";
         $this->flush();

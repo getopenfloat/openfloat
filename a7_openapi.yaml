@@ -199,13 +199,13 @@ paths:
                   type: string
                   format: password
                   minLength: 8
-                confirm_password:
+                password_confirmation:
                   type: string
                   format: password
                   description: Must match the password.
               required:
                 - password
-                - confirm_password
+                - password_confirmation
       responses:
         '302':
           description: 'Redirect after processing the new password.'
@@ -820,20 +820,28 @@ paths:
                 302Error:
                   description: 'Purchase rejected, for example not enough credit, price changed or already sold.'
                   value: '/listings/{id}'
-  /purchases:
+  /me/trades/{side}:
     get:
       operationId: R315
-      summary: 'R315: View purchases'
-      description: "Show the signed-in user's purchases and won auctions, with rating actions (UI16). Access: USR."
+      summary: 'R315: View trades'
+      description: "Show the signed-in user's trades. side=purchases lists purchases and won auctions, with rating actions (UI16); side=sales lists sales with the rating received. A bar switches between the two. Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
+        - in: path
+          name: side
+          required: true
+          schema:
+            type: string
+            enum: [purchases, sales]
         - $ref: '#/components/parameters/page'
       responses:
         '200':
-          description: 'Ok. Show the purchases.'
+          description: 'Ok. Show the trades for that side.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Unknown side or page.'
   /purchases/{purchase}/rating:
     parameters:
       - $ref: '#/components/parameters/purchaseId'
@@ -877,7 +885,7 @@ paths:
               examples:
                 302Success:
                   description: 'Rating saved. Redirect to the purchases.'
-                  value: '/purchases'
+                  value: '/me/trades/purchases'
                 302Error:
                   description: 'Invalid score. Redirect back with errors.'
                   value: '/purchases/{id}/rating'

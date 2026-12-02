@@ -17,8 +17,9 @@ export function updateCountdowns() {
             .join(':');
         countdown.textContent = days > 0 ? `${days}d ${clock}` : clock;
 
+        // So that similar-listing cards dont disable the main listing's controls, they're passive!
         const card = countdown.closest('[data-live-card]');
-        if (!card || remaining > 0) return;
+        if (!card || remaining > 0 || 'passive' in countdown.dataset) return;
         // It HAS finished, now:
         card.querySelectorAll('[data-listing-action]').forEach((action) => {
             action.hidden = true;

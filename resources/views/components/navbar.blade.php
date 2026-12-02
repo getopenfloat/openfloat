@@ -23,14 +23,8 @@
 
         <button class="group/toggle btn btn-ghost btn-sm btn-square ml-auto md:hidden" type="button"
             aria-expanded="false" aria-controls="navbar-menu" aria-label="Open menu" data-navbar-toggle>
-            <svg class="h-5 w-5 group-aria-expanded/toggle:hidden" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-            <svg class="hidden h-5 w-5 group-aria-expanded/toggle:block" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <x-icons.menu class="h-5 w-5 group-aria-expanded/toggle:hidden" />
+            <x-icons.close class="hidden h-5 w-5 group-aria-expanded/toggle:block" />
         </button>
 
         <div id="navbar-menu" class="navbar-menu md:flex md:flex-1" data-navbar-menu>
@@ -121,6 +115,8 @@
                                                     </ul>
                                                 @endif
                                             </div>
+                                            <a class="text-primary block p-3 text-center font-medium hover:underline"
+                                                href="{{ route('account.credit') }}">Top up and history</a>
                                         </div>
                                     </div>
                                 </div>
@@ -140,7 +136,7 @@
                                             </span>
                                         @endif
                                         <span class="md:hidden">Account</span>
-                                        <x-chevron class="size-3" stroke-width="1.75" />
+                                        <x-icons.chevron class="size-3" stroke-width="1.75" />
                                     </button>
                                     <div class="w-full pt-2 md:absolute md:right-0 md:top-full md:z-50 md:w-48"
                                         id="account-panel" data-dropdown-panel hidden>
@@ -148,7 +144,8 @@
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('profile.show', auth()->user()) }}"
                                                 @if (request()->routeIs('profile.edit') ||
-                                                        (request()->routeIs('profile.show') && auth()->user()->is(request()->route('user')))) aria-current="page" @endif>My profile</a>
+                                                        (request()->routeIs('profile.show') && auth()->user()->is(request()->route('user')))) aria-current="page" @endif>My
+                                                profile</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('inventory') }}"
                                                 @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
@@ -156,11 +153,14 @@
                                                 href="{{ route('listings.index') }}"
                                                 @if (request()->routeIs('listings.index')) aria-current="page" @endif>Listings</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('purchases.index') }}"
-                                                @if (request()->routeIs('purchases.*')) aria-current="page" @endif>Purchases</a>
+                                                href="{{ route('account.trades', 'purchases') }}"
+                                                @if (request()->routeIs('account.trades', 'account.bids', 'account.stats', 'purchases.*')) aria-current="page" @endif>Trades</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('following') }}"
                                                 @if (request()->routeIs('following')) aria-current="page" @endif>Following</a>
+                                            <a class="btn btn-ghost btn-sm w-full justify-start"
+                                                href="{{ route('account.credit') }}"
+                                                @if (request()->routeIs('account.credit')) aria-current="page" @endif>Credit</a>
                                             <x-theme-toggle menu />
                                             <form class="border-border mt-1 border-t pt-1" method="POST"
                                                 action="{{ route('logout') }}">
