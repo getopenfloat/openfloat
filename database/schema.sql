@@ -960,6 +960,16 @@ CREATE TRIGGER listing_feed_bid AFTER INSERT ON bid
 CREATE TRIGGER listing_feed_follow AFTER INSERT OR DELETE ON auction_follow
   FOR EACH ROW EXECUTE FUNCTION notify_listing_feed ();
 
+CREATE OR REPLACE FUNCTION notify_notification_feed () RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_notify ('openfloat_notification_changed', NEW.recipient_id::text);
+  RETURN NULL;
+END
+$$;
+
+CREATE OR REPLACE TRIGGER notification_feed_change AFTER INSERT OR UPDATE OF read_at ON notification
+  FOR EACH ROW EXECUTE FUNCTION notify_notification_feed ();
+
 -- Indexes IDX01 to IDX04 (see A6).
 CREATE INDEX listing_deadline_idx ON listing (deadline, id)
 WHERE kind = 'auction' AND state = 'active';
