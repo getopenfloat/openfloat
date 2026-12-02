@@ -59,6 +59,6 @@ class CreateUserController extends Controller
 
         return $setupUrl === null
             ? to_route('admin.users.show', $user)
-            : response()->view('admin.user-setup-link', compact('user', 'setupUrl'), 200, ['Cache-Control' => 'no-store']);
+            : response()->view('admin.user-setup-link', compact('user', 'setupUrl'), 200, ['Cache-Control' => 'no-cache, no-store']);
     }
 }

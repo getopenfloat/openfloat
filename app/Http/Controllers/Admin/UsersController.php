@@ -88,6 +88,6 @@ class UsersController extends Controller
         $view = $request->ajax() ? 'admin.partials.users-table' : 'admin.users';
 
         return response()->view($view, compact('users', 'filters'))
-            ->header('Vary', 'X-Requested-With');
+            ->header('Cache-Control', 'no-cache, no-store');
     }
 }
