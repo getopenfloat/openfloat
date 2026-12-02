@@ -23,6 +23,7 @@ class NotificationTest extends TestCase
 
     public function test_guests_are_redirected_to_sign_in(): void
     {
+        $this->get('/api/notifications/events')->assertRedirect('/login');
         $this->post('/notifications/read')->assertRedirect('/login');
         $this->post('/notifications/snooze', ['hours' => 1])->assertRedirect('/login');
     }
