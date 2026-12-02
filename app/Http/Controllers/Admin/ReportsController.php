@@ -37,7 +37,7 @@ class ReportsController extends Controller
         $view = $request->ajax() ? 'admin.partials.reports-table' : 'admin.reports';
 
         return response()->view($view, compact('reports', 'state', 'listParams'))
-            ->header('Vary', 'X-Requested-With');
+            ->header('Cache-Control', 'no-cache, no-store');
     }
 
     public function show(Request $request, ListingReport $report): View

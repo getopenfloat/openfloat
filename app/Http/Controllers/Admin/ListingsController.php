@@ -73,7 +73,7 @@ class ListingsController extends Controller
         $view = $request->ajax() ? 'admin.partials.listings-table' : 'admin.listings';
 
         return response()->view($view, ['listings' => $listings, 'filters' => $filters, 'deadlines' => self::DEADLINES])
-            ->header('Vary', 'X-Requested-With');
+            ->header('Cache-Control', 'no-cache, no-store');
     }
 
     public function show(Request $request, Listing $listing): View
