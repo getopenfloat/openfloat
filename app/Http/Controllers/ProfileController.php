@@ -7,8 +7,11 @@ use App\Models\SellerRating;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -56,6 +59,39 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profile.show', $user)->withSuccess('Your profile has been saved.');
+    }
+
+    // Close your own account. close_account() (schema.sql) does the work: it stops your active listings and the
+    // auctions you lead, wipes your personal details and keeps the account as "Deleted user" so old trades still make sense.
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        Gate::authorize('delete', $user);
+
+        try {
+            // Own error bag, so a wrong password here doesn't also show up in the "Change password" form.
+            $request->validateWithBag('deleteAccount', [
+                'current_password' => ['required', 'string', 'current_password'],
+            ]);
+        } catch (ValidationException $e) {
+            throw $e->redirectTo(route('profile.edit').'#delete-account');
+        }
+
+        $oldPicture = $user->picture;
+
+        DB::transaction(fn () => DB::select('select close_account(?)', [$user->id]));
+
+        // The database cleared remember_token, so refresh first: otherwise logout() would write a new one back.
+        $user->refresh();
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if (str_starts_with($oldPicture ?? '', '/storage/profile-pictures/'.$user->id.'/')) {
+            Storage::disk('public')->deleteDirectory('profile-pictures/'.$user->id);
+        }
+
+        return redirect()->route('landing')->withSuccess('Your account has been deleted.');
     }
 
     public function show(User $user): View

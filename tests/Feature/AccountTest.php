@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AccountState;
 use App\Enums\MovementKind;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -149,5 +150,68 @@ class AccountTest extends TestCase
         $change('third-password', 'openfloat')->assertSessionHasErrors('password');
         $change('third-password', 'second-password')->assertSessionHasErrors('password');
         $this->assertTrue(Hash::check('third-password', $ada->fresh()->password_hash));
+    }
+
+    public function test_guests_cannot_delete_an_account(): void
+    {
+        $this->delete('/profile', ['current_password' => 'openfloat'])->assertRedirect('/login');
+    }
+
+    public function test_deleting_the_account_needs_the_current_password(): void
+    {
+        $ada = $this->ada();
+
+        $this->actingAs($ada)->from('/profile')->delete('/profile', ['current_password' => 'wrong-password'])
+            ->assertRedirect('/profile#delete-account')
+            ->assertSessionHasErrorsIn('deleteAccount', 'current_password');
+
+        $this->assertSame(AccountState::Active, $ada->fresh()->state);
+        $this->assertAuthenticated();
+    }
+
+    public function test_users_can_delete_their_own_account(): void
+    {
+        $ada = $this->ada();
+
+        $this->actingAs($ada)->delete('/profile', ['current_password' => 'openfloat'])
+            ->assertRedirect('/')
+            ->assertSessionHas('success', 'Your account has been deleted.');
+
+        $this->assertGuest();
+        $closed = $ada->fresh();
+        $this->assertSame(AccountState::Closed, $closed->state);
+        $this->assertSame('Deleted user', $closed->display_name);
+        $this->assertNull($closed->email);
+        $this->assertNull($closed->password_hash);
+        $this->assertNull($closed->remember_token);
+        $this->assertSame(0, DB::table('listing_owner')
+            ->join('listing', 'listing.id', '=', 'listing_owner.listing_id')
+            ->where('listing_owner.seller_id', $ada->id)->where('listing.state', 'active')->count());
+
+        // The closed account can't sign in again.
+        $this->post('/login', ['email' => 'ada@example.com', 'password' => 'openfloat']);
+        $this->assertGuest();
+    }
+
+    public function test_other_sessions_of_a_closed_account_are_signed_out(): void
+    {
+        $ada = $this->ada();
+        $this->actingAs($ada)->get('/me/credit')->assertOk();
+
+        // Closed from another device (or by an admin) while this session is still open.
+        DB::select('select close_account(?)', [$ada->id]);
+        $ada->refresh(); // A real request reloads the user from the database; actingAs() keeps this same object.
+
+        $this->get('/me/credit')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_blocked_accounts_cannot_delete_themselves(): void
+    {
+        $ada = $this->ada();
+        DB::table('user_account')->where('id', $ada->id)->update(['state' => 'blocked']);
+
+        $this->actingAs($ada->fresh())->delete('/profile', ['current_password' => 'openfloat'])->assertForbidden();
+        $this->assertSame(AccountState::Blocked, $ada->fresh()->state);
     }
 }
