@@ -30,7 +30,6 @@ class ListingsController extends Controller
             'query' => ['nullable', 'string', 'max:250'],
             'kind' => ['nullable', Rule::enum(ListingKind::class)],
             'state' => ['nullable', Rule::enum(ListingState::class)],
-            'market' => ['nullable', Rule::in(['on', 'off'])],
             'ends_in' => ['nullable', Rule::in(array_keys(self::DEADLINES))],
         ]);
         if ($validator->fails()) {
