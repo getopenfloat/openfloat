@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/images/logo-full-dark.svg">
-    <img src="public/images/logo-full.png" alt="OpenFloat" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-full-dark.png">
+    <img src="assets/logo-full.png" alt="OpenFloat" width="400">
   </picture>
 </p>
 
 <h3 align="center">An open-source marketplace for Counter-Strike 2 items.</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development">
+  <img src="https://img.shields.io/badge/status-in%20development-orange" alt="Status: in development">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
   <a href="https://github.com/getopenfloat/openfloat/stargazers"><img src="https://img.shields.io/github/stars/getopenfloat/openfloat" alt="GitHub stars"></a>
   <br>
@@ -33,7 +33,15 @@
 
 ## Status
 
-OpenFloat is in early development. The marketplace is not live yet, and these features are planned. Star the repo to follow along.
+OpenFloat is in active development and not live yet. Star the repo to follow along.
+
+Working today:
+
+- **Market:** search, filters by float, paint seed and exterior, live listing updates and price history.
+- **Trading:** auctions with deadline extensions, fixed-price sales and a test credit wallet.
+- **Inventory:** add items from the CS2 catalogue and list them for sale. Listings show stickers and charms.
+- **Account:** follows, notifications, seller ratings, and trade history with statistics.
+- **Moderation:** an admin area for users, listings and reports.
 
 ## Team
 
