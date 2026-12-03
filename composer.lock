@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b3d599ab70eaa23030a9445adeea80dc",
+    "content-hash": "fb9bdf7e206c140231aaebec9acc315c",
     "packages": [
         {
             "name": "brick/math",
@@ -6646,6 +6646,57 @@
                 }
             ],
             "time": "2026-10-25T16:26:19+00:00"
+        },
+        {
+            "name": "vlydev/cs2-masked-inspect",
+            "version": "v1.1.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/vlydev/cs2-masked-inspect-php.git",
+                "reference": "94a087018b7fc0f3f58c759defa799504642a493"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/vlydev/cs2-masked-inspect-php/zipball/94a087018b7fc0f3f58c759defa799504642a493",
+                "reference": "94a087018b7fc0f3f58c759defa799504642a493",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5 || ^11.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "VlyDev\\Steam\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "VlyDev",
+                    "email": "vladdnepr1989@gmail.com",
+                    "homepage": "https://github.com/vlydev"
+                }
+            ],
+            "description": "Encode and decode CS2 masked inspect links",
+            "keywords": [
+                "cs2",
+                "csgo",
+                "inspect",
+                "protobuf",
+                "steam"
+            ],
+            "support": {
+                "issues": "https://github.com/vlydev/cs2-masked-inspect-php/issues",
+                "source": "https://github.com/vlydev/cs2-masked-inspect-php/tree/v1.1.6"
+            },
+            "time": "2026-11-12T13:11:04+00:00"
         },
         {
             "name": "voku/portable-ascii",
