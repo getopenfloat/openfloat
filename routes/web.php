@@ -31,6 +31,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Facades\Socialite;
 
 Route::patterns([
     'instance' => '[0-9]+',
@@ -146,4 +147,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/reports/{report}/review', [AdminReportsController::class, 'review'])->whereNumber('report')->name('reports.review');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
     });
+});
+
+Route::get('/auth/steam/redirect', function () {
+    return Socialite::driver('steam')->redirect();
+});
+
+Route::get('/auth/steam/callback', function () {
+    $steamUser = Socialite::driver('steam')->user();
+
+    return response()->json([
+        'id' => $steamUser->getId(),
+        'nickname' => $steamUser->getNickname(),
+        'name' => $steamUser->getName(),
+        'avatar' => $steamUser->getAvatar(),
+    ]);
 });
