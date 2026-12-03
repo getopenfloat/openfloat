@@ -37,7 +37,7 @@ CREATE TABLE user_account (
 
 CREATE TABLE steam_connection (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id bigint NOT NULL UNIQUE REFERENCES user_account, steam_identity text NOT NULL UNIQUE CHECK (steam_identity ~ '^[0-9]{17}$'), connected_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  auto_refresh boolean NOT NULL DEFAULT FALSE, last_synced_at timestamptz, sync_result refresh_result, sync_detail nonempty, CHECK (last_synced_at >= connected_at)
+  last_synced_at timestamptz, sync_result refresh_result, sync_detail nonempty, CHECK (last_synced_at >= connected_at)
 );
 
 CREATE TABLE administrator (

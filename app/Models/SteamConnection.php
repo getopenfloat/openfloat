@@ -12,7 +12,7 @@ class SteamConnection extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['steam_identity', 'auto_refresh'];
+    protected $fillable = ['steam_identity'];
 
     protected $hidden = ['steam_identity'];
 
@@ -20,7 +20,6 @@ class SteamConnection extends Model
     {
         return [
             'sync_result' => RefreshResult::class,
-            'auto_refresh' => 'boolean',
             'connected_at' => 'datetime',
             'last_synced_at' => 'datetime',
         ];
