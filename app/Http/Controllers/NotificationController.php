@@ -55,7 +55,7 @@ class NotificationController extends Controller
 
             try {
                 $this->sendPopover();
-                $endsAt = microtime(true) + 60;
+                $endsAt = microtime(true) + ListingLiveController::streamSeconds();
 
                 while (! connection_aborted() && microtime(true) < $endsAt) {
                     $notification = $pdo->pgsqlGetNotify(PDO::FETCH_ASSOC, 1000);

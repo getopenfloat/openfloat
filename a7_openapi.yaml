@@ -1007,6 +1007,43 @@ paths:
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
+    delete:
+      operationId: R406
+      summary: 'R406: Delete account action'
+      description: "Close the signed-in user's account after confirming their password. Stops their active listings and the auctions they lead, removes their personal data and keeps their trades as 'Deleted user'. Signs them out. Access: OWN."
+      tags:
+        - 'M04: User Account'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  format: password
+              required:
+                - current_password
+      responses:
+        '302':
+          description: 'Redirect after processing the account deletion.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account closed and signed out. Redirect to the landing page.'
+                  value: '/'
+                302Error:
+                  description: 'Wrong or missing password. Redirect to the profile editor with errors.'
+                  value: '/profile#delete-account'
+                302Guest:
+                  description: 'Not signed in. Redirect to the login form.'
+                  value: '/login'
+        '403':
+          description: 'Forbidden. The account is not active.'
 
   /notifications/read:
     post:
