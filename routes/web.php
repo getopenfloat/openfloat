@@ -30,8 +30,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\SteamConnectionController;
 use Illuminate\Support\Facades\Route;
-use Laravel\Socialite\Facades\Socialite;
 
 Route::patterns([
     'instance' => '[0-9]+',
@@ -79,6 +79,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/inventory', InventoryController::class)->name('inventory');
     Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
     Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
+    Route::controller(SteamConnectionController::class)->prefix('inventory/steam')->name('steam.')->group(function () {
+        Route::get('/', 'redirect')->name('redirect');
+        Route::get('/callback', 'callback')->name('callback');
+        Route::delete('/', 'destroy')->name('destroy');
+    });
     Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->name('listing-drafts.create');
     Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->name('listing-drafts.store');
     Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->name('listing-drafts.edit');
@@ -148,19 +153,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/reports/{report}/review', [AdminReportsController::class, 'review'])->whereNumber('report')->name('reports.review');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
     });
-});
-
-Route::get('/auth/steam/redirect', function () {
-    return Socialite::driver('steam')->redirect();
-});
-
-Route::get('/auth/steam/callback', function () {
-    $steamUser = Socialite::driver('steam')->user();
-
-    return response()->json([
-        'id' => $steamUser->getId(),
-        'nickname' => $steamUser->getNickname(),
-        'name' => $steamUser->getName(),
-        'avatar' => $steamUser->getAvatar(),
-    ]);
 });

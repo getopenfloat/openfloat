@@ -12,7 +12,8 @@
         "php": "^8.3",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
-        "socialiteproviders/steam": "^4.6"
+        "socialiteproviders/steam": "^4.6",
+        "vlydev/cs2-masked-inspect": "^1.1"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.8",
