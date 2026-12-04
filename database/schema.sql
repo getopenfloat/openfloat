@@ -518,8 +518,8 @@ BEGIN
   ORDER BY p.depth
   LIMIT 1;
   -- Can it fit?
-  IF slots IS NULL OR NEW.slot >= slots THEN
-    RAISE EXCEPTION 'Invalid attachment or slot';
+  IF slots IS NULL THEN
+    RAISE EXCEPTION 'Invalid attachment';
   END IF;
   IF (
     SELECT count(*) FROM attachment a

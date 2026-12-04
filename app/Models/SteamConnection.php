@@ -12,7 +12,7 @@ class SteamConnection extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['steam_identity'];
+    protected $fillable = ['steam_identity', 'sync_result', 'sync_detail', 'last_synced_at'];
 
     protected $hidden = ['steam_identity'];
 

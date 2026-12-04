@@ -21,7 +21,7 @@ return [
     'steam' => [
         'client_id' => null,
         'client_secret' => env('STEAM_CLIENT_SECRET'),
-        'redirect' => env('STEAM_REDIRECT_URI'),
+        'redirect' => '/inventory/steam/callback',
         'allowed_hosts' => [
             parse_url(env('APP_URL'), PHP_URL_HOST),
         ],
