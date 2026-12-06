@@ -17,13 +17,29 @@ class ListingTradeController extends Controller
         $data = $request->validate(['amount' => $this->money()]);
 
         try {
-            DB::transaction(fn () => DB::select('SELECT place_bid(?, ?, ?)', [$request->user()->id, $listing->id, $data['amount']]));
+            DB::transaction(fn () => DB::select('SELECT place_bid(?, ?, ?)', [$request->user()->id, $listing->id, $data['amount']]), 3);
         } catch (QueryException $e) {
             return $this->rejected($listing, $e);
         }
 
+        return redirect()->route('listings.show', $listing)->with('success', 'Bid placed.');
+    }
+
+    public function automaticBid(Request $request, Listing $listing): RedirectResponse
+    {
+        Gate::authorize('bid', $listing);
+        $limit = $request->boolean('disable')
+            ? null
+            : $request->validate(['maximum_amount' => $this->money()])['maximum_amount'];
+
+        try {
+            DB::transaction(fn () => DB::select('SELECT set_automatic_bid_limit(?, ?, ?)', [$request->user()->id, $listing->id, $limit]), 3);
+        } catch (QueryException $e) {
+            return $this->rejected($listing, $e, 'maximum_amount')->withInput($request->only('maximum_amount'));
+        }
+
         return redirect()->route('listings.show', $listing)
-            ->with('success', "Bid placed. {$data['amount']} of your credit is held until you are outbid or the auction ends.");
+            ->with('success', $limit === null ? 'Automatic bidding turned off.' : 'Automatic bid limit saved.');
     }
 
     public function buy(Request $request, Listing $listing): RedirectResponse
@@ -47,7 +63,7 @@ class ListingTradeController extends Controller
     }
 
     // P0001 is a rule the database raised on purpose btw
-    private function rejected(Listing $listing, QueryException $e): RedirectResponse
+    private function rejected(Listing $listing, QueryException $e, string $field = 'trade'): RedirectResponse
     {
         if (($e->errorInfo[0] ?? null) !== 'P0001') {
             throw $e;
@@ -55,6 +71,6 @@ class ListingTradeController extends Controller
 
         $message = str($e->errorInfo[2])->before("\n")->after('ERROR:')->trim()->toString();
 
-        return redirect()->route('listings.show', $listing)->withErrors(['trade' => $message]);
+        return redirect()->route('listings.show', $listing)->withErrors([$field => $message]);
     }
 }

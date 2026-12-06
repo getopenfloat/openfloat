@@ -94,6 +94,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/listings/{listing}', [ListingController::class, 'update'])->name('listings.update');
     Route::delete('/listings/{listing}', [ListingController::class, 'withdraw'])->name('listings.withdraw');
     Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->name('listings.bid');
+    Route::patch('/listings/{listing}/automatic-bid', [ListingTradeController::class, 'automaticBid'])->name('listings.automatic-bid');
     Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->name('listings.buy');
     Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
     Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');

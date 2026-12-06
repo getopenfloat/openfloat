@@ -133,7 +133,13 @@ CREATE TABLE listing_search (
 
 CREATE TABLE bid (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, listing_id bigint NOT NULL REFERENCES listing, bidder_id bigint NOT NULL REFERENCES user_account, amount credit NOT NULL CHECK (amount > 0),
-  placed_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (listing_id, amount)
+  placed_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, automatic boolean NOT NULL DEFAULT FALSE, UNIQUE (listing_id, amount)
+);
+
+CREATE TABLE automatic_bid_limit (
+  listing_id bigint REFERENCES listing ON DELETE CASCADE, bidder_id bigint REFERENCES user_account ON DELETE CASCADE,
+  maximum_amount credit NOT NULL CHECK (maximum_amount > 0), set_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY (listing_id, bidder_id)
 );
 
 CREATE TABLE auction_follow (
@@ -717,15 +723,21 @@ BEGIN
   END IF;
   -- Check the current leader and minimum bid.
   SELECT * INTO top_bid FROM leading_bid WHERE listing_id = sale.id;
-  IF top_bid.bidder_id = NEW.bidder_id THEN
+  IF top_bid.bidder_id = NEW.bidder_id AND NOT NEW.automatic THEN
     RAISE EXCEPTION 'Leading bidder cannot bid again';
   END IF;
   IF NEW.amount < COALESCE(top_bid.amount + 1, sale.price) THEN
     RAISE EXCEPTION 'Bid is below the minimum';
   END IF;
   -- Credit held by your other leading bids doesn't count.
-  IF get_available_credit (NEW.bidder_id) < NEW.amount THEN
+  IF get_available_credit (NEW.bidder_id, sale.id) < NEW.amount THEN
     RAISE EXCEPTION 'Insufficient available credit';
+  END IF;
+  IF NEW.automatic AND NOT EXISTS (
+    SELECT 1 FROM automatic_bid_limit
+    WHERE listing_id = NEW.listing_id AND bidder_id = NEW.bidder_id AND maximum_amount >= NEW.amount
+  ) THEN
+    RAISE EXCEPTION 'Bid exceeds the automatic bid limit';
   END IF;
   NEW.placed_at := clock_timestamp();
   RETURN NEW;
@@ -1157,10 +1169,91 @@ BEGIN
 END
 $$;
 
--- TRAN16. Place a bid.
-CREATE FUNCTION place_bid (actor bigint, target bigint, value credit) RETURNS bigint LANGUAGE sql AS $$
+-- Lock the auction and each possible bidder's credit before resolving competing bids.
+CREATE FUNCTION lock_auction_for_bidding (actor bigint, target bigint) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM 1 FROM listing WHERE id = target FOR UPDATE;
+  PERFORM 1 FROM user_account
+  WHERE id = actor
+    OR id = (SELECT seller_id FROM listing_owner WHERE listing_id = target)
+    OR id IN (SELECT bidder_id FROM automatic_bid_limit WHERE listing_id = target)
+  ORDER BY id
+  FOR UPDATE;
+END
+$$;
+
+-- Turn the two best affordable limits into at most one real bid.
+CREATE FUNCTION resolve_automatic_bid (target bigint) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE leader bid; minimum numeric; winner bigint; maximum numeric; runner_up numeric;
+BEGIN
+  SELECT * INTO leader FROM leading_bid WHERE listing_id = target;
+  SELECT COALESCE(leader.amount + 1, price) INTO minimum FROM listing WHERE id = target;
+
+  SELECT bidder_id, affordable,
+    lead(affordable) OVER (ORDER BY affordable DESC, set_at, bidder_id)
+  INTO winner, maximum, runner_up
+  FROM (
+    SELECT limits.bidder_id, limits.set_at,
+      LEAST(limits.maximum_amount, get_available_credit (limits.bidder_id, target)) AS affordable
+    FROM automatic_bid_limit limits
+    JOIN user_account u ON u.id = limits.bidder_id
+    WHERE limits.listing_id = target AND u.state = 'active'
+  ) candidates
+  WHERE affordable >= minimum
+  ORDER BY affordable DESC, set_at, bidder_id
+  LIMIT 1;
+
+  IF winner IS NULL OR (winner = leader.bidder_id AND runner_up IS NULL) THEN
+    RETURN;
+  END IF;
+  INSERT INTO bid (listing_id, bidder_id, amount, automatic)
+  VALUES (target, winner, LEAST(maximum, COALESCE(runner_up + 1, minimum)), TRUE);
+END
+$$;
+
+CREATE FUNCTION set_automatic_bid_limit (actor bigint, target bigint, value credit) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE sale listing; leader bid; seller bigint;
+BEGIN
+  PERFORM lock_auction_for_bidding (actor, target);
+  SELECT * INTO sale FROM listing WHERE id = target;
+  SELECT seller_id INTO seller FROM listing_owner WHERE listing_id = target;
+  PERFORM require_active_account (actor);
+  IF sale.id IS NULL OR sale.kind <> 'auction' OR sale.state <> 'active' OR sale.deadline <= clock_timestamp()
+    OR sale.deleted_at IS NOT NULL OR seller = actor THEN
+    RAISE EXCEPTION 'Auction is not accepting bids';
+  END IF;
+  IF value IS NULL THEN
+    DELETE FROM automatic_bid_limit WHERE listing_id = target AND bidder_id = actor;
+    RETURN;
+  END IF;
+  PERFORM require_active_account (seller);
+  SELECT * INTO leader FROM leading_bid WHERE listing_id = target;
+  IF value < (CASE WHEN leader.bidder_id = actor THEN leader.amount ELSE COALESCE(leader.amount + 1, sale.price) END) THEN
+    RAISE EXCEPTION 'Automatic bid limit is below the minimum';
+  END IF;
+  IF value > get_available_credit (actor, target) THEN
+    RAISE EXCEPTION 'Insufficient available credit for this automatic bid limit';
+  END IF;
+
+  INSERT INTO automatic_bid_limit AS limits (listing_id, bidder_id, maximum_amount)
+  VALUES (target, actor, value)
+  ON CONFLICT (listing_id, bidder_id) DO UPDATE
+    SET maximum_amount = EXCLUDED.maximum_amount, set_at = EXCLUDED.set_at
+    WHERE limits.maximum_amount <> EXCLUDED.maximum_amount;
+  PERFORM resolve_automatic_bid (target);
+END
+$$;
+
+-- TRAN16. Place a manual bid and apply any automatic response in the same transaction.
+CREATE FUNCTION place_bid (actor bigint, target bigint, value credit) RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE result bigint;
+BEGIN
+  PERFORM lock_auction_for_bidding (actor, target);
   INSERT INTO bid (listing_id, bidder_id, amount) VALUES (target, actor, value)
-  RETURNING id
+  RETURNING id INTO result;
+  PERFORM resolve_automatic_bid (target);
+  RETURN result;
+END
 $$;
 
 -- TRAN17. Buy at the asking price.
@@ -1253,6 +1346,7 @@ BEGIN
   DELETE FROM steam_connection WHERE user_id = target;
   DELETE FROM notification WHERE recipient_id = target;
   DELETE FROM auction_follow WHERE user_id = target;
+  DELETE FROM automatic_bid_limit WHERE bidder_id = target;
   -- Wipe anything that could identify them and take their items off the market.
   UPDATE item_snapshot
   SET inspect_link = NULL, custom_name = NULL

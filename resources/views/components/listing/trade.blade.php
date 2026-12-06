@@ -29,10 +29,34 @@
         <label class="text-sm font-medium" for="bid-amount">Your bid</label>
         <div class="flex gap-2">
             <input class="input min-w-0 flex-1" id="bid-amount" name="amount" type="number" step="0.01"
-                min="{{ $minimumBid }}" value="{{ $minimumBid }}" required data-bid-input>
+                min="{{ $minimumBid }}" value="{{ $minimumBid }}" required>
             <button class="btn btn-primary" type="submit" data-listing-action>Place bid</button>
         </div>
         <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="auth()->user()->credit()['available']" /></p>
+    </form>
+@endif
+
+@if ($canTrade && $isAuction)
+    @php($bidLimit = $listing->automaticBidLimit(auth()->id()))
+    <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.automatic-bid', $listing) }}">
+        @csrf
+        @method('PATCH')
+        <x-form-field name="maximum_amount" label="Automatic bid limit (credits)" type="number" step="0.01"
+            :min="$isWinning ? $leading->amount : $minimumBid" :value="old('maximum_amount', $bidLimit)" aria-describedby="automatic-bid-help" required />
+        <p class="text-foreground-muted text-xs" id="automatic-bid-help">Saving can place a bid immediately. Your limit
+            is private. Automatic bids use your available credit at the time.</p>
+        @if ($bidLimit !== null)
+            <p class="text-xs">Your limit: <x-credit :amount="$bidLimit" /> ·
+                {{ $isWinning ? 'you lead at ' . $leading->amount : 'you are not leading' }}</p>
+        @endif
+        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="auth()->user()->credit()['available']" /></p>
+        <div class="flex flex-wrap gap-2">
+            <button class="btn btn-secondary btn-sm" type="submit" data-listing-action>Save bid limit</button>
+            @if ($bidLimit !== null)
+                <button class="btn btn-ghost btn-sm" type="submit" name="disable" value="1" formnovalidate
+                    data-listing-action>Turn off</button>
+            @endif
+        </div>
     </form>
 @endif
 
