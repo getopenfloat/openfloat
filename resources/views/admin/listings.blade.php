@@ -10,7 +10,6 @@
             'All types',
             collect(ListingKind::cases())->mapWithKeys(fn($kind) => [$kind->value => $kind->label()]),
         ],
-        'market' => ['Market availability', 'Any availability', ['on' => 'On market', 'off' => 'Off market']],
         'state' => [
             'State',
             'All states',

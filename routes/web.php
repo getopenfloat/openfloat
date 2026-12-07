@@ -137,7 +137,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', AdminUsersController::class)->name('users');
         Route::get('/users/create', [CreateUserController::class, 'create'])->name('users.create');
         Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
-        Route::get('/users/{user}/setup-link', [CreateUserController::class, 'showSetupLink'])->whereNumber('user')->name('users.setup-link');
+        Route::post('/users/{user}/reinvite', [CreateUserController::class, 'reinvite'])->whereNumber('user')->name('users.reinvite');
+        Route::post('/users/{user}/cancel-invitation', [InspectUserController::class, 'cancelInvitation'])->whereNumber('user')->name('users.cancel-invitation');
         Route::get('/users/{user}', [InspectUserController::class, 'show'])->whereNumber('user')->name('users.show');
         Route::get('/users/{user}/edit', [InspectUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
         Route::patch('/users/{user}', [InspectUserController::class, 'update'])->whereNumber('user')->name('users.update');

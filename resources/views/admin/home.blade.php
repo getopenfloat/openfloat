@@ -8,7 +8,7 @@
     <h1 class="text-2xl font-semibold">Welcome Back, <span class="text-primary">{{ Auth::user()->name }}</span>!</h1>
     <section class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Marketplace statistics">
         <x-admin.card label="Total users" :value="$totalUsers" :trend="$userCountTrend" />
-        <x-admin.card label="Total user balance" :value="$totalBalance" compact suffix="$" />
+        <x-admin.card label="Total user balance" :value="$totalBalance" compact credit />
         <x-admin.card label="Active listings" :value="$activeListings" />
         <x-admin.card label="Pending reports" :value="$pendingReportsCount" />
     </section>

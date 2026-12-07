@@ -30,7 +30,6 @@ class ListingsController extends Controller
             'query' => ['nullable', 'string', 'max:250'],
             'kind' => ['nullable', Rule::enum(ListingKind::class)],
             'state' => ['nullable', Rule::enum(ListingState::class)],
-            'market' => ['nullable', Rule::in(['on', 'off'])],
             'ends_in' => ['nullable', Rule::in(array_keys(self::DEADLINES))],
         ]);
         if ($validator->fails()) {
@@ -65,7 +64,7 @@ class ListingsController extends Controller
             $query->whereIn('listing.id', $market)->where('kind', ListingKind::Auction)
                 ->whereRaw("deadline < clock_timestamp() + ? * interval '1 minute'", [(int) $filters['ends_in']]);
         }
-        $listings = $query->orderByDesc('listing.id')->paginate(8)->appends($filters);
+        $listings = $query->orderByDesc('listing.id')->paginate(7)->appends($filters);
         if ($listings->currentPage() > $listings->lastPage()) {
             return to_route('admin.listings', [...$filters, 'page' => $listings->lastPage()]);
         }

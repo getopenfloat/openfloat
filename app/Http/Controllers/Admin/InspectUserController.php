@@ -67,6 +67,10 @@ class InspectUserController extends Controller
                 }
 
                 $account->fill(Arr::only($data, ['display_name', 'email']));
+                if ($account->state === AccountState::Invited && $account->isDirty('email')) {
+                    throw ValidationException::withMessages(['email' => 'Cancel this invitation and send a new one to change the email address.']);
+                }
+
                 if ($account->isDirty()) {
                     $account->save();
                     $this->recordAction($account, $adminId, ActionKind::EditUser, $data['reason']);
@@ -99,7 +103,12 @@ class InspectUserController extends Controller
         return $this->transition($request, $user, AccountState::Closed);
     }
 
-    private function transition(Request $request, User $user, AccountState $target): RedirectResponse
+    public function cancelInvitation(Request $request, User $user): RedirectResponse
+    {
+        return $this->transition($request, $user, AccountState::Closed, cancellingInvite: true);
+    }
+
+    private function transition(Request $request, User $user, AccountState $target, bool $cancellingInvite = false): RedirectResponse
     {
         $params = $this->inspectParams($request, $user);
         $adminId = $request->user('admin')->id;
@@ -108,10 +117,12 @@ class InspectUserController extends Controller
         try {
             $data = Validator::make($input, ['reason' => ['required', 'string']])->validate();
 
-            DB::transaction(function () use ($user, $target, $adminId, $data) {
+            DB::transaction(function () use ($user, $target, $adminId, $data, $cancellingInvite) {
                 $account = User::query()->lockForUpdate()->findOrFail($user->id);
+                $invited = $account->state === AccountState::Invited;
 
-                if ($account->state === AccountState::Closed || $account->state === $target) {
+                if ($account->state === AccountState::Closed || $account->state === $target
+                    || $invited !== $cancellingInvite) {
                     throw ValidationException::withMessages(['account' => 'This state change is unavailable for the current account state.']);
                 }
 
@@ -136,7 +147,7 @@ class InspectUserController extends Controller
         }
 
         return $target === AccountState::Closed
-            ? to_route('admin.users')->withSuccess('Account closed.')
+            ? to_route('admin.users')->withSuccess($cancellingInvite ? 'Invitation cancelled.' : 'Account closed.')
             : to_route('admin.users.show', $params)->withSuccess('Account state updated.');
     }
 
