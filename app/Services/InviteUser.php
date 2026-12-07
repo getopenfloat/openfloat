@@ -3,17 +3,18 @@
 namespace App\Services;
 
 use App\Enums\AccountState;
+use App\Mail\EmailSender;
 use App\Mail\PasswordSetupMail;
 use App\Models\Administrator;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Symfony\Component\Mailer\Exception\TransportException;
 
 class InviteUser
 {
+    public function __construct(private readonly EmailSender $emailSender) {}
+
     public function invite(Administrator $administrator, User $user): ?int
     {
         $token = Str::random(64);
@@ -47,20 +48,10 @@ class InviteUser
                 $userId = $account->id;
             }
 
-            $this->sendSetupEmail($email, $displayName, $token);
+            $setupUrl = rtrim(config('app.url'), '/').route('password.setup', ['token' => $token], absolute: false);
+            $this->emailSender->send($email, new PasswordSetupMail($displayName, $setupUrl));
 
             return $userId;
         });
-    }
-
-    private function sendSetupEmail(string $email, string $displayName, string $token): void
-    {
-        $transport = config('mail.mailers.'.config('mail.default').'.transport');
-        if ($transport === 'log' || ($transport === 'array' && ! app()->environment('testing'))) {
-            throw new TransportException('Password setup requires a mail delivery transport.');
-        }
-
-        $setupUrl = rtrim(config('app.url'), '/').route('password.setup', ['token' => $token], absolute: false);
-        Mail::to($email)->send(new PasswordSetupMail($displayName, $setupUrl));
     }
 }
