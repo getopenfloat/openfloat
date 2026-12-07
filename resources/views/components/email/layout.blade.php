@@ -16,7 +16,7 @@
         'body' => "margin:0; color:{$colors['foreground']}; font-family:Arial,sans-serif;",
         'preview' => 'display:none; max-height:0; overflow:hidden; mso-hide:all;',
         'container' => 'max-width:560px; border-collapse:separate; border-spacing:0;',
-        'header' => 'padding:36px 24px 40px; border-radius:16px 16px 0 0;',
+        'header' => "padding:36px 24px 40px; border:1px solid {$colors['border']}; border-bottom:0; border-radius:16px 16px 0 0;",
         'logo' => 'display:block; width:156px; max-width:100%; height:auto; border:0;',
         'card' => "padding:32px 28px; border:1px solid {$colors['border']}; border-top:0; border-radius:0 0 16px 16px; font-size:16px; line-height:1.6;",
         'greeting' => 'margin:0 0 12px;',
