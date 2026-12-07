@@ -11,8 +11,14 @@
         <a class="btn btn-secondary btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
         @if (!$editing && $user->state !== AccountState::Closed)
             <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}" data-admin-edit-link>
-                Edit
+                Manage User
             </a>
+        @endif
+        @if (!$editing && $user->hasExpiredInvitation())
+            <form method="POST" action="{{ route('admin.users.reinvite', $user) }}">
+                @csrf
+                <button class="btn btn-secondary btn-sm" type="submit">Re-invite user</button>
+            </form>
         @endif
     </div>
 

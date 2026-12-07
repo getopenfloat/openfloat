@@ -5,6 +5,8 @@ use App\Models\User;
 
 return [
 
+    'password_setup_expiry_seconds' => 3600,
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
