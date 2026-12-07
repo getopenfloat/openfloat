@@ -16,12 +16,12 @@
         'body' => "margin:0; color:{$colors['foreground']}; font-family:Arial,sans-serif;",
         'preview' => 'display:none; max-height:0; overflow:hidden; mso-hide:all;',
         'container' => 'max-width:560px; border-collapse:separate; border-spacing:0;',
-        'header' => "padding:36px 24px 40px; border:1px solid {$colors['border']}; border-bottom:0; border-radius:16px 16px 0 0;",
-        'logo' => 'display:block; width:156px; max-width:100%; height:auto; border:0;',
-        'card' => "padding:32px 28px; border:1px solid {$colors['border']}; border-top:0; border-radius:0 0 16px 16px; font-size:16px; line-height:1.6;",
+        'card' => "background-color:{$colors['background']}; padding:32px 28px; border:1px solid {$colors['border']}; border-radius:16px; font-size:16px; line-height:1.6;",
+        'logoWrapper' => 'margin:0 0 32px; text-align:center;',
+        'logo' => 'width:156px; max-width:100%; height:auto; border:0; vertical-align:middle;',
         'greeting' => 'margin:0 0 12px;',
         'text' => 'margin:0 0 24px;',
-        'buttonFrame' => 'border-radius:8px;',
+        'buttonFrame' => "background-color:{$colors['primary']}; border-radius:8px; text-align:center;",
         'button' => "display:inline-block; padding:13px 28px; color:{$colors['background']}; font-weight:bold; text-decoration:none;",
         'footer' => "margin:24px 0 0; padding-top:16px; border-top:1px solid {$colors['border']}; color:{$colors['foreground-muted']}; font-size:14px;",
     ];
@@ -48,19 +48,12 @@
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
                     style="{{ $styles['container'] }}">
                     <tr>
-                        <td align="center" bgcolor="{{ $colors['background'] }}" style="{{ $styles['header'] }}">
-                            <table role="presentation" cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td bgcolor="{{ $colors['background'] }}">
-                                        <img src="{{ $logoSrc }}" width="156" alt="OpenFloat"
-                                            style="{{ $styles['logo'] }}">
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td bgcolor="{{ $colors['background'] }}" style="{{ $styles['card'] }}">
+                        <td style="{{ $styles['card'] }}">
+                            <p style="{{ $styles['logoWrapper'] }}">
+                                <img src="{{ $logoSrc }}" width="156" alt="OpenFloat"
+                                    style="{{ $styles['logo'] }}">
+                            </p>
+
                             @isset($greeting)
                                 <p style="{{ $styles['greeting'] }}">{{ $greeting }}</p>
                             @endisset
@@ -70,8 +63,7 @@
                             @isset($actionLabel)
                                 <table role="presentation" align="center" cellspacing="0" cellpadding="0">
                                     <tr>
-                                        <td align="center" bgcolor="{{ $colors['primary'] }}"
-                                            style="{{ $styles['buttonFrame'] }}">
+                                        <td style="{{ $styles['buttonFrame'] }}">
                                             <a @isset($actionUrl) href="{{ $actionUrl }}" @endisset
                                                 style="{{ $styles['button'] }}">
                                                 {{ $actionLabel }}

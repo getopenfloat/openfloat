@@ -7,8 +7,8 @@
     <div class="grid gap-4 sm:grid-cols-2">
         <x-form-field name="display_name" label="Display name" :value="old('display_name', $user->display_name)" maxlength="250" data-edit-focus />
         <div class="space-y-2">
-            <x-form-field name="email" label="Email" type="email" :value="$invited ? $user->email : old('email', $user->email)" maxlength="250" :disabled="$invited"
-                class="disabled:bg-secondary/50 disabled:text-foreground-muted disabled:cursor-not-allowed" />
+            <x-form-field name="email" label="Email" type="email" :value="$invited ? $user->email : old('email', $user->email)" maxlength="250"
+                :disabled="$invited" />
         </div>
     </div>
     <x-form-field name="reason" label="Moderation reason" :value="old('reason')" required />
