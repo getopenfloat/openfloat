@@ -89,6 +89,8 @@
                         them back on</button>
                 </form>
             @endif
+            <a class="btn btn-ghost btn-xs w-full" href="{{ route('notifications.settings') }}">Notification
+                settings</a>
         </div>
     </div>
 </x-dropdown>

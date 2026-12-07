@@ -6,11 +6,12 @@
 
 @section('content')
     @php
+        $defaultDeadline = now()->addDays(7)->ceilMinute()->format('Y-m-d\TH:i');
         $savedValues = [
             'kind' => $draft?->kind->value ?? ListingKind::Auction->value,
             'title' => $draft?->title,
             'price' => $draft?->price,
-            'deadline' => $draft?->deadline?->format('Y-m-d\TH:i'),
+            'deadline' => $draft ? $draft->deadline?->format('Y-m-d\TH:i') : $defaultDeadline,
             'description' => $draft?->description,
         ];
         $selectedKind = old('kind', $savedValues['kind']);
@@ -65,8 +66,21 @@
                             Exact float, pattern, and attachments can affect value.</p>
                     </div>
                     <div data-auction-deadline @if (!$isAuction) hidden @endif>
-                        <x-form-field name="deadline" label="Deadline ({{ config('app.timezone') }})" type="datetime-local"
-                            :value="old('deadline', $savedValues['deadline'])" :disabled="!$isAuction" :required="$isAuction" />
+                        <p class="mb-2 text-sm font-medium" id="deadline-summary" aria-live="polite">Auction duration</p>
+                        <div class="mb-2 flex flex-wrap gap-2" role="group" aria-label="Quick set auction deadline">
+                            @foreach ([1 => '1 hour', 24 => '1 day', 72 => '3 days', 120 => '5 days', 168 => '7 days', 240 => '10 days'] as $hours => $label)
+                                <button class="btn btn-sm" type="button" data-auction-hours="{{ $hours }}">
+                                    {{ $label }}
+                                </button>
+                            @endforeach
+                        </div>
+                        <x-form-field name="deadline" label="End date and time ({{ config('app.timezone') }})"
+                            type="datetime-local" :value="old('deadline', $savedValues['deadline'] ?? $defaultDeadline)" :disabled="!$isAuction" :required="$isAuction" class="peer"
+                            aria-describedby="deadline-summary">
+                            <span
+                                class="bg-card pointer-events-none absolute inset-y-px left-px right-10 flex items-center rounded-l-lg px-3 peer-focus-within:hidden"
+                                id="deadline-display" aria-hidden="true" hidden></span>
+                        </x-form-field>
                     </div>
                 </x-listing-fields>
 

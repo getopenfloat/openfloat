@@ -517,4 +517,175 @@ UPDATE notification SET read_at = clock_timestamp()
 WHERE recipient_id = 2 AND event_id = (
   SELECT min(event_id) FROM notification WHERE recipient_id = 2);
 
+-- Ada's items copied from a real Steam inventory, with their real stickers, patches and charms.
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.235836, 855 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-42f5954907eb' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'M4A1-S | Nitro (Field-Tested)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-69', 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-77', 1, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-55', 2, 2, 0.270825, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-69', 3, 3, 0.502914, NULL, NULL, NULL, NULL, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.20649, 897 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-cf4c11689014' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'USP-S | Kill Confirmed (Field-Tested)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('keychain-28', 0, 0, NULL, 18.973013, 0.751814, 3.988019, NULL, NULL, 44826)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.075435, 690 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-ba052cf18c66' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'AK-47 | Bloodsport (Minimal Wear)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-3685', 0, 3, NULL, 0.056446, 0.016637, NULL, -3, NULL, NULL),
+  ('keychain-28', 1, 0, NULL, 7.98958, 0.724884, 1.812397, NULL, NULL, 71021)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.247101, 528 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-bb633c21fc25' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'AWP | Asiimov (Field-Tested)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-1747', 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-71', 1, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-71', 2, 2, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-1941', 3, 3, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('sticker-326', 4, 3, NULL, 0.172529, -1.3e-05, NULL, 84, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.129405, 499 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-a8cc985f8710' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'SSG 08 | Memorial (Minimal Wear)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-6664', 0, 2, 0.64, -0.108453, -0.074192, NULL, 90, NULL, NULL),
+  ('sticker-7895', 1, 0, NULL, 0.003985, -0.059819, NULL, 159, NULL, NULL),
+  ('sticker-6664', 2, 2, 0.76, 0.12713, 0.018351, NULL, 30, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.040998, 199 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-d2229d2ac419' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'Tec-9 | Red Quartz (Factory New)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-6664', 0, 1, 0.58, 0.171479, -0.07824, NULL, 144, NULL, NULL),
+  ('sticker-6664', 1, 4, 0.75, 0.255788, -0.057964, NULL, NULL, NULL, NULL),
+  ('sticker-6664', 2, 4, 0.41, 0.176669, -0.093343, NULL, -180, NULL, NULL),
+  ('sticker-6664', 3, 4, 0.78, 0.099129, -0.056179, NULL, NULL, NULL, NULL),
+  ('sticker-6664', 4, 4, 0.41, 0.020118, -0.092074, NULL, 180, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.133324, 143 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-f2567cfebfb7' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'Galil AR | Control (Minimal Wear)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-6664', 0, 3, 0.71, -0.230121, -0.051194, NULL, -45, NULL, NULL),
+  ('sticker-6664', 1, 2, 0.92, 0.321285, 0.016028, NULL, 135, NULL, NULL),
+  ('sticker-6664', 2, 2, 0.92, 0.322036, -0.016449, NULL, -45, NULL, NULL),
+  ('sticker-6664', 3, 2, 0.92, 0.379584, 0.014756, NULL, 135, NULL, NULL),
+  ('sticker-6664', 4, 2, 0.93, 0.420385, 0.022173, NULL, -45, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.234581, 90 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-b10fdec34656' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'P250 | Asiimov (Field-Tested)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-6664', 0, 3, 0.73, -0.517827, -0.270081, NULL, -150, NULL, NULL),
+  ('sticker-6664', 1, 3, 0.78, 0.022824, -0.326051, NULL, -87, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.038814, 419 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-ff8258cd7dac' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'M4A4 | Converter (Factory New)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-7891', 0, 3, NULL, -0.316422, 0.033168, NULL, 63, NULL, NULL),
+  ('sticker-7888', 1, 3, NULL, -0.214302, 0.021263, NULL, -42, NULL, NULL),
+  ('sticker-7885', 2, 3, NULL, -0.262869, 0.013351, NULL, -84, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, NULL, NULL FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'agent-4772' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'Lieutenant Rex Krikey | SEAL Frogman');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('patch-5087', 0, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, NULL, NULL FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'agent-4732' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'Number K | The Professionals');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('patch-4569', 0, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('patch-4586', 1, 2, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.093798, 435 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-71b2f3cff45c' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'Glock-18 | Royal Legion (Minimal Wear)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-1568', 0, 1, 1, NULL, NULL, NULL, NULL, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
+SELECT 1, v.id, 0.069495, 147 FROM item_variant v JOIN item i ON i.id = v.item_id
+WHERE i.catalogue_code = 'skin-8f997b65f837' AND v.edition = 'normal';
+INSERT INTO item_snapshot (instance_id, observed_name) VALUES (currval(pg_get_serial_sequence('item_instance', 'id')), 'Desert Eagle | Oxide Blaze (Factory New)');
+INSERT INTO attachment (snapshot_id, variant_id, attachment_index, slot, wear, offset_x, offset_y, offset_z, rotation, scale, pattern_seed)
+SELECT currval(pg_get_serial_sequence('item_snapshot', 'id')), v.id, a.attachment_index, a.slot, a.wear::numeric, a.x::numeric, a.y::numeric, a.z::numeric, a.rotation::numeric, a.scale::numeric, a.pattern::integer
+FROM (VALUES
+  ('sticker-5275', 0, 3, 0.49457, -0.126991, -0.036064, NULL, -93, NULL, NULL),
+  ('sticker-5275', 1, 3, 0.503949, -0.111853, 0.026373, NULL, -93, NULL, NULL),
+  ('sticker-5275', 2, 3, 0.469768, -0.13058, -0.003771, NULL, -93, NULL, NULL),
+  ('sticker-5275', 3, 2, 0.414302, -0.414513, -0.033193, NULL, -93, NULL, NULL),
+  ('sticker-5275', 4, 3, 0.373664, -0.146279, 0.021441, NULL, -93, NULL, NULL)
+) AS a (code, attachment_index, slot, wear, x, y, z, rotation, scale, pattern)
+JOIN item i ON i.catalogue_code = a.code
+JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
+
 ANALYZE;

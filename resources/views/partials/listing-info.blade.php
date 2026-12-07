@@ -54,13 +54,13 @@
     <dl class="flex flex-col gap-2 text-sm">
         @foreach ($properties as $label => $value)
             <div class="flex justify-between gap-4">
-                <dt class="text-foreground-muted">{{ $label }}</dt>
-                <dd class="flex flex-wrap items-center justify-end gap-1 text-right font-medium">
+                <dt class="text-foreground-muted shrink-0">{{ $label }}</dt>
+                <dd class="flex min-w-0 flex-wrap items-center justify-end gap-1 text-right font-medium">
                     @foreach ((array) $value as $part)
                         @if (!$loop->first)
                             <x-icons.chevron direction="right" class="size-3.5 opacity-60" />
                         @endif
-                        {{ $part }}
+                        <span class="min-w-0 truncate" title="{{ $part }}">{{ $part }}</span>
                     @endforeach
                 </dd>
             </div>

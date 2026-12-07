@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ListingKind;
+use App\Enums\ListingState;
 use App\Models\Listing;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,19 +16,33 @@ class FollowController extends Controller
 {
     public function index(Request $request): View
     {
-        $listings = $request->user()->followedAuctions()
+        $user = $request->user();
+        $endingSoon = $request->query('view') === 'ending-soon';
+
+        if ($endingSoon) {
+            $now = now();
+            $query = Listing::query()
+                ->where('kind', ListingKind::Auction)
+                ->where('state', ListingState::Active)
+                ->where('deadline', '>', $now)
+                ->where('deadline', '<=', $now->copy()->addHours(24))
+                ->where(fn (Builder $query) => $query
+                    ->whereRelation('seller', 'user_account.id', $user->id)
+                    ->orWhereRelation('bids', 'bidder_id', $user->id));
+        } else {
+            $query = $user->followedAuctions();
+        }
+
+        $listings = $query
             ->whereNull('listing.deleted_at')
-            ->with([
-                'leadingBid',
-                'snapshot.instance.variant.item.rarity',
-                'snapshot.instance.variant.item.category.parent',
-                'snapshot.attachments.variant.item.category',
-            ])
+            ->with(['leadingBid', ...Listing::ITEM_RELATIONS])
             ->withCount(['bids', 'followers'])
             ->orderBy('listing.deadline')
-            ->paginate(12);
+            ->orderBy('listing.id')
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('pages.following', compact('listings'));
+        return view('pages.following', compact('listings', 'endingSoon'));
     }
 
     public function toggle(Request $request, Listing $listing): RedirectResponse|JsonResponse

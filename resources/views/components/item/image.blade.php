@@ -8,9 +8,6 @@
     $name = $snapshot?->observed_name ?? $item->name;
     $description = trim($description);
     $inspectLink = trim($snapshot->inspect_link ?? '');
-    if (Str::startsWith($inspectLink, 'steam://')) {
-        $inspectLink = null;
-    }
 @endphp
 
 <div @class([
@@ -29,6 +26,12 @@
     </a>
     {{ $slot }}
 
+    @if ($instance->origin === \App\Enums\ItemOrigin::Steam)
+        <span class="tooltip tooltip-end text-foreground/60 absolute right-1 top-1" data-tip="Imported from Steam">
+            <x-icons.steam class="size-4" />
+        </span>
+    @endif
+
     <div class="absolute bottom-1 right-0 flex flex-col gap-1">
         @if (!$detailed && $description !== '')
             <div class="tooltip tooltip-end" data-tip="{{ $description }}">
@@ -41,7 +44,8 @@
             <a @class([
                 'btn btn-ghost btn-xs tooltip tooltip-end',
                 'btn-square' => !$detailed,
-            ]) href="{{ $inspectLink }}" target="_blank" rel="noopener noreferrer"
+            ]) href="{{ $inspectLink }}"
+                @unless (Str::startsWith($inspectLink, 'steam://')) target="_blank" rel="noopener noreferrer" @endunless
                 aria-label="Inspect item" data-tip="Inspect item">
                 <x-icons.search class="size-4" />
                 @if ($detailed)

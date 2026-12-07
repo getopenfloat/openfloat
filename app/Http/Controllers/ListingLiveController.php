@@ -40,11 +40,19 @@ class ListingLiveController extends Controller
         ]);
     }
 
+    // How long a live stream stays open. `php artisan serve` (cli-server) has a single worker on Windows and doesn't
+    // notice when the browser leaves, so a 60 s stream would block every other page. There we close right after the
+    // first frame: EventSource reconnects by itself a few seconds later and gets the current state again.
+    public static function streamSeconds(): int
+    {
+        return PHP_SAPI === 'cli-server' ? 0 : 60;
+    }
+
     // Sends a fresh card per change for up to a minute
     private function streamChanges(PDO $pdo, array $ids, bool $linked): void
     {
         $watched = array_flip($ids);
-        $endsAt = microtime(true) + 60;
+        $endsAt = microtime(true) + self::streamSeconds();
 
         while (! connection_aborted() && microtime(true) < $endsAt) {
             $notification = $pdo->pgsqlGetNotify(PDO::FETCH_ASSOC, 1000);

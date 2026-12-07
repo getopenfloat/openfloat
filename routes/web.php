@@ -30,6 +30,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\SteamConnectionController;
 use Illuminate\Support\Facades\Route;
 
 Route::patterns([
@@ -78,6 +79,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/inventory', InventoryController::class)->name('inventory');
     Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
     Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
+    Route::controller(SteamConnectionController::class)->prefix('inventory/steam')->name('steam.')->group(function () {
+        Route::get('/', 'redirect')->name('redirect');
+        Route::get('/callback', 'callback')->name('callback');
+        Route::delete('/', 'destroy')->name('destroy');
+    });
     Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->name('listing-drafts.create');
     Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->name('listing-drafts.store');
     Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->name('listing-drafts.edit');
@@ -99,6 +105,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/notifications/settings', [NotificationController::class, 'editSettings'])->name('notifications.settings');
+    Route::patch('/notifications/settings', [NotificationController::class, 'updateSettings'])->name('notifications.settings.update');
     Route::get('/api/notifications/events', [NotificationController::class, 'events'])->name('notifications.events');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');

@@ -35,8 +35,8 @@
         <dl class="space-y-1 text-sm">
             @if ($snapshot?->custom_name)
                 <div class="flex justify-between gap-3">
-                    <dt class="text-foreground/60">Name tag</dt>
-                    <dd class="min-w-0 break-words">{{ $snapshot->custom_name }}</dd>
+                    <dt class="text-foreground/60 shrink-0">Name tag</dt>
+                    <dd class="min-w-0 truncate" title="{{ $snapshot->custom_name }}">{{ $snapshot->custom_name }}</dd>
                 </div>
             @endif
             @if ($snapshot?->counter !== null)

@@ -157,7 +157,7 @@
                                                 @if (request()->routeIs('account.trades', 'account.bids', 'account.stats', 'purchases.*')) aria-current="page" @endif>Trades</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('following') }}"
-                                                @if (request()->routeIs('following')) aria-current="page" @endif>Following</a>
+                                                @if (request()->routeIs('following')) aria-current="page" @endif>Watchlist</a>
                                             <a class="btn btn-ghost btn-sm w-full justify-start"
                                                 href="{{ route('account.credit') }}"
                                                 @if (request()->routeIs('account.credit')) aria-current="page" @endif>Credit</a>
