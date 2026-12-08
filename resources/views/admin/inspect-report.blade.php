@@ -32,7 +32,6 @@
                 </div>
                 <p class="text-foreground-muted mt-1 break-words text-sm">
                     {{ $listing->displayTitle() }}
-
                     <span class="sm:hidden">· {{ ucfirst($report->state->value) }}</span>
                 </p>
                 @if ($listing->state !== ListingState::Draft && !$listing->deleted_at)
