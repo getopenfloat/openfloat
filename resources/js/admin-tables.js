@@ -75,6 +75,9 @@ export function initializeAdminTables() {
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();
+        const search = form.querySelector('input[type="search"]');
+        if (search) search.value = search.value.trim();
+
         const url = new URL(form.action);
         url.search = new URLSearchParams(new FormData(form)).toString();
         loadResults(url);

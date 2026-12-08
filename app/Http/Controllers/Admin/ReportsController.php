@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ReportState;
 use App\Http\Controllers\Controller;
 use App\Models\ListingReport;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -22,13 +24,28 @@ class ReportsController extends Controller
                 ? response(implode("\n", $validator->errors()->all()), 422, ['Content-Type' => 'text/plain'])
                 : to_route('admin.reports')->withErrors($validator);
         }
-        $listParams = array_filter($validator->validated());
+        $listParams = $validator->validated();
         $state = ReportState::tryFrom($listParams['state'] ?? '');
-        $filters = $state ? ['state' => $state->value] : [];
+        $filters = Arr::only($listParams, ['query', 'state']);
+        $search = $filters['query'] ?? null;
 
-        $reports = ListingReport::with(['listing.snapshot.instance.variant.item', 'reporter'])
-            ->when($state, fn ($query) => $query->where('state', $state))
-            ->latest('created_at')->orderByDesc('id')->paginate(8)->appends($filters);
+        $query = ListingReport::with(['listing.snapshot.instance.variant.item', 'reporter'])
+            ->when($state, fn ($query) => $query->where('state', $state));
+
+        if ($search !== null) {
+            $pattern = "%{$search}%";
+
+            $query->where(function (Builder $matches) use ($search, $pattern) {
+                $matches->whereHas('listing', fn (Builder $listing) => $listing->whereLike('title', $pattern))
+                    ->orWhereHas('reporter', fn (Builder $reporter) => $reporter->whereLike('display_name', $pattern));
+
+                if (ctype_digit($search)) {
+                    $matches->orWhereRaw('listing_id::text = ?', [$search]);
+                }
+            });
+        }
+
+        $reports = $query->latest('created_at')->orderByDesc('id')->paginate(8)->appends($filters);
 
         if ($reports->currentPage() > $reports->lastPage()) {
             return to_route('admin.reports', [...$filters, 'page' => $reports->lastPage()]);
@@ -88,6 +105,7 @@ class ReportsController extends Controller
     private function filterValidator(Request $request): \Illuminate\Validation\Validator
     {
         return Validator::make($request->query(), [
+            'query' => ['nullable', 'string', 'max:250'],
             'state' => ['nullable', Rule::enum(ReportState::class)],
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
@@ -97,6 +115,6 @@ class ReportsController extends Controller
     {
         $validator = $this->filterValidator($request);
 
-        return $validator->fails() ? [] : array_filter($validator->validated());
+        return $validator->fails() ? [] : $validator->validated();
     }
 }

@@ -203,16 +203,19 @@
         @apply cursor-not-allowed bg-secondary/50 text-foreground-muted;
     }
     /* Our own chevron, so selects match the inputs and the arrow isn't squeezed against the edge */
-    select.input:not(.admin-select) {
+    select.input {
         @apply appearance-none bg-no-repeat pr-9 enabled:cursor-pointer;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         background-position: right 0.75rem center;
         background-size: 1rem;
     }
     @supports (appearance: base-select) and selector(::picker(select)) {
-        .admin-select,
+        select.admin-select,
         .admin-select::picker(select) {
             appearance: base-select;
+        }
+        .admin-select::picker-icon {
+            display: none;
         }
         .admin-select::picker(select) {
             @apply mt-1 rounded-lg border border-border bg-card p-1 text-foreground;
