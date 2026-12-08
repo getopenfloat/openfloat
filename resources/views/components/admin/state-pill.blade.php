@@ -1,5 +1,6 @@
 @use('App\Enums\AccountState')
 @use('App\Enums\ReportState')
+@use('App\Enums\ListingState')
 
 @props(['state'])
 
@@ -12,9 +13,14 @@
         ReportState::Open => 'bg-info/20',
         ReportState::Resolved => 'bg-success/25',
         ReportState::Dismissed => 'bg-secondary',
+        ListingState::Draft => 'bg-orange-500/25',
+        ListingState::Active => 'bg-info/30',
+        ListingState::Ended => 'bg-secondary/30',
+        ListingState::Stopped => 'bg-destructive/30',
     };
 @endphp
 
-<span class="{{ $background }} text-foreground inline-block rounded-full px-2 py-1 text-xs font-medium">
+<span
+    class="{{ $background }} text-foreground border-foreground/10 inline-block rounded-full border px-2 py-1 text-xs font-medium">
     {{ ucfirst($state->value) }}
 </span>
