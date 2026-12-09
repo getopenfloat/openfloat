@@ -11,9 +11,9 @@ function isPlainClick(event) {
 export function initializeAdminTables() {
     const form = document.querySelector('[data-admin-filters]');
     const results = document.querySelector('[data-admin-results]');
-    if (!form || !results) return;
+    if (!results) return;
 
-    const messages = form.querySelector('[data-filter-messages]');
+    const messages = document.querySelector('[data-filter-messages]');
     let activeRequest;
 
     function showMessages(errors) {
@@ -22,18 +22,22 @@ export function initializeAdminTables() {
             item.textContent = message;
             return item;
         });
-        messages.replaceChildren(...items);
+        messages?.replaceChildren(...items);
     }
 
     async function loadResults(url) {
         activeRequest?.abort();
         const request = new AbortController();
         activeRequest = request;
-        messages.replaceChildren();
+        messages?.replaceChildren();
         results.setAttribute('aria-busy', 'true');
 
         try {
-            const response = await fetch(url, {
+            const requestUrl = new URL(url);
+            const fragment = results.dataset.adminFragment;
+            if (fragment) requestUrl.searchParams.set('fragment', fragment);
+
+            const response = await fetch(requestUrl, {
                 headers: {
                     Accept: 'text/html',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -72,9 +76,23 @@ export function initializeAdminTables() {
             }
         }
     }
+    // Handle pagination links
+    results.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-table-pagination] a');
+        if (!link || !isPlainClick(event)) return;
 
+        event.preventDefault();
+        loadResults(link.href);
+    });
+
+    if (!form) return;
+
+    // Handle filter form submission
     form.addEventListener('submit', (event) => {
         event.preventDefault();
+        const search = form.querySelector('input[type="search"]');
+        if (search) search.value = search.value.trim();
+
         const url = new URL(form.action);
         url.search = new URLSearchParams(new FormData(form)).toString();
         loadResults(url);
@@ -93,12 +111,4 @@ export function initializeAdminTables() {
             }
         },
     );
-
-    results.addEventListener('click', (event) => {
-        const link = event.target.closest('[data-table-pagination] a');
-        if (!link || !isPlainClick(event)) return;
-
-        event.preventDefault();
-        loadResults(link.href);
-    });
 }

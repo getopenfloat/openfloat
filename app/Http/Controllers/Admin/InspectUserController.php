@@ -6,6 +6,7 @@ use App\Enums\AccountState;
 use App\Enums\ActionKind;
 use App\Http\Controllers\Controller;
 use App\Models\ModerationAction;
+use App\Models\SellerRating;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class InspectUserController extends Controller
             return to_route('admin.users.show', $this->inspectParams($request, $user));
         }
 
-        if ($request->ajax()) {
+        if ($request->ajax() && $request->query('fragment') !== 'inventory') {
             return view('admin.partials.user-edit-form', [
                 'user' => $user,
                 'params' => $this->inspectParams($request, $user),
@@ -171,7 +172,15 @@ class InspectUserController extends Controller
 
         abort_if($instances->currentPage() > $instances->lastPage(), 404);
 
-        return view('admin.inspect-user', compact('user', 'instances', 'listParams', 'params', 'editing'));
+        if ($request->ajax()) {
+            return view('admin.partials.user-inventory', compact('instances'));
+        }
+
+        $averageRating = SellerRating::query()
+            ->whereRelation('purchase.listing.seller', 'user_account.id', $user->id)
+            ->avg('score');
+
+        return view('admin.inspect-user', compact('user', 'instances', 'listParams', 'params', 'editing', 'averageRating'));
     }
 
     private function inspectParams(Request $request, User $user): array
