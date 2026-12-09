@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\NotificationKind;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -30,7 +31,7 @@ class Event extends Model
         $purchase = $this->purchase ?? $this->listing?->purchase;
         $listing = $this->listing ?? $purchase?->listing;
         $item = $listing?->snapshot?->observed_name ?? 'An item';
-        $price = $purchase ? number_format((float) $purchase->amount, 2).' credits' : '';
+        $price = $purchase ? Format::credit($purchase->amount).' credits' : '';
         $buyer = $purchase && (int) $purchase->buyer_id === (int) $reader->id ? 'you' : $purchase?->buyer->display_name;
 
         return match ($this->kind) {

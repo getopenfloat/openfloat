@@ -1,18 +1,21 @@
+@use('App\Enums\NotificationKind')
+
 @php
-    $events = auth()
+    $visibleEvents = auth()
         ->user()
         ->events()
-        ->with(['listing.snapshot', 'listing.purchase.buyer', 'purchase.buyer', 'purchase.listing.snapshot'])
         // Withdrawing an auction stops it and then deletes it; only show the "deleted" one.
         ->where(
             fn($query) => $query
-                ->where('event.kind', '!=', 'stopped')
+                ->where('event.kind', '!=', NotificationKind::Stopped)
                 ->orWhereHas('listing', fn($listing) => $listing->whereNull('deleted_at')),
-        )
+        );
+    $events = (clone $visibleEvents)
+        ->with(['listing.snapshot', 'listing.purchase.buyer', 'purchase.buyer', 'purchase.listing.snapshot'])
         ->orderByDesc('event.id')
         ->limit(8)
         ->get();
-    $unreadCount = auth()->user()->notifications()->whereNull('read_at')->count();
+    $unreadCount = (clone $visibleEvents)->wherePivotNull('read_at')->count();
     $snoozedUntil = auth()->user()->notificationSettings()->first()?->snoozed_until;
     $snoozed = $snoozedUntil?->isFuture() ?? false;
     // "Until I turn them back on" is stored as a date far in the future.
@@ -21,7 +24,7 @@
 
 <x-dropdown id="notifications-panel"
     class="w-full md:absolute md:right-0 md:top-full md:z-50 md:w-72 md:max-w-[calc(100vw-3rem)]" role="region"
-    aria-labelledby="notifications-heading" tabindex="0">
+    aria-labelledby="notifications-heading">
     <x-slot:trigger class="btn-ghost btn-square" data-notifications :data-events-url="route('notifications.events')" :data-read-url="route('notifications.read')"
         :data-csrf="csrf_token()" :data-has-unread="$unreadCount > 0" :aria-label="'Notifications' . ($snoozed ? ', snoozed' : ($unreadCount ? ', ' . $unreadCount . ' unread' : ''))">
         <span class="relative shrink-0" aria-hidden="true">
@@ -38,8 +41,8 @@
         </h2>
         <ul class="divide-border max-h-80 divide-y overflow-y-auto" data-notification-list>
             @forelse ($events as $event)
-                @php($listingId = $event->listing_id ?? $event->purchase?->listing_id)
-                <li class="hover:bg-foreground/5 relative px-4 py-3">
+                @php($listingId = $event->kind === NotificationKind::Deleted ? null : $event->listing_id ?? $event->purchase?->listing_id)
+                <li @class(['relative px-4 py-3', 'hover:bg-foreground/5' => $listingId])>
                     @if ($listingId)
                         {{-- Stretched over the whole item, so the summary and time are clickable. --}}
                         <a class="absolute inset-0" href="{{ route('listings.show', $listingId) }}"
