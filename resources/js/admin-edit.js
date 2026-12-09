@@ -51,8 +51,6 @@ export function initializeAdminEdit() {
         editLink.href = withInventoryPage(editLink.href);
 
         event.preventDefault();
-        if (panel.hasAttribute('aria-busy')) return;
-        panel.setAttribute('aria-busy', 'true');
 
         try {
             const response = await fetch(editLink.href, {
@@ -75,8 +73,6 @@ export function initializeAdminEdit() {
             form.querySelector('[data-edit-focus]')?.focus();
         } catch {
             window.location.assign(withInventoryPage(editLink.href));
-        } finally {
-            panel.removeAttribute('aria-busy');
         }
     });
 }

@@ -20,7 +20,6 @@ export function initializeAdminTables() {
         const request = new AbortController();
         activeRequest = request;
         messages?.replaceChildren();
-        results.setAttribute('aria-busy', 'true');
 
         try {
             const requestUrl = new URL(url);
@@ -62,7 +61,6 @@ export function initializeAdminTables() {
         } finally {
             if (activeRequest === request) {
                 activeRequest = undefined;
-                results.removeAttribute('aria-busy');
             }
         }
     }
