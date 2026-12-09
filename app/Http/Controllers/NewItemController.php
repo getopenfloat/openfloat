@@ -14,6 +14,8 @@ class NewItemController extends Controller
 {
     public function create(Request $request): View
     {
+        Gate::authorize('activeAccount', User::class);
+
         $query = trim((string) $request->query('query', ''));
 
         $variants = ItemVariant::query()

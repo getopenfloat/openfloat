@@ -54,17 +54,18 @@ class ListingController extends Controller
 
     public function update(Request $request, int $listing): RedirectResponse
     {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:250'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
+            'kind' => ['prohibited'],
+            'deadline' => ['prohibited'],
+        ]);
+
         try {
-            DB::transaction(function () use ($request, $listing) {
+            DB::transaction(function () use ($request, $listing, $data) {
                 $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
                 Gate::authorize('update', $sale);
-                $data = $request->validate([
-                    'title' => ['required', 'string', 'max:250'],
-                    'description' => ['nullable', 'string'],
-                    'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
-                    'kind' => ['prohibited'],
-                    'deadline' => ['prohibited'],
-                ]);
                 $sale->update([
                     'title' => $data['title'],
                     'description' => $data['description'] ?? '',

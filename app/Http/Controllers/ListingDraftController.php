@@ -65,12 +65,13 @@ class ListingDraftController extends Controller
     public function update(Request $request, int $listing): RedirectResponse
     {
         $publish = $request->input('action') === 'publish';
+        $data = $this->validatedDraft($request);
 
         try {
-            DB::transaction(function () use ($request, $listing, $publish) {
+            DB::transaction(function () use ($request, $listing, $publish, $data) {
                 $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
                 Gate::authorize($publish ? 'publish' : 'updateDraft', $draft);
-                $draft->update($this->validatedDraft($request));
+                $draft->update($data);
 
                 if ($publish) {
                     DB::select('SELECT publish_listing(?, ?)', [$request->user()->id, $draft->id]);
@@ -129,12 +130,14 @@ class ListingDraftController extends Controller
         $data = $request->validate([
             'kind' => ['required', Rule::enum(ListingKind::class)],
             'title' => ['required', 'string', 'max:250'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
             'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i', 'after:now'],
         ]);
 
-        $data['description'] ??= '';
+        if (! isset($data['description'])) {
+            $data['description'] = '';
+        }
         $data['deadline'] = isset($data['deadline'])
             ? Carbon::parse($data['deadline'], config('app.timezone'))->toIso8601String()
             : null;

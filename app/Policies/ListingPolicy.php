@@ -70,9 +70,12 @@ class ListingPolicy
 
     public function withdraw(User $user, Listing $listing): Response
     {
-        return $this->canManage($user, $listing)
-            ? Response::allow()
-            : Response::deny('Listings with bids or a purchase cannot be withdrawn.');
+        if ($this->canManage($user, $listing)
+            && ($listing->kind !== ListingKind::Auction || $listing->deadline->isFuture())) {
+            return Response::allow();
+        }
+
+        return Response::deny('Listings with bids or a purchase cannot be withdrawn.');
     }
 
     public function updateDraft(User $user, Listing $listing): Response

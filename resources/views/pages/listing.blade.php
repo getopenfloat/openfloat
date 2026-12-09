@@ -7,12 +7,11 @@
         @include('partials.listing-breadcrumbs', ['listing' => $listing])
     </div>
 
-    @error('trade')
-        <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
-    @enderror
-    @error('reason')
-        <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
-    @enderror
+    @foreach (['trade', 'amount', 'price', 'reason'] as $field)
+        @error($field)
+            <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
+        @enderror
+    @endforeach
 
     <div data-live-listings data-context="details" data-events-url="{{ route('listings.live.events') }}">
         @include('partials.listing-details', ['listing' => $listing])
