@@ -44,18 +44,20 @@ Route::patterns([
 // M01: Authentication.
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate');
+    Route::post('/login', 'authenticate')->middleware('throttle:10,1');
 });
 
 Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
 
 Route::controller(RegisterController::class)->middleware('guest')->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register');
+    Route::post('/register', 'register')->middleware('throttle:10,1');
 });
 
-Route::get('/password/setup/{token}', [PasswordSetupController::class, 'show'])->name('password.setup');
-Route::post('/password/setup/{token}', [PasswordSetupController::class, 'store'])->name('password.setup.store');
+Route::controller(PasswordSetupController::class)->middleware('guest')->group(function () {
+    Route::get('/password/setup/{token}', 'show')->name('password.setup');
+    Route::post('/password/setup/{token}', 'store')->middleware('throttle:10,1')->name('password.setup.store');
+});
 
 // M02: Marketplace and public content.
 Route::get('/market', MarketController::class)->name('market');
@@ -129,7 +131,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::controller(AdminLoginController::class)->group(function () {
         Route::get('/login', 'showLoginForm')->name('login');
-        Route::post('/login', 'authenticate');
+        Route::post('/login', 'authenticate')->middleware('throttle:10,1');
     });
 
     Route::middleware('auth:admin')->group(function () {

@@ -37,7 +37,7 @@ class AdminLoginController extends Controller
         if (Auth::guard('admin')->attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->route('admin.home');
+            return redirect()->intended(route('admin.home'));
         }
 
         return back()

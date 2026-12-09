@@ -82,7 +82,7 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to the user profile.'
+                  description: 'Successful authentication. Redirect to the intended page, or to the user profile.'
                   value: '/profile/{id}'
                 302Error:
                   description: 'Failed authentication. Redirect to the login form.'
@@ -1437,7 +1437,7 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to the overview.'
+                  description: 'Successful authentication. Redirect to the intended page, or to the overview.'
                   value: '/admin/home'
                 302Error:
                   description: 'Failed authentication. Redirect to the administrator login form.'

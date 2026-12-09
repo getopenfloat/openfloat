@@ -38,7 +38,7 @@ class CreateUserController extends Controller
         try {
             $userId = $invite->invite($request->user('admin'), new User($validator->validated()));
         } catch (UniqueConstraintViolationException $exception) {
-            if (! str_contains($exception->getPrevious()->getMessage(), 'user_account_email_key')) {
+            if (! str_contains($exception->getPrevious()?->getMessage() ?? '', 'user_account_email_key')) {
                 throw $exception;
             }
 

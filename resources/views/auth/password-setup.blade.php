@@ -7,14 +7,7 @@
             @csrf
             <x-form-fieldset legend="Set your password">
                 <x-form-field :errors="$errors" name="password" type="password" label="Password" autocomplete="new-password"
-                    spellcheck="false" autocapitalize="none" placeholder="At least 8 characters" minlength="8" required
-                    class="pr-12">
-                    <button type="button" aria-label="Show password" aria-controls="password" aria-pressed="false"
-                        class="text-foreground-muted hover:text-foreground focus-visible:outline-primary group absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg"
-                        onclick="const input = this.form.elements.namedItem('password'); input.type = input.type === 'password' ? 'text' : 'password'; this.setAttribute('aria-pressed', input.type === 'text')">
-                        <x-icons.eye class="size-5" />
-                    </button>
-                </x-form-field>
+                    spellcheck="false" autocapitalize="none" placeholder="At least 8 characters" minlength="8" required />
                 <x-form-field :errors="$errors" name="password_confirmation" type="password" label="Confirm password"
                     autocomplete="new-password" minlength="8" required />
                 <button type="submit" class="btn btn-primary">Set password</button>

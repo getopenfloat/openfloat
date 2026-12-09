@@ -35,6 +35,10 @@ class LoginController extends Controller
      */
     public function authenticate(Request $request): RedirectResponse
     {
+        if (Auth::check()) {
+            return redirect()->route('profile.show', Auth::user());
+        }
+
         if (is_string($request->email)) {
             $request->merge(['email' => strtolower(trim($request->email))]);
         }
@@ -50,7 +54,7 @@ class LoginController extends Controller
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
 
-            return redirect()->route('profile.show', Auth::user());
+            return redirect()->intended(route('profile.show', Auth::user()));
         }
 
         // Authentication failed: return back with an error message.
