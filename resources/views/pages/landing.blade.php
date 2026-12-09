@@ -5,7 +5,18 @@
 @section('content')
     <div class="grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:pb-16 lg:pt-24">
         <div>
-            <h1 class="text-4xl font-bold sm:text-5xl">Buy, sell and auction CS2 items.</h1>
+            <h1 class="text-4xl font-bold leading-tight sm:text-5xl">
+                <span class="text-rotate text-primary duration-6000">
+                    <span>
+                        <span>Trade</span>
+                        <span>Manage</span>
+                        <span>Buy</span>
+                        <span>Sell</span>
+                    </span>
+                </span>
+                <br>
+                your CS2 skins.
+            </h1>
             <p class="text-foreground-muted mt-5 text-lg">An open-source marketplace for Counter-Strike 2 items.
                 Shop safely, while knowing everything you need about the skin and seller.</p>
             <form class="mt-7 flex gap-2" action="{{ route('market') }}" method="GET">
@@ -28,8 +39,13 @@
         <div class="flex flex-col items-center px-6 py-10">
             @if ($featuredListing)
                 <div class="relative w-full max-w-80">
-                    <x-item-card :listing="$featuredListing" />
-                    <img class="-rotate-15 pointer-events-none absolute -right-8 -top-14 w-28"
+                    <div class="hover-3d w-full">
+                        <x-item-card :listing="$featuredListing" />
+                        @for ($i = 0; $i < 8; $i++)
+                            <a href="{{ route('listings.show', $featuredListing) }}" aria-hidden="true" tabindex="-1"></a>
+                        @endfor
+                    </div>
+                    <img class="-rotate-15 pointer-events-none absolute -right-8 -top-14 z-10 w-28"
                         src="{{ asset('images/skin-guide/chameleon-inspecting.webp') }}" width="320" height="320"
                         alt="Chameleon inspecting the featured skin">
                 </div>

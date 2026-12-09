@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'daisyui/components/hover3d.css';
+@import 'daisyui/components/textrotate.css';
 @config '../../tailwind.config.js';
 
 @font-face {
