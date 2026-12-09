@@ -50,15 +50,6 @@ export function initializeAdminEdit() {
     editLink?.addEventListener('click', async (event) => {
         editLink.href = withInventoryPage(editLink.href);
 
-        if (
-            event.button !== 0 ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey
-        )
-            return;
-
         event.preventDefault();
         if (panel.hasAttribute('aria-busy')) return;
         panel.setAttribute('aria-busy', 'true');

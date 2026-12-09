@@ -1,13 +1,3 @@
-function isPlainClick(event) {
-    return (
-        event.button === 0 &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.shiftKey &&
-        !event.altKey
-    );
-}
-
 export function initializeAdminTables() {
     const form = document.querySelector('[data-admin-filters]');
     const results = document.querySelector('[data-admin-results]');
@@ -79,7 +69,7 @@ export function initializeAdminTables() {
     // Handle pagination links
     results.addEventListener('click', (event) => {
         const link = event.target.closest('[data-table-pagination] a');
-        if (!link || !isPlainClick(event)) return;
+        if (!link) return;
 
         event.preventDefault();
         loadResults(link.href);
@@ -101,8 +91,6 @@ export function initializeAdminTables() {
     form.querySelector('[data-clear-filters]').addEventListener(
         'click',
         (event) => {
-            if (!isPlainClick(event)) return;
-
             event.preventDefault();
             for (const filter of form.querySelectorAll(
                 'input[type="search"], input[type="date"], select',
