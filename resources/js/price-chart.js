@@ -73,6 +73,10 @@ function draw(canvas) {
 }
 
 export function initializePriceCharts() {
+    // Clean up charts whose cards the live feed swapped out.
+    Object.values(Chart.instances).forEach((chart) => {
+        if (!chart.canvas.isConnected) chart.destroy();
+    });
     document.querySelectorAll('[data-price-chart]').forEach(draw);
 }
 

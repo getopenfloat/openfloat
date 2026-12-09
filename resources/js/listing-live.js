@@ -15,7 +15,10 @@ export function initializeLiveListings() {
 
         function start() {
             stop();
-            const cards = container.querySelectorAll('[data-live-card]');
+            // The feed takes 200 ids max, so follow the newest cards.
+            const cards = [
+                ...container.querySelectorAll('[data-live-card]'),
+            ].slice(-200);
             if (document.hidden || cards.length === 0) return;
 
             const url = new URL(container.dataset.eventsUrl);
