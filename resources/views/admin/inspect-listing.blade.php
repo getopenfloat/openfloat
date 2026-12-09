@@ -103,6 +103,15 @@
         @endif
     </section>
     <x-admin.table-compact title="Moderation history" :columns="['Action', 'Administrator', 'Reason', 'When (UTC)']" empty="No moderation actions recorded.">
+        <x-slot:colgroup>
+            <colgroup>
+                <col class="w-36">
+                <col class="w-40">
+                <col class="w-64">
+                <col class="w-40">
+            </colgroup>
+        </x-slot:colgroup>
+
         @foreach ($listing->moderationActions as $action)
             <x-admin.table-compact.row>
                 <x-admin.table-compact.cell>{{ Str::headline($action->kind->value) }}</x-admin.table-compact.cell>
