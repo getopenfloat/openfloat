@@ -29,6 +29,8 @@ vendor
 # the same folder structure that Git stores.
 storage/framework/**
 !storage/framework/**/.gitignore
+storage/app/public/*
+!storage/app/public/.gitignore
 storage/logs/*
 bootstrap/cache/*.php
 public/storage

@@ -17,6 +17,12 @@ cd /var/www
 # Configuration changes only take effect when the container restarts.
 php artisan optimize
 
+# Ensure public storage symlink exists so uploaded files (e.g. profile pictures) are served
+mkdir -p storage/app/public
+if [ ! -L public/storage ]; then
+    php artisan storage:link
+fi
+
 # Give the web server ownership of the runtime folders
 # The artisan commands above run as root, but PHP-FPM runs as www-data
 # and needs to write to storage (logs, sessions, cache).

@@ -9,6 +9,10 @@
     </div>
     <p class="text-foreground/60 mb-3">Manage your items and create listings for the marketplace.</p>
 
+    @error('steam')
+        <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
+    @enderror
+
     @php($steam = auth()->user()->steamConnection)
     <section class="border-border bg-card mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
         <div>
