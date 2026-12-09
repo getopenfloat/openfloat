@@ -4,9 +4,27 @@
 @config '../../tailwind.config.js';
 
 @font-face {
-    font-family: 'Geist';
-    src: url('../fonts/Geist.woff2') format('woff2');
-    font-weight: 100 900;
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-400.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-500.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-600.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-700.woff2') format('woff2');
+    font-weight: 700;
     font-display: swap;
 }
 
@@ -17,7 +35,7 @@
 
 /* These color names are heavily inspired by Shadcn's color naming conventions 😁 */
 @theme inline {
-    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
     --color-card: var(--card);
     --color-background: var(--background);
     --color-border: var(--border);
@@ -105,14 +123,15 @@
 @layer components {
     /* Buttons */
 
+    /* Plain .btn is the neutral one */
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-background px-4 py-2 font-semibold text-foreground transition-colors duration-150 motion-reduce:transition-none;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-secondary px-4 py-2 font-semibold text-secondary-foreground transition-colors duration-150 motion-reduce:transition-none;
     }
     .btn:not(:disabled):hover {
-        @apply bg-foreground/8;
+        @apply bg-secondary-hover;
     }
     .btn:not(:disabled):active {
-        @apply bg-foreground/12;
+        @apply bg-secondary-active;
     }
     .btn:focus-visible,
     .input:focus-visible {
@@ -151,8 +170,14 @@
     .btn-ghost {
         @apply bg-transparent;
     }
+    .btn-ghost:not(:disabled):hover {
+        @apply bg-foreground/8;
+    }
+    .btn-ghost:not(:disabled):active {
+        @apply bg-foreground/12;
+    }
     .btn-xs {
-        @apply px-2 py-1 text-xs;
+        @apply rounded-md px-2 py-1 text-xs;
     }
     .btn-sm {
         @apply px-3 py-1.5 text-sm;
@@ -211,27 +236,28 @@
         background-position: right 0.75rem center;
         background-size: 1rem;
     }
+    /* Our own option list, where the browser can do it. */
     @supports (appearance: base-select) and selector(::picker(select)) {
-        select.admin-select,
-        .admin-select::picker(select) {
+        select.input,
+        select.input::picker(select) {
             appearance: base-select;
         }
-        .admin-select::picker-icon {
+        select.input::picker-icon {
             display: none;
         }
-        .admin-select::picker(select) {
-            @apply mt-1 rounded-lg border border-border bg-card p-1 text-foreground;
+        select.input::picker(select) {
+            @apply mt-1 max-h-80 overflow-y-auto rounded-lg border border-border bg-card p-1 text-foreground;
         }
-        .admin-select option {
+        select.input option {
             @apply rounded-md px-2 py-1.5;
         }
-        .admin-select option:checked {
+        select.input option:checked {
             @apply bg-primary/12;
         }
-        .admin-select option:hover {
+        select.input option:hover {
             @apply bg-secondary;
         }
-        .admin-select option:focus-visible {
+        select.input option:focus-visible {
             @apply outline-2 -outline-offset-2 outline-primary;
         }
     }

@@ -3,7 +3,7 @@
 <div class="filter-field">
     <label for="{{ $id }}">{{ $label }}</label>
     @if ($type === 'select')
-        <select id="{{ $id }}" {{ $attributes->class('input admin-select') }}>
+        <select id="{{ $id }}" {{ $attributes->class('input') }}>
             {{ $slot }}
         </select>
     @else
