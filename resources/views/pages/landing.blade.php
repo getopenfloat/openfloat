@@ -10,7 +10,6 @@
                     <span>
                         <span>Auction</span>
                         <span>Trade</span>
-                        <span>Manage</span>
                         <span>Buy</span>
                         <span>Sell</span>
                     </span>
@@ -18,8 +17,7 @@
                 <br>
                 your CS2 skins.
             </h1>
-            <p class="text-foreground-muted mt-5 text-lg">An open-source marketplace for Counter-Strike 2 items.
-                Shop safely, while knowing everything you need about the skin and seller.</p>
+            <p class="text-foreground-muted mt-5 text-lg">An open-source marketplace for Counter-Strike 2 items.</p>
             <form class="mt-7 flex gap-2" action="{{ route('market') }}" method="GET">
                 <input class="input max-w-86 w-full" name="query" type="search"
                     placeholder="Search skins, knives, stickers..." maxlength="100">
