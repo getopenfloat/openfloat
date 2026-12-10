@@ -45,7 +45,7 @@ class RegisterController extends Controller
         ]);
 
         try {
-            DB::select('select register_account(?, ?, ?)', [
+            $created = DB::selectOne('select register_account(?, ?, ?) as id', [
                 $request->email,
                 $request->display_name,
                 Hash::make($request->password),
@@ -56,8 +56,7 @@ class RegisterController extends Controller
             ]);
         }
 
-        // Attempt login for the newly registered user.
-        Auth::attempt($request->only('email', 'password'));
+        Auth::loginUsingId($created->id);
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();

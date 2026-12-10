@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ItemVariant;
 use App\Models\User;
+use App\Support\Format;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,12 +15,14 @@ class NewItemController extends Controller
 {
     public function create(Request $request): View
     {
+        Gate::authorize('activeAccount', User::class);
+
         $query = trim((string) $request->query('query', ''));
 
         $variants = ItemVariant::query()
             ->select('item_variant.*')
             ->join('item', 'item.id', '=', 'item_variant.item_id')
-            ->when($query !== '', fn ($builder) => $builder->where('item.name', 'ILIKE', '%'.$query.'%'))
+            ->when($query !== '', fn ($builder) => $builder->where('item.name', 'ilike', Format::likePattern($query)))
             ->with('item')
             ->orderBy('item.name')
             ->orderBy('item_variant.id')

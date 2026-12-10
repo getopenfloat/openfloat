@@ -32,12 +32,12 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_login_redirects_to_profile_even_with_a_previous_intended_destination(): void
+    public function test_login_redirects_to_intended_destination(): void
     {
         $this->withSession(['url.intended' => url('/market')])->post('/login', [
             'email' => 'bruno@example.com',
             'password' => 'openfloat',
-        ])->assertRedirect('/profile/2');
+        ])->assertRedirect('/market');
     }
 
     public function test_signed_in_users_visiting_login_are_redirected_to_their_profile(): void

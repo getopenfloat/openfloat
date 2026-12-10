@@ -28,13 +28,14 @@ class PurchaseController extends Controller
     public function storeRating(Request $request, int $purchase): RedirectResponse
     {
         Gate::authorize('activeAccount', User::class);
-        DB::transaction(function () use ($request, $purchase) {
+        $data = $request->validate([
+            'score' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($request, $purchase, $data) {
             $purchase = $request->user()->purchases()->lockForUpdate()->findOrFail($purchase);
             Gate::authorize('rate', $purchase);
-            $data = $request->validate([
-                'score' => ['required', 'integer', 'between:1,5'],
-                'comment' => ['nullable', 'string'],
-            ]);
             $purchase->rating()->create($data);
         });
 

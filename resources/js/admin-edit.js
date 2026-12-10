@@ -1,7 +1,30 @@
+function withInventoryPage(href) {
+    const url = new URL(href);
+    const page = new URLSearchParams(window.location.search).get(
+        'inventory_page',
+    );
+    if (page) url.searchParams.set('inventory_page', page);
+    else url.searchParams.delete('inventory_page');
+
+    return url.href;
+}
+
 function initializeEditForm(form) {
     if (!form?.dataset.savedValues) return;
 
     const savedValues = JSON.parse(form.dataset.savedValues);
+    form.addEventListener('submit', ({ submitter }) => {
+        form.action = withInventoryPage(form.action);
+        if (submitter?.hasAttribute('formaction')) {
+            submitter.formAction = withInventoryPage(submitter.formAction);
+        }
+    });
+
+    const cancelLink = form.querySelector('[data-admin-edit-cancel]');
+    cancelLink?.addEventListener('click', () => {
+        cancelLink.href = withInventoryPage(cancelLink.href);
+    });
+
     form.addEventListener('formdata', ({ formData }) => {
         if (formData.get('_method') !== 'PATCH') return;
 
@@ -23,19 +46,11 @@ export function initializeAdminEdit() {
     initializeEditForm(form);
 
     const editLink = document.querySelector('[data-admin-edit-link]');
+
     editLink?.addEventListener('click', async (event) => {
-        if (
-            event.button !== 0 ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey
-        )
-            return;
+        editLink.href = withInventoryPage(editLink.href);
 
         event.preventDefault();
-        if (panel.hasAttribute('aria-busy')) return;
-        panel.setAttribute('aria-busy', 'true');
 
         try {
             const response = await fetch(editLink.href, {
@@ -57,9 +72,7 @@ export function initializeAdminEdit() {
             editLink.hidden = true;
             form.querySelector('[data-edit-focus]')?.focus();
         } catch {
-            window.location.assign(editLink.href);
-        } finally {
-            panel.removeAttribute('aria-busy');
+            window.location.assign(withInventoryPage(editLink.href));
         }
     });
 }

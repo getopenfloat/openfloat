@@ -78,7 +78,7 @@ class NotificationController extends Controller
     // Called when the user opens the notifications panel.
     public function read(Request $request): Response
     {
-        $request->user()->notifications()->whereNull('read_at')->update(['read_at' => now()]);
+        $request->user()->notifications()->whereNull('read_at')->update(['read_at' => DB::raw('clock_timestamp()')]);
 
         return response()->noContent();
     }

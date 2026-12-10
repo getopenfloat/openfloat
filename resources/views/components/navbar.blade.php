@@ -1,15 +1,30 @@
 {{--
-    Site header: logo + links. Below md the links collapse behind a hamburger
+    Site header: logo + links. Below lg the links collapse behind a hamburger
     (styles: .navbar-menu in app.css, toggling: resources/js/navbar.js).
     Props: links (route name => label), home (route the logo goes to).
 --}}
-@use('Illuminate\Support\Str')
-
 @props(['links' => [], 'home' => 'landing'])
 
 @php
     // Who is logged in decides the account buttons (the auth:admin middleware makes "admin" the default guard).
     $isAdmin = auth()->getDefaultDriver() === 'admin';
+
+    // The account menu: [label, url, pages that light it up], with a divider between the groups.
+    $menu = [];
+    if (auth()->check() && !$isAdmin) {
+        $menu = [
+            [
+                ['My area', route('account.overview'), ['me']],
+                ['My inventory', route('inventory'), ['me/inventory*', 'me/listings*', 'me/listing-drafts*']],
+                ['My trades', route('account.trades', 'purchases'), ['me/trades*']],
+                ['My watchlist', route('following'), ['me/watchlist']],
+            ],
+            [
+                ['My profile', route('profile.show', auth()->user()), ['profile/' . auth()->id()]],
+                ['Account settings', route('profile.edit'), ['me/profile', 'me/notifications', 'me/credit']],
+            ],
+        ];
+    }
 @endphp
 
 <header class="border-border bg-card border-b">
@@ -21,25 +36,26 @@
                 width="384" height="95">
         </a>
 
-        <button class="group/toggle btn btn-ghost btn-sm btn-square ml-auto md:hidden" type="button"
+        <button class="group/toggle btn btn-ghost btn-sm btn-square ml-auto lg:hidden" type="button"
             aria-expanded="false" aria-controls="navbar-menu" aria-label="Open menu" data-navbar-toggle>
             <x-icons.menu class="h-5 w-5 group-aria-expanded/toggle:hidden" />
             <x-icons.close class="hidden h-5 w-5 group-aria-expanded/toggle:block" />
         </button>
 
-        <div id="navbar-menu" class="navbar-menu md:flex md:flex-1" data-navbar-menu>
-            <div class="min-h-0 max-md:overflow-hidden md:flex md:flex-1">
+        <div id="navbar-menu" class="navbar-menu lg:flex lg:flex-1" data-navbar-menu>
+            <div class="min-h-0 max-lg:overflow-hidden lg:flex lg:flex-1">
                 <div
-                    class="max-md:border-border flex gap-3 max-md:mt-4 max-md:flex-col max-md:border-t max-md:pt-3 md:flex-1 md:items-center">
-                    <nav class="flex gap-1 max-md:flex-col" aria-label="Main">
+                    class="max-lg:border-border flex gap-3 max-lg:mt-4 max-lg:flex-col max-lg:border-t max-lg:pt-3 lg:flex-1 lg:items-center">
+                    <nav class="flex gap-1 max-lg:flex-col" aria-label="Main">
                         @foreach ($links as $route => $label)
-                            {{-- The highlight comes from .btn-ghost[aria-current='page'] in app.css. --}}
+                            {{-- Lit on its page and anything under it, so My area covers all of /me. Styled by .btn-ghost[aria-current='page']. --}}
+                            @php $path = ltrim(route($route, absolute: false), '/'); @endphp
                             <a class="btn btn-ghost btn-sm" href="{{ route($route) }}"
-                                @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
+                                @if (request()->is($path, "$path/*")) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
                     </nav>
 
-                    <nav class="flex gap-2 max-md:flex-col md:ml-auto md:items-center" aria-label="Account">
+                    <nav class="flex gap-2 max-lg:flex-col lg:ml-auto lg:items-center" aria-label="Account">
                         @if (!auth()->check() || $isAdmin)
                             <x-theme-toggle />
                         @endif
@@ -124,43 +140,23 @@
                                 <div class="relative" data-dropdown>
                                     <button class="btn btn-ghost btn-sm" type="button" data-dropdown-trigger
                                         aria-label="Account menu" aria-expanded="false" aria-controls="account-panel">
-                                        @if (auth()->user()->hasProfilePicture())
-                                            <img class="block size-7 shrink-0 rounded-full object-cover"
-                                                src="{{ auth()->user()->picture }}" alt="" width="28"
-                                                height="28">
-                                        @else
-                                            <span
-                                                class="bg-primary/15 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
-                                                aria-hidden="true">
-                                                {{ Str::upper(Str::substr(auth()->user()->display_name, 0, 1)) }}
-                                            </span>
-                                        @endif
-                                        <span class="md:hidden">Account</span>
+                                        <x-avatar class="size-7 text-sm" :user="auth()->user()" />
+                                        <span class="lg:hidden">Account</span>
                                         <x-icons.chevron class="size-3" stroke-width="1.75" />
                                     </button>
-                                    <div class="w-full pt-2 md:absolute md:right-0 md:top-full md:z-50 md:w-48"
+                                    <div class="w-full pt-2 lg:absolute lg:right-0 lg:top-full lg:z-50 lg:w-48"
                                         id="account-panel" data-dropdown-panel hidden>
                                         <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('profile.show', auth()->user()) }}"
-                                                @if (request()->routeIs('profile.edit') ||
-                                                        (request()->routeIs('profile.show') && auth()->user()->is(request()->route('user')))) aria-current="page" @endif>My
-                                                profile</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('inventory') }}"
-                                                @if (request()->routeIs('inventory')) aria-current="page" @endif>Inventory</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('listings.index') }}"
-                                                @if (request()->routeIs('listings.index')) aria-current="page" @endif>Listings</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('account.trades', 'purchases') }}"
-                                                @if (request()->routeIs('account.trades', 'account.bids', 'account.stats', 'purchases.*')) aria-current="page" @endif>Trades</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('following') }}"
-                                                @if (request()->routeIs('following')) aria-current="page" @endif>Watchlist</a>
-                                            <a class="btn btn-ghost btn-sm w-full justify-start"
-                                                href="{{ route('account.credit') }}"
-                                                @if (request()->routeIs('account.credit')) aria-current="page" @endif>Credit</a>
+                                            @foreach ($menu as $group)
+                                                @if (!$loop->first)
+                                                    <div class="border-border my-1 border-t"></div>
+                                                @endif
+                                                @foreach ($group as [$label, $url, $pages])
+                                                    <a class="btn btn-ghost btn-sm w-full justify-start"
+                                                        href="{{ $url }}"
+                                                        @if (request()->is(...$pages)) aria-current="page" @endif>{{ $label }}</a>
+                                                @endforeach
+                                            @endforeach
                                             <x-theme-toggle menu />
                                             <form class="border-border mt-1 border-t pt-1" method="POST"
                                                 action="{{ route('logout') }}">

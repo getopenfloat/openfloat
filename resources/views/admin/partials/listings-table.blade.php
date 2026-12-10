@@ -64,7 +64,7 @@
             </x-admin.table-compact.cell>
             <x-admin.table-compact.cell>{{ $listing->deadline?->format('j M Y H:i') ?? '—' }}</x-admin.table-compact.cell>
             <x-admin.table-compact.cell>
-                <div class="flex items-center justify-end gap-2">
+                <div class="flex items-center gap-2">
                     <a class="btn btn-secondary btn-sm whitespace-nowrap"
                         href="{{ route('admin.listings.show', $params) }}"
                         aria-label="Inspect listing {{ $listing->id }}">Inspect</a>

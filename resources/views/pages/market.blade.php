@@ -247,7 +247,7 @@
             </div>
 
             {{-- The listings! market-filters.js swaps these when a eventually filter changes --}}
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-market-items data-live-listings
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-market-items data-live-listings
                 data-context="market" data-events-url="{{ route('listings.live.events') }}">
                 @include('partials.market-listings', ['listings' => $listings])
                 @if ($listings->isEmpty())

@@ -35,7 +35,7 @@ class AccountTest extends TestCase
             $this->get($url)->assertRedirect('/login');
         }
         $this->post('/me/credit', ['amount' => 10])->assertRedirect('/login');
-        $this->patch('/profile/password')->assertRedirect('/login');
+        $this->patch('/me/profile/password')->assertRedirect('/login');
     }
 
     public function test_every_account_page_loads(): void
@@ -47,7 +47,7 @@ class AccountTest extends TestCase
         $this->get('/me/trades/sales')->assertOk()->assertSee('Trades')->assertSee('Items you sold');
         $this->get('/me/trades/stats')->assertOk()->assertSeeInOrder(['As a seller', 'Average rating', 'As a buyer', 'Credit spent']);
         $this->get('/me/credit')->assertOk()->assertSee('Total balance');
-        $this->get('/profile')->assertOk()->assertSee('Change password')->assertSee('Current password');
+        $this->get('/me/profile')->assertOk()->assertSee('Change password')->assertSee('Current password');
     }
 
     public function test_trades_only_accept_purchases_or_sales(): void
@@ -100,11 +100,11 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->from('/profile')->patch('/profile/password', [
+        $this->actingAs($ada)->from('/me/profile')->patch('/me/profile/password', [
             'current_password' => 'wrong-password',
             'password' => 'new-password-123',
             'password_confirmation' => 'new-password-123',
-        ])->assertRedirect('/profile#change-password')->assertSessionHasErrors('current_password');
+        ])->assertRedirect('/me/profile#change-password')->assertSessionHasErrors('current_password');
 
         $this->assertTrue(Hash::check('openfloat', $ada->fresh()->password_hash));
     }
@@ -113,11 +113,11 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->patch('/profile/password', [
+        $this->actingAs($ada)->patch('/me/profile/password', [
             'current_password' => 'openfloat',
             'password' => 'new-password-123',
             'password_confirmation' => 'new-password-123',
-        ])->assertRedirect('/profile')->assertSessionHas('success');
+        ])->assertRedirect('/me/profile')->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('new-password-123', $ada->fresh()->password_hash));
     }
@@ -126,17 +126,17 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->from('/profile')->patch('/profile/password', [
+        $this->actingAs($ada)->from('/me/profile')->patch('/me/profile/password', [
             'current_password' => 'openfloat',
             'password' => 'openfloat',
             'password_confirmation' => 'openfloat',
-        ])->assertRedirect('/profile#change-password')->assertSessionHasErrors(['password' => "You've used this password before. Please choose a new one."]);
+        ])->assertRedirect('/me/profile#change-password')->assertSessionHasErrors(['password' => "You've used this password before. Please choose a new one."]);
     }
 
     public function test_an_earlier_password_cannot_be_reused(): void
     {
         $ada = $this->ada();
-        $change = fn (string $current, string $new) => $this->actingAs($ada->fresh())->from('/profile')->patch('/profile/password', [
+        $change = fn (string $current, string $new) => $this->actingAs($ada->fresh())->from('/me/profile')->patch('/me/profile/password', [
             'current_password' => $current,
             'password' => $new,
             'password_confirmation' => $new,
@@ -154,15 +154,15 @@ class AccountTest extends TestCase
 
     public function test_guests_cannot_delete_an_account(): void
     {
-        $this->delete('/profile', ['current_password' => 'openfloat'])->assertRedirect('/login');
+        $this->delete('/me/profile', ['current_password' => 'openfloat'])->assertRedirect('/login');
     }
 
     public function test_deleting_the_account_needs_the_current_password(): void
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->from('/profile')->delete('/profile', ['current_password' => 'wrong-password'])
-            ->assertRedirect('/profile#delete-account')
+        $this->actingAs($ada)->from('/me/profile')->delete('/me/profile', ['current_password' => 'wrong-password'])
+            ->assertRedirect('/me/profile#delete-account')
             ->assertSessionHasErrorsIn('deleteAccount', 'current_password');
 
         $this->assertSame(AccountState::Active, $ada->fresh()->state);
@@ -173,7 +173,7 @@ class AccountTest extends TestCase
     {
         $ada = $this->ada();
 
-        $this->actingAs($ada)->delete('/profile', ['current_password' => 'openfloat'])
+        $this->actingAs($ada)->delete('/me/profile', ['current_password' => 'openfloat'])
             ->assertRedirect('/')
             ->assertSessionHas('success', 'Your account has been deleted.');
 
@@ -211,7 +211,7 @@ class AccountTest extends TestCase
         $ada = $this->ada();
         DB::table('user_account')->where('id', $ada->id)->update(['state' => 'blocked']);
 
-        $this->actingAs($ada->fresh())->delete('/profile', ['current_password' => 'openfloat'])->assertForbidden();
+        $this->actingAs($ada->fresh())->delete('/me/profile', ['current_password' => 'openfloat'])->assertForbidden();
         $this->assertSame(AccountState::Blocked, $ada->fresh()->state);
     }
 }

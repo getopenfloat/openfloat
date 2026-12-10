@@ -82,7 +82,7 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to the user profile.'
+                  description: 'Successful authentication. Redirect to the intended page, or to the user profile.'
                   value: '/profile/{id}'
                 302Error:
                   description: 'Failed authentication. Redirect to the login form.'
@@ -174,7 +174,7 @@ paths:
     get:
       operationId: R106
       summary: 'R106: Password setup form'
-      description: 'Provide the initial password form, opened from the setup link an administrator shares after creating an account (R508, R522). Access: PUB.'
+      description: 'Provide the initial password form, opened from the setup link emailed when an administrator creates an account (R508) or resends an expired invitation (R523). Access: PUB.'
       tags:
         - 'M01: Authentication'
       responses:
@@ -185,7 +185,7 @@ paths:
     post:
       operationId: R107
       summary: 'R107: Password setup action'
-      description: 'Set the initial password of an account created by an administrator. Access: PUB.'
+      description: 'Set the initial password of an invited account created by an administrator. Accepts a form or a JSON body. Access: PUB.'
       tags:
         - 'M01: Authentication'
       requestBody:
@@ -193,19 +193,10 @@ paths:
         content:
           application/x-www-form-urlencoded:
             schema:
-              type: object
-              properties:
-                password:
-                  type: string
-                  format: password
-                  minLength: 8
-                password_confirmation:
-                  type: string
-                  format: password
-                  description: Must match the password.
-              required:
-                - password
-                - password_confirmation
+              $ref: '#/components/schemas/PasswordSetup'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordSetup'
       responses:
         '302':
           description: 'Redirect after processing the new password.'
@@ -355,61 +346,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing details.'
-    patch:
-      operationId: R311
-      summary: 'R311: Edit listing action'
-      description: 'Update the title, description and price of an active listing before it receives a bid or purchase. The sale kind and deadline cannot change. Access: OWN.'
-      tags:
-        - 'M03: Trading'
-      requestBody:
-        required: true
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                  maxLength: 250
-                description:
-                  type: string
-                price:
-                  type: number
-                  minimum: 0.01
-                  maximum: 9999999999.99
-                  description: Asking price, or starting price of an auction.
-              required:
-                - title
-                - price
-      responses:
-        '302':
-          description: 'Redirect after processing the changes.'
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                302Success:
-                  description: 'Listing saved. Redirect to the listing.'
-                  value: '/listings/{id}'
-                302Error:
-                  description: 'Invalid data, or the listing received a bid or purchase. Redirect back with errors.'
-                  value: '/listings/{id}/edit'
-    delete:
-      operationId: R312
-      summary: 'R312: Withdraw listing action'
-      description: 'Withdraw an active listing with no bids or purchase. The item stays in the inventory and can be listed again. Access: OWN.'
-      tags:
-        - 'M03: Trading'
-      responses:
-        '302':
-          description: 'Listing withdrawn. Redirect to the seller listings.'
-          headers:
-            Location:
-              schema:
-                type: string
-              example: '/my-listings'
-  /api/listings/{listing}/bids:
+
+  /fragments/listings/{listing}/bids:
     get:
       operationId: R203
       summary: 'R203: Auction bid history'
@@ -429,7 +367,7 @@ paths:
         '404':
           description: 'Listing not found or not an auction, or page past the end.'
 
-  /api/variants/{variant}/market:
+  /fragments/variants/{variant}/market:
     get:
       operationId: R204
       summary: 'R204: Item variant market summary'
@@ -454,7 +392,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/listings/events:
+  /fragments/listings/events:
     get:
       operationId: R205
       summary: 'R205: Live listing updates'
@@ -537,7 +475,7 @@ paths:
 
   # M03: Trading
 
-  /inventory:
+  /me/inventory:
     get:
       operationId: R301
       summary: 'R301: View inventory'
@@ -580,11 +518,11 @@ paths:
               examples:
                 302Success:
                   description: 'Item added. Redirect to the inventory.'
-                  value: '/inventory'
+                  value: '/me/inventory'
                 302Error:
                   description: 'Unknown variant. Redirect back with errors.'
-                  value: '/inventory/new'
-  /inventory/new:
+                  value: '/me/inventory/new'
+  /me/inventory/new:
     get:
       operationId: R302
       summary: 'R302: New item catalogue search'
@@ -605,7 +543,60 @@ paths:
         '302':
           $ref: '#/components/responses/SignInRedirect'
 
-  /inventory/{instance}/listing-draft:
+  /me/inventory/steam:
+    get:
+      operationId: R321
+      summary: 'R321: Start Steam account connection'
+      description: 'Redirect the signed-in user to Steam OpenID sign-in to link their Steam account for background CS2 inventory import (D12 on UI10). Access: USR.'
+      tags:
+        - 'M03: Trading'
+      responses:
+        '302':
+          description: 'Redirect to Steam OpenID sign-in, or to the login form when not signed in.'
+        '403':
+          description: 'Forbidden. The account is not active.'
+    delete:
+      operationId: R323
+      summary: 'R323: Disconnect Steam account action'
+      description: "Remove the signed-in user's Steam connection (D12 on UI10). Previously imported items and listings stay in OpenFloat. Access: USR."
+      tags:
+        - 'M03: Trading'
+      responses:
+        '302':
+          description: 'Steam account disconnected. Redirect to the inventory.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/me/inventory'
+        '403':
+          description: 'Forbidden. The account is not active.'
+
+  /me/inventory/steam/callback:
+    get:
+      operationId: R322
+      summary: 'R322: Complete Steam account connection'
+      description: 'Handle the Steam OpenID callback, link the verified Steam account to the signed-in user for background inventory sync and redirect to the inventory (UI10). Access: USR.'
+      tags:
+        - 'M03: Trading'
+      responses:
+        '302':
+          description: 'Redirect to the inventory after linking the Steam account.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Steam account connected.'
+                  value: '/me/inventory'
+                302Error:
+                  description: 'Steam verification failed or Steam account already linked to another OpenFloat account.'
+                  value: '/me/inventory'
+        '403':
+          description: 'Forbidden. The account is not active.'
+
+  /me/inventory/{instance}/listing-draft:
     parameters:
       - name: instance
         in: path
@@ -645,11 +636,11 @@ paths:
               examples:
                 302Success:
                   description: 'Draft saved. Redirect to the draft editor.'
-                  value: '/listing-drafts/{id}/edit'
+                  value: '/me/listing-drafts/{id}/edit'
                 302Error:
                   description: 'Invalid data, or the item became unavailable. Redirect back with errors.'
-                  value: '/inventory/{instance}/listing-draft'
-  /listing-drafts/{listing}/edit:
+                  value: '/me/inventory/{instance}/listing-draft'
+  /me/listing-drafts/{listing}/edit:
     get:
       operationId: R306
       summary: 'R306: Edit listing draft form'
@@ -661,7 +652,7 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the draft editor.'
-  /listing-drafts/{listing}:
+  /me/listing-drafts/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
     patch:
@@ -693,13 +684,13 @@ paths:
               examples:
                 302Saved:
                   description: 'Draft saved. Redirect to the draft editor.'
-                  value: '/listing-drafts/{id}/edit'
+                  value: '/me/listing-drafts/{id}/edit'
                 302Published:
                   description: 'Listing published. Redirect to the listing.'
                   value: '/listings/{id}'
                 302Error:
                   description: 'Invalid data, or the item is no longer available. Redirect back with errors.'
-                  value: '/listing-drafts/{id}/edit'
+                  value: '/me/listing-drafts/{id}/edit'
     delete:
       operationId: R308
       summary: 'R308: Delete listing draft action'
@@ -708,13 +699,23 @@ paths:
         - 'M03: Trading'
       responses:
         '302':
-          description: 'Draft deleted. Redirect to the inventory.'
+          description: 'Redirect after deleting, or to the login form when not signed in.'
           headers:
             Location:
               schema:
                 type: string
-              example: '/inventory'
-  /my-listings:
+              examples:
+                302Success:
+                  description: 'Draft deleted. Redirect to the inventory.'
+                  value: '/me/inventory'
+                302Error:
+                  description: 'The database refused the deletion. Redirect to the draft editor with the error.'
+                  value: '/me/listing-drafts/{id}/edit'
+        '403':
+          description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'Not found. No draft with this id belongs to the user.'
+  /me/listings:
     get:
       operationId: R309
       summary: 'R309: View my listings'
@@ -735,7 +736,7 @@ paths:
           description: 'Ok. Show the listings.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
-  /listings/{listing}/edit:
+  /me/listings/{listing}/edit:
     get:
       operationId: R310
       summary: 'R310: Edit listing form'
@@ -747,6 +748,73 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing editor.'
+  /me/listings/{listing}:
+    parameters:
+      - $ref: '#/components/parameters/listingId'
+    patch:
+      operationId: R311
+      summary: 'R311: Edit listing action'
+      description: 'Update the title, description and price of an active listing before it receives a bid or purchase. The sale kind and deadline cannot change. Access: OWN.'
+      tags:
+        - 'M03: Trading'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  maxLength: 250
+                description:
+                  type: string
+                price:
+                  type: number
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Asking price, or starting price of an auction.
+              required:
+                - title
+                - price
+      responses:
+        '302':
+          description: 'Redirect after processing the changes.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Listing saved. Redirect to the listing.'
+                  value: '/listings/{id}'
+                302Error:
+                  description: 'Invalid data, or the listing received a bid or purchase. Redirect back with errors.'
+                  value: '/me/listings/{id}/edit'
+    delete:
+      operationId: R312
+      summary: 'R312: Withdraw listing action'
+      description: 'Withdraw an active listing with no bids or purchase. The item stays in the inventory and can be listed again. Access: OWN.'
+      tags:
+        - 'M03: Trading'
+      responses:
+        '302':
+          description: 'Redirect after withdrawing, or to the login form when not signed in.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Listing withdrawn. Redirect to the seller listings.'
+                  value: '/me/listings'
+                302Error:
+                  description: 'A bid or purchase arrived first and the database refused. Redirect to the listing with the error.'
+                  value: '/listings/{id}'
+        '403':
+          description: 'Forbidden. The account is not active, or the listing has bids or a purchase.'
+        '404':
+          description: 'Not found. No active listing with this id belongs to the user.'
   /listings/{listing}/bids:
     post:
       operationId: R313
@@ -824,7 +892,7 @@ paths:
     get:
       operationId: R315
       summary: 'R315: View trades'
-      description: "Show the signed-in user's trades. side=purchases lists purchases and won auctions, with rating actions (UI16); side=sales lists sales with the rating received. A bar switches between the two. Access: USR."
+      description: "Show the signed-in user's trades (/me/trades redirects to /me/trades/purchases). side=purchases lists purchases and won auctions, with rating actions (UI16); side=sales lists sales with the rating received. A bar switches between purchases, sales, bids and statistics. Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
@@ -842,7 +910,7 @@ paths:
           $ref: '#/components/responses/SignInRedirect'
         '404':
           description: 'Unknown side or page.'
-  /purchases/{purchase}/rating:
+  /me/trades/purchases/{purchase}/rating:
     parameters:
       - $ref: '#/components/parameters/purchaseId'
     get:
@@ -888,19 +956,26 @@ paths:
                   value: '/me/trades/purchases'
                 302Error:
                   description: 'Invalid score. Redirect back with errors.'
-                  value: '/purchases/{id}/rating'
-  /following:
+                  value: '/me/trades/purchases/{id}/rating'
+  /me/watchlist:
     get:
       operationId: R318
       summary: 'R318: View followed auctions'
-      description: 'Show the auctions the signed-in user follows, ending soonest first (UI14). Access: USR.'
+      description: 'Show the auctions the signed-in user follows, ending soonest first (UI14), or with view=ending-soon the active auctions ending within 24 hours that the user created or bid on (UI15). Access: USR.'
       tags:
         - 'M03: Trading'
       parameters:
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ending-soon]
+          description: Set to ending-soon to show the user's own or bidded auctions ending within 24 hours (UI15).
         - $ref: '#/components/parameters/page'
       responses:
         '200':
-          description: 'Ok. Show the followed auctions.'
+          description: 'Ok. Show the followed or ending-soon auctions.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
 
@@ -926,7 +1001,53 @@ paths:
                   followers:
                     type: integer
         '302':
-          description: 'Follow state changed. Redirect back to the previous page.'
+          description: 'Follow state changed. Redirect back to the previous page, or to the login form when not signed in.'
+        '401':
+          description: 'Unauthorized. Script request without a signed-in user.'
+        '403':
+          description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'Not found. The listing does not exist, is not visible to the user, or is not an auction.'
+
+  /listings/{listing}/reports:
+    post:
+      operationId: R320
+      summary: 'R320: Report listing action'
+      description: 'Submit a moderation report for a published listing that the user does not own (D04 on UI08). Duplicate open reports from the same user are ignored gracefully. Access: USR.'
+      tags:
+        - 'M03: Trading'
+      parameters:
+        - $ref: '#/components/parameters/listingId'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+                  description: Reason for reporting the listing.
+              required:
+                - reason
+      responses:
+        '302':
+          description: 'Redirect back to the listing after submitting the report.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Report submitted (or already open for this listing).'
+                  value: '/listings/{id}'
+                302Error:
+                  description: 'Missing or invalid reason. Redirect back with errors.'
+                  value: '/listings/{id}'
+        '403':
+          description: 'Forbidden. The user owns the listing, the account is not active, or the listing cannot be reported.'
   /profile/{user}:
     get:
       operationId: R210
@@ -953,7 +1074,7 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the user profile.'
-  /profile:
+  /me/profile:
     get:
       operationId: R402
       summary: 'R402: Edit profile form'
@@ -1003,7 +1124,7 @@ paths:
                   value: '/profile/{id}'
                 302Error:
                   description: 'Invalid data. Redirect to the profile editor with errors.'
-                  value: '/profile'
+                  value: '/me/profile'
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
@@ -1038,12 +1159,141 @@ paths:
                   value: '/'
                 302Error:
                   description: 'Wrong or missing password. Redirect to the profile editor with errors.'
-                  value: '/profile#delete-account'
+                  value: '/me/profile#delete-account'
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
         '403':
           description: 'Forbidden. The account is not active.'
+
+  /me/profile/password:
+    patch:
+      operationId: R407
+      summary: 'R407: Change password action'
+      description: "Update the signed-in user's password after confirming the current password and verifying the new password was not used before (UI20). Regenerates the session and clears remember-me tokens. Access: OWN."
+      tags:
+        - 'M04: User Account'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  format: password
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                password_confirmation:
+                  type: string
+                  format: password
+                  description: Must match the new password.
+              required:
+                - current_password
+                - password
+                - password_confirmation
+      responses:
+        '302':
+          description: 'Redirect after processing the password change.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Password changed. Redirect to the profile editor.'
+                  value: '/me/profile'
+                302Error:
+                  description: 'Wrong current password, invalid new password or reused password. Redirect to the password section with errors.'
+                  value: '/me/profile#change-password'
+                302Guest:
+                  description: 'Not signed in. Redirect to the login form.'
+                  value: '/login'
+        '403':
+          description: 'Forbidden. The account is not active.'
+
+  /me/notifications:
+    get:
+      operationId: R408
+      summary: 'R408: Notification settings form'
+      description: 'Provide the notification preferences form for followed-auction events (UI20). Access: USR.'
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. Show the notification settings form.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+    patch:
+      operationId: R409
+      summary: 'R409: Update notification settings action'
+      description: 'Save which followed-auction notification events are enabled for the signed-in user. Access: USR.'
+      tags:
+        - 'M04: User Account'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                follow_bid:
+                  type: boolean
+                follow_ending:
+                  type: boolean
+                follow_ended:
+                  type: boolean
+                follow_deleted:
+                  type: boolean
+                follow_stopped:
+                  type: boolean
+                follow_winner:
+                  type: boolean
+              required:
+                - follow_bid
+                - follow_ending
+                - follow_ended
+                - follow_deleted
+                - follow_stopped
+                - follow_winner
+      responses:
+        '302':
+          description: 'Redirect after saving notification preferences.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Preferences saved. Redirect to notification settings.'
+                  value: '/me/notifications'
+                302Error:
+                  description: 'Invalid preference value. Redirect back with errors.'
+                  value: '/me/notifications'
+                302Guest:
+                  description: 'Not signed in. Redirect to the login form.'
+                  value: '/login'
+
+  /fragments/notifications/events:
+    get:
+      operationId: R410
+      summary: 'R410: Live notification updates'
+      description: "Send an event stream with the signed-in user's rendered notification panel (UI19), pushing an updated panel whenever their notifications change. The stream ends after about a minute and the browser reconnects. Access: USR."
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. Event stream. Each data event is a JSON-encoded HTML string for the notification popover.'
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: "data: \"<div data-notifications>...</div>\"\n\n: keep-alive\n\n"
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
 
   /notifications/read:
     post:
@@ -1080,6 +1330,104 @@ paths:
       responses:
         '302':
           description: 'Snooze saved, or invalid value. Redirect back to the previous page.'
+
+  /me:
+    get:
+      operationId: R415
+      summary: 'R415: View my area'
+      description: "Show the signed-in user's personal pages in one place, with counts and what needs attention: drafts, outbid auctions, followed auctions ending today and purchases to rate. Access: USR."
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. Show my area.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+  /me/trades/bids:
+    get:
+      operationId: R411
+      summary: 'R411: View my bids'
+      description: 'Show auctions the signed-in user has placed bids on, latest activity first (UI13). Access: USR.'
+      tags:
+        - 'M04: User Account'
+      parameters:
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200':
+          description: 'Ok. Show the auctions the user has bid on.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Page past the end.'
+
+  /me/trades/stats:
+    get:
+      operationId: R412
+      summary: 'R412: View my trading statistics'
+      description: "Show the signed-in user's seller and buyer trading statistics (UI12). Access: USR."
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. Show the trading statistics.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+
+  /me/credit:
+    get:
+      operationId: R413
+      summary: 'R413: View credit balance and history'
+      description: "Show the signed-in user's available, reserved and total credit balance, test credit top-up form (D03) and credit movement history (UI18). Access: USR."
+      tags:
+        - 'M04: User Account'
+      parameters:
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200':
+          description: 'Ok. Show the credit balance and movement history.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Page past the end.'
+    post:
+      operationId: R414
+      summary: 'R414: Top up credit action'
+      description: "Add test credit to the signed-in user's balance (D03 on UI18). Access: USR."
+      tags:
+        - 'M04: User Account'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  minimum: 0.01
+                  maximum: 10000
+                  description: Amount of credit to add (up to 2 decimal places).
+              required:
+                - amount
+      responses:
+        '302':
+          description: 'Redirect after processing the credit top-up.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Credit added to balance. Redirect to the credit page.'
+                  value: '/me/credit'
+                302Error:
+                  description: 'Invalid amount or account cannot trade. Redirect back with errors.'
+                  value: '/me/credit'
+                302Guest:
+                  description: 'Not signed in. Redirect to the login form.'
+                  value: '/login'
+        '403':
+          description: 'Forbidden. The account is not active.'
 
   # M05: Administration
 
@@ -1131,7 +1479,7 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to the overview.'
+                  description: 'Successful authentication. Redirect to the intended page, or to the overview.'
                   value: '/admin/home'
                 302Error:
                   description: 'Failed authentication. Redirect to the administrator login form.'
@@ -1186,7 +1534,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [active, blocked, closed]
+            enum: [invited, active, blocked, closed]
         - name: created_from
           in: query
           required: false
@@ -1209,10 +1557,14 @@ paths:
                 type: string
         '302':
           description: 'Invalid filters on a page request. Redirect back with errors.'
+        '404':
+          description: 'Page past the end.'
+        '422':
+          description: 'Invalid filter sent by a script, as plain text.'
     post:
       operationId: R508
       summary: 'R508: Create user account action'
-      description: 'Create a user account and generate a password setup link (R106) that expires in one hour. No email is sent, the link is shown to the administrator to share (R522). Access: ADM.'
+      description: 'Create an invited user account and email a one-time password setup link (R106) that expires in one hour. Access: ADM.'
       tags:
         - 'M05: Administration'
       requestBody:
@@ -1241,10 +1593,10 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Account created. Redirect to the setup link page (R522).'
-                  value: '/admin/users/{id}/setup-link'
+                  description: 'Account created and password setup email sent. Redirect to the account (R506).'
+                  value: '/admin/users/{id}'
                 302Error:
-                  description: 'Invalid data or email already taken. Redirect to the form with errors.'
+                  description: 'Invalid data, email already taken or invitation email failed to send. Redirect to the form with errors.'
                   value: '/admin/users/create'
 
   /admin/users/create:
@@ -1264,7 +1616,7 @@ paths:
     get:
       operationId: R506
       summary: 'R506: Inspect user'
-      description: 'Show a user account, its state and inventory to an administrator (UI24). Access: ADM.'
+      description: 'Show a user account, its state, activity summary and inventory to an administrator (UI24). Requests with "X-Requested-With: XMLHttpRequest" return only the inventory table fragment. Access: ADM.'
       tags:
         - 'M05: Administration'
       parameters:
@@ -1276,11 +1628,17 @@ paths:
             minimum: 1
       responses:
         '200':
-          description: 'Ok. Show the user account.'
+          description: 'Ok. Show the user account, or only the inventory table fragment for scripts.'
+          content:
+            text/html:
+              schema:
+                type: string
+        '404':
+          description: 'User not found, or inventory page past the end.'
     patch:
       operationId: R510
       summary: 'R510: Edit user account action'
-      description: "Update a non-closed user's display name or email and record the moderation reason. Accepts a form or a JSON body. Access: ADM."
+      description: "Update a non-closed user's display name or email and record the moderation reason. Invited accounts cannot change their email address (cancel the invitation and create a new one instead). Accepts a form or a JSON body. Access: ADM."
       tags:
         - 'M05: Administration'
       requestBody:
@@ -1310,14 +1668,27 @@ paths:
     get:
       operationId: R509
       summary: 'R509: Edit user account form'
-      description: 'Provide the account edit form. Requests with "X-Requested-With: XMLHttpRequest" return only the form, shown in place. Closed accounts redirect to R506. Access: ADM.'
+      description: 'Provide the account edit form. Requests with "X-Requested-With: XMLHttpRequest" return only the edit form fragment, or only the inventory table when fragment=inventory. Closed accounts redirect to R506. Access: ADM.'
       tags:
         - 'M05: Administration'
       parameters:
         - $ref: '#/components/parameters/userId'
+        - name: fragment
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [inventory]
+          description: Set to inventory on script requests to return only the inventory table while editing.
+        - name: inventory_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
       responses:
         '200':
-          description: 'Ok. Show the edit form.'
+          description: 'Ok. Show the edit form, or the requested fragment for scripts.'
           content:
             text/html:
               schema:
@@ -1399,25 +1770,54 @@ paths:
                 302Error:
                   description: 'Missing reason or account already closed. Redirect with errors.'
                   value: '/admin/users/{id}/edit'
-  /admin/users/{user}/setup-link:
-    get:
-      operationId: R522
-      summary: 'R522: Password setup link'
-      description: 'Show the one-time password setup link of a newly created account (R508) so the administrator can share it. The link is shown once and expires in one hour. Access: ADM.'
+  /admin/users/{user}/reinvite:
+    post:
+      operationId: R523
+      summary: 'R523: Resend user invitation email action'
+      description: 'Generate a new one-hour password setup link (R106) and resend the invitation email for an invited account whose previous invitation has expired. Access: ADM.'
       tags:
         - 'M05: Administration'
       parameters:
         - $ref: '#/components/parameters/userId'
       responses:
-        '200':
-          description: 'Ok. Show the setup link.'
         '302':
-          description: 'No link to show, for example after a reload. Redirect to the user.'
+          description: 'Redirect to the user account after attempting to resend the invitation.'
           headers:
             Location:
               schema:
                 type: string
-              example: '/admin/users/{id}'
+              examples:
+                302Success:
+                  description: 'New invitation email sent.'
+                  value: '/admin/users/{id}'
+                302Error:
+                  description: 'Invitation has not expired, account is not invited, or email could not be sent.'
+                  value: '/admin/users/{id}'
+  /admin/users/{user}/cancel-invitation:
+    post:
+      operationId: R524
+      summary: 'R524: Cancel user invitation action'
+      description: 'Cancel a pending invitation for an invited account before activation, closing the account and recording the moderation reason. Access: ADM.'
+      tags:
+        - 'M05: Administration'
+      parameters:
+        - $ref: '#/components/parameters/userId'
+      requestBody:
+        $ref: '#/components/requestBodies/ModerationReason'
+      responses:
+        '302':
+          description: 'Redirect after cancelling the invitation.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Invitation cancelled. Redirect to the user list.'
+                  value: '/admin/users'
+                302Error:
+                  description: 'Missing reason or account is not invited. Redirect with errors.'
+                  value: '/admin/users/{id}/edit'
   /admin/listings:
     get:
       operationId: R514
@@ -1445,13 +1845,6 @@ paths:
           schema:
             type: string
             enum: [draft, active, ended, stopped]
-        - name: market
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: ['on', 'off']
-          description: Whether the listing can currently be traded in the Market.
         - name: ends_in
           in: query
           required: false
@@ -1469,6 +1862,8 @@ paths:
                 type: string
         '302':
           description: 'Invalid filters, or page past the end. Redirect to a valid page.'
+        '422':
+          description: 'Invalid filter sent by a script, as plain text.'
   /admin/listings/{listing}:
     get:
       operationId: R515
@@ -1523,10 +1918,17 @@ paths:
     get:
       operationId: R518
       summary: 'R518: Find listing reports'
-      description: 'Show listing reports awaiting review or previously decided, newest first. Scripts receive only the results table. Access: ADM.'
+      description: 'Show listing reports awaiting review or previously decided, newest first (UI27). Scripts receive only the results table. Access: ADM.'
       tags:
         - 'M05: Administration'
       parameters:
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 250
+          description: Part of the listing title or reporter display name, or an exact listing id.
         - name: state
           in: query
           required: false
@@ -1551,7 +1953,7 @@ paths:
     get:
       operationId: R519
       summary: 'R519: Inspect listing report'
-      description: 'Show the report, the reported listing, the reason and any earlier decision. Access: ADM.'
+      description: 'Show the report, the reported listing, the reason and any earlier decision (UI28). Access: ADM.'
       tags:
         - 'M05: Administration'
       parameters:
@@ -1681,6 +2083,20 @@ components:
       description: 'Not found.'
 
   schemas:
+    PasswordSetup:
+      type: object
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+        password_confirmation:
+          type: string
+          format: password
+          description: Must match the password.
+      required:
+        - password
+        - password_confirmation
     ListingDraft:
       type: object
       properties:

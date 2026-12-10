@@ -15,7 +15,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ListingDraftController extends Controller
@@ -40,14 +39,8 @@ class ListingDraftController extends Controller
                 $data['deadline'],
                 $data['description'],
             ]);
-        } catch (QueryException $exception) {
-            if (($exception->errorInfo[0] ?? null) !== 'P0001') {
-                throw $exception;
-            }
-
-            throw ValidationException::withMessages([
-                'draft' => 'This item can no longer be used for a draft. Return to your inventory and try again.',
-            ]);
+        } catch (QueryException $e) {
+            return back()->withErrors(['draft' => $this->databaseRule($e)])->withInput();
         }
 
         return redirect()->route('listing-drafts.edit', $draft->id)
@@ -65,25 +58,20 @@ class ListingDraftController extends Controller
     public function update(Request $request, int $listing): RedirectResponse
     {
         $publish = $request->input('action') === 'publish';
+        $data = $this->validatedDraft($request);
 
         try {
-            DB::transaction(function () use ($request, $listing, $publish) {
+            DB::transaction(function () use ($request, $listing, $publish, $data) {
                 $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
                 Gate::authorize($publish ? 'publish' : 'updateDraft', $draft);
-                $draft->update($this->validatedDraft($request));
+                $draft->update($data);
 
                 if ($publish) {
                     DB::select('SELECT publish_listing(?, ?)', [$request->user()->id, $draft->id]);
                 }
             });
-        } catch (QueryException $exception) {
-            if (! $publish || ($exception->errorInfo[0] ?? null) !== 'P0001') {
-                throw $exception;
-            }
-
-            throw ValidationException::withMessages([
-                'draft' => 'This draft cannot be published. Check your inventory: the item may already be listed or unavailable. If its details changed, create a new draft.',
-            ]);
+        } catch (QueryException $e) {
+            return back()->withErrors(['draft' => $this->databaseRule($e)])->withInput();
         }
 
         if ($publish) {
@@ -96,11 +84,15 @@ class ListingDraftController extends Controller
 
     public function destroy(Request $request, int $listing): RedirectResponse
     {
-        DB::transaction(function () use ($request, $listing) {
-            $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
-            Gate::authorize('deleteDraft', $draft);
-            DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $draft->id]);
-        });
+        try {
+            DB::transaction(function () use ($request, $listing) {
+                $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
+                Gate::authorize('deleteDraft', $draft);
+                DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $draft->id]);
+            });
+        } catch (QueryException $e) {
+            return redirect()->route('listing-drafts.edit', $listing)->withErrors(['draft' => $this->databaseRule($e)]);
+        }
 
         return redirect()->route('inventory')->withSuccess('Draft deleted.');
     }
@@ -129,12 +121,14 @@ class ListingDraftController extends Controller
         $data = $request->validate([
             'kind' => ['required', Rule::enum(ListingKind::class)],
             'title' => ['required', 'string', 'max:250'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
             'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i', 'after:now'],
         ]);
 
-        $data['description'] ??= '';
+        if (! isset($data['description'])) {
+            $data['description'] = '';
+        }
         $data['deadline'] = isset($data['deadline'])
             ? Carbon::parse($data['deadline'], config('app.timezone'))->toIso8601String()
             : null;

@@ -13,7 +13,7 @@ CREATE DOMAIN credit AS numeric(12, 2) CHECK (VALUE <> 'NaN'::numeric);
 CREATE DOMAIN fraction AS numeric CHECK (VALUE BETWEEN 0 AND 1);
 CREATE TYPE attachment_kind AS ENUM ('sticker', 'charm', 'patch');
 CREATE TYPE item_origin AS ENUM ('local', 'steam');
-CREATE TYPE account_state AS ENUM ('active', 'blocked', 'closed');
+CREATE TYPE account_state AS ENUM ('invited', 'active', 'blocked', 'closed');
 CREATE TYPE refresh_result AS ENUM ('pending', 'complete', 'partial', 'private', 'failed');
 CREATE TYPE exterior AS ENUM ('factory_new', 'minimal_wear', 'field_tested', 'well_worn',
   'battle_scarred');
@@ -1004,18 +1004,16 @@ LANGUAGE sql AS $$
 $$;
 
 -- TRAN02. Admin creates an account, the user sets their password from a link.
-CREATE FUNCTION invite_account (admin bigint, address text, name text, password text, token text)
+CREATE FUNCTION invite_account (admin bigint, address text, name text, password text, token text, expiry_seconds integer)
   RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE result bigint;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM administrator WHERE id = admin) THEN
     RAISE EXCEPTION 'Administrator required';
   END IF;
-  -- Laravel sends a hashed random password and the hashed setup token (no plain text here).
-  result := register_account (address, name, password);
-  UPDATE user_account
-  SET reset_token_hash = token, reset_expires_at = clock_timestamp() + interval '1 hour'
-  WHERE id = result;
+  INSERT INTO user_account (email, display_name, password_hash, state, reset_token_hash, reset_expires_at)
+    VALUES (lower(btrim(address)), name, password, 'invited', token, clock_timestamp() + make_interval(secs => expiry_seconds))
+  RETURNING id INTO result;
   INSERT INTO moderation_action (administrator_id, kind, reason, user_id)
     VALUES (admin, 'create_user', 'Account created with password setup link', result);
   RETURN result;
@@ -1027,7 +1025,8 @@ CREATE FUNCTION set_password (target bigint, token text, password text) RETURNS 
 LANGUAGE plpgsql AS $$
 BEGIN
   UPDATE user_account
-  SET password_hash = password, remember_token = NULL, reset_token_hash = NULL, reset_expires_at = NULL
+  SET password_hash = password, remember_token = NULL, reset_token_hash = NULL, reset_expires_at = NULL,
+    state = CASE WHEN state = 'invited' THEN 'active'::account_state ELSE state END
   WHERE id = target
     AND state <> 'closed'
     AND reset_token_hash = token

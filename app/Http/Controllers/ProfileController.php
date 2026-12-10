@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountState;
 use App\Models\Listing;
 use App\Models\SellerRating;
 use App\Models\User;
@@ -96,6 +97,8 @@ class ProfileController extends Controller
 
     public function show(User $user): View
     {
+        abort_if($user->state === AccountState::Invited, 404);
+
         $listings = Listing::activeForMarket()
             ->whereRelation('seller', 'user_account.id', $user->id)
             ->with([

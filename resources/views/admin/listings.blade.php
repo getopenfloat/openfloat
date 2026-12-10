@@ -10,7 +10,6 @@
             'All types',
             collect(ListingKind::cases())->mapWithKeys(fn($kind) => [$kind->value => $kind->label()]),
         ],
-        'market' => ['Market availability', 'Any availability', ['on' => 'On market', 'off' => 'Off market']],
         'state' => [
             'State',
             'All states',
@@ -22,18 +21,14 @@
 
 @section('content')
     <x-admin.filter-bar label="Filter listings" :action="route('admin.listings')" :messages="$errors->all()" data-admin-filters>
-        <x-admin.filter-field for="query" label="Search">
-            <input id="query" type="search" name="query" class="input" placeholder="Listing title or ID" maxlength="250"
-                value="{{ old('query', $filters['query'] ?? '') }}">
-        </x-admin.filter-field>
+        <x-admin.filter-field id="query" label="Search" name="query" placeholder="Listing title or ID" maxlength="250"
+            :value="old('query', $filters['query'] ?? '')" />
         @foreach ($selects as $name => [$label, $all, $options])
-            <x-admin.filter-field :for="$name" :label="$label">
-                <x-admin.select :id="$name" :name="$name">
-                    <option value="">{{ $all }}</option>
-                    @foreach ($options as $value => $option)
-                        <option value="{{ $value }}" @selected((string) old($name, $filters[$name] ?? '') === (string) $value)>{{ $option }}</option>
-                    @endforeach
-                </x-admin.select>
+            <x-admin.filter-field :id="$name" :label="$label" type="select" :name="$name">
+                <option value="">{{ $all }}</option>
+                @foreach ($options as $value => $option)
+                    <option value="{{ $value }}" @selected((string) old($name, $filters[$name] ?? '') === (string) $value)>{{ $option }}</option>
+                @endforeach
             </x-admin.filter-field>
         @endforeach
     </x-admin.filter-bar>

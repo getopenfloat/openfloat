@@ -6,6 +6,7 @@ use App\Enums\ListingKind;
 use App\Enums\ListingState;
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
+use App\Support\Format;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -30,7 +31,6 @@ class ListingsController extends Controller
             'query' => ['nullable', 'string', 'max:250'],
             'kind' => ['nullable', Rule::enum(ListingKind::class)],
             'state' => ['nullable', Rule::enum(ListingState::class)],
-            'market' => ['nullable', Rule::in(['on', 'off'])],
             'ends_in' => ['nullable', Rule::in(array_keys(self::DEADLINES))],
         ]);
         if ($validator->fails()) {
@@ -46,7 +46,7 @@ class ListingsController extends Controller
         if (isset($filters['query'])) {
             $search = $filters['query'];
             $query->where(function ($query) use ($search) {
-                $query->whereLike('title', '%'.addcslashes($search, '\\%_').'%');
+                $query->whereLike('title', Format::likePattern($search));
                 if (ctype_digit($search)) {
                     $query->orWhereRaw('listing.id::text = ?', [$search]);
                 }
@@ -65,7 +65,7 @@ class ListingsController extends Controller
             $query->whereIn('listing.id', $market)->where('kind', ListingKind::Auction)
                 ->whereRaw("deadline < clock_timestamp() + ? * interval '1 minute'", [(int) $filters['ends_in']]);
         }
-        $listings = $query->orderByDesc('listing.id')->paginate(8)->appends($filters);
+        $listings = $query->orderByDesc('listing.id')->paginate(7)->appends($filters);
         if ($listings->currentPage() > $listings->lastPage()) {
             return to_route('admin.listings', [...$filters, 'page' => $listings->lastPage()]);
         }

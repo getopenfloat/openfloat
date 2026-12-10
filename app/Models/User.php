@@ -86,6 +86,11 @@ class User extends Authenticatable
         return $this->state === AccountState::Active;
     }
 
+    public function hasExpiredInvitation(): bool
+    {
+        return $this->state === AccountState::Invited && $this->reset_expires_at?->isPast() === true;
+    }
+
     public function steamConnection(): HasOne
     {
         return $this->hasOne(SteamConnection::class, 'user_id');

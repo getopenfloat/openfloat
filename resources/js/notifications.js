@@ -16,15 +16,24 @@ if (dropdown) {
 
         source = new EventSource(trigger.dataset.eventsUrl);
         source.onmessage = ({ data }) => {
+            let html;
+            try {
+                html = JSON.parse(data);
+            } catch {
+                return;
+            }
+
             version++;
             const template = document.createElement('template');
-            template.innerHTML = JSON.parse(data);
+            template.innerHTML = html;
             const fresh = template.content.querySelector(
                 '[data-notifications]',
             );
+            if (!fresh) return;
+
             trigger.setAttribute(
                 'aria-label',
-                fresh.getAttribute('aria-label'),
+                fresh.getAttribute('aria-label') ?? 'Notifications',
             );
             trigger.toggleAttribute(
                 'data-has-unread',
@@ -38,7 +47,11 @@ if (dropdown) {
             ]) {
                 const current = dropdown.querySelector(selector);
                 const updated = template.content.querySelector(selector);
-                if (current.innerHTML !== updated.innerHTML)
+                if (
+                    current &&
+                    updated &&
+                    current.innerHTML !== updated.innerHTML
+                )
                     current.innerHTML = updated.innerHTML;
             }
         };
@@ -47,11 +60,16 @@ if (dropdown) {
     async function markRead() {
         if (!trigger.hasAttribute('data-has-unread')) return;
         const openedVersion = version;
-        const response = await fetch(trigger.dataset.readUrl, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': trigger.dataset.csrf },
-            keepalive: true,
-        });
+        let response;
+        try {
+            response = await fetch(trigger.dataset.readUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': trigger.dataset.csrf },
+                keepalive: true,
+            });
+        } catch {
+            return;
+        }
         if (!response.ok || openedVersion !== version) return;
 
         trigger.removeAttribute('data-has-unread');

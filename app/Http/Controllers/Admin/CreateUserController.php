@@ -8,9 +8,9 @@ use App\Services\InviteUser;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class CreateUserController extends Controller
 {
@@ -36,29 +36,41 @@ class CreateUserController extends Controller
         }
 
         try {
-            ['userId' => $userId, 'setupUrl' => $setupUrl] = $invite->create(
-                $request->user('admin'), $input['email'], $input['display_name'],
-            );
+            $userId = $invite->invite($request->user('admin'), new User($validator->validated()));
         } catch (UniqueConstraintViolationException $exception) {
-            if (! str_contains($exception->getPrevious()->getMessage(), 'user_account_email_key')) {
+            if (! str_contains($exception->getPrevious()?->getMessage() ?? '', 'user_account_email_key')) {
                 throw $exception;
             }
 
             return to_route('admin.users.create')->withErrors([
                 'email' => 'The email has already been taken.',
             ])->withInput($input);
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return to_route('admin.users.create')->withErrors([
+                'email' => 'The password setup email could not be sent. Please try again.',
+            ])->withInput($input);
         }
 
-        return to_route('admin.users.setup-link', $userId)
-            ->with("password_setup_url.$userId", $setupUrl);
+        return to_route('admin.users.show', $userId)
+            ->withSuccess('User created. Password setup email sent.');
     }
 
-    public function showSetupLink(Request $request, User $user): Response|RedirectResponse
+    public function reinvite(Request $request, User $user, InviteUser $invite): RedirectResponse
     {
-        $setupUrl = $request->session()->pull("password_setup_url.{$user->id}");
+        $response = to_route('admin.users.show', $user);
 
-        return $setupUrl === null
-            ? to_route('admin.users.show', $user)
-            : response()->view('admin.user-setup-link', compact('user', 'setupUrl'), 200, ['Cache-Control' => 'no-cache, no-store']);
+        try {
+            $userId = $invite->invite($request->user('admin'), $user);
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return $response->withErrors(['account' => 'The password setup email could not be sent. Please try again.']);
+        }
+
+        return $userId !== null
+            ? $response->withSuccess('New password setup email sent.')
+            : $response->withErrors(['account' => 'Only expired invitations can be sent again.']);
     }
 }
