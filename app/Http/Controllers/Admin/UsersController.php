@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\AccountState;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -51,7 +52,7 @@ class UsersController extends Controller
         $query = User::query();
 
         if ($search !== null) {
-            $pattern = '%'.addcslashes($search, '\\%_').'%';
+            $pattern = Format::likePattern($search);
 
             $query->where(function (Builder $matches) use ($search, $pattern) {
                 $matches->whereLike('display_name', $pattern)

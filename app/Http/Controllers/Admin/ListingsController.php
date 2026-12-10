@@ -6,6 +6,7 @@ use App\Enums\ListingKind;
 use App\Enums\ListingState;
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
+use App\Support\Format;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -45,7 +46,7 @@ class ListingsController extends Controller
         if (isset($filters['query'])) {
             $search = $filters['query'];
             $query->where(function ($query) use ($search) {
-                $query->whereLike('title', '%'.addcslashes($search, '\\%_').'%');
+                $query->whereLike('title', Format::likePattern($search));
                 if (ctype_digit($search)) {
                     $query->orWhereRaw('listing.id::text = ?', [$search]);
                 }

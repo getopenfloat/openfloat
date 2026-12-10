@@ -43,6 +43,14 @@ class Format
         return [self::decimal($number, $precision).self::UNITS[$unit], $suffix];
     }
 
+    /**
+     * A LIKE pattern that finds the text anywhere, with % and _ taken literally, e.g. "50%" -> "%50\%%".
+     */
+    public static function likePattern(string $text): string
+    {
+        return '%'.addcslashes($text, '\\%_').'%';
+    }
+
     private static function decimal(float $number, int $precision): string
     {
         $digits = number_format($number, $precision, '.', '');
