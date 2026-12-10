@@ -5,5 +5,5 @@
     type="button" data-theme-toggle>
     <x-icons.sun class="h-5 w-5 fill-current dark:hidden" />
     <x-icons.moon class="hidden h-5 w-5 fill-current dark:block" />
-    <span @class(['md:hidden' => !$menu])>{{ $menu ? 'Switch theme' : 'Toggle theme' }}</span>
+    <span @class(['lg:hidden' => !$menu])>{{ $menu ? 'Switch theme' : 'Toggle theme' }}</span>
 </button>

@@ -5,7 +5,7 @@
 @section('content')
     <div class="grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:pb-16 lg:pt-24">
         <div>
-            <h1 class="text-4xl font-bold sm:text-5xl">
+            <h1 class="leading-15 text-4xl font-bold sm:text-5xl">
                 Here you <span class="text-rotate text-primary duration-6000">
                     <span>
                         <span>Auction</span>

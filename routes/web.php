@@ -63,8 +63,8 @@ Route::controller(PasswordSetupController::class)->middleware('guest')->group(fu
 Route::get('/market', MarketController::class)->name('market');
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
 
-// Fragments/event streams  (not full pages).
-Route::prefix('api')->group(function () {
+// HTML fragments and event streams for scripts, not full pages.
+Route::prefix('fragments')->group(function () {
     Route::get('/listings/events', [ListingLiveController::class, 'events'])->name('listings.live.events');
     Route::get('/listings/{listing}/bids', BidHistoryController::class)->name('listings.bids');
     Route::get('/variants/{variant}/market', AttachmentInfoController::class)->name('variants.market');
@@ -77,51 +77,58 @@ Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
 
 Route::middleware('auth')->group(function () {
-    // M03: Trading.
-    Route::get('/inventory', InventoryController::class)->name('inventory');
-    Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
-    Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
-    Route::controller(SteamConnectionController::class)->prefix('inventory/steam')->name('steam.')->group(function () {
-        Route::get('/', 'redirect')->name('redirect');
-        Route::get('/callback', 'callback')->name('callback');
-        Route::delete('/', 'destroy')->name('destroy');
-    });
-    Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->name('listing-drafts.create');
-    Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->name('listing-drafts.store');
-    Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->name('listing-drafts.edit');
-    Route::patch('/listing-drafts/{listing}', [ListingDraftController::class, 'update'])->name('listing-drafts.update');
-    Route::delete('/listing-drafts/{listing}', [ListingDraftController::class, 'destroy'])->name('listing-drafts.destroy');
-    Route::get('/my-listings', [ListingController::class, 'index'])->name('listings.index');
-    Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->name('listings.edit');
-    Route::patch('/listings/{listing}', [ListingController::class, 'update'])->name('listings.update');
-    Route::delete('/listings/{listing}', [ListingController::class, 'withdraw'])->name('listings.withdraw');
+    // M03: Trading. Actions on someone else's listing.
     Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->name('listings.bid');
     Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->name('listings.buy');
-    Route::get('/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
-    Route::post('/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
-    Route::get('/following', [FollowController::class, 'index'])->name('following');
     Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->name('listings.follow');
     Route::post('/listings/{listing}/reports', [ListingReportController::class, 'store'])->name('listings.report');
 
-    // M04: User account.
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/notifications/settings', [NotificationController::class, 'editSettings'])->name('notifications.settings');
-    Route::patch('/notifications/settings', [NotificationController::class, 'updateSettings'])->name('notifications.settings.update');
-    Route::get('/api/notifications/events', [NotificationController::class, 'events'])->name('notifications.events');
+    // M04: Notification actions from the popover.
+    Route::get('/fragments/notifications/events', [NotificationController::class, 'events'])->name('notifications.events');
     Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/snooze', [NotificationController::class, 'snooze'])->name('notifications.snooze');
 
-    // M04: My pages (trades = purchases, sales, bids or statistics; credit).
-    Route::prefix('me')->name('account.')->group(function () {
-        Route::redirect('/trades', '/me/trades/purchases');
-        Route::get('/trades/bids', [AccountActivityController::class, 'bids'])->name('bids');
-        Route::get('/trades/stats', [AccountActivityController::class, 'stats'])->name('stats');
-        Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['purchases', 'sales'])->name('trades');
-        Route::get('/credit', [CreditController::class, 'index'])->name('credit');
-        Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
+    Route::prefix('me')->group(function () {
+        // M03: My inventory, listings, trades and watchlist.
+        Route::get('/inventory', InventoryController::class)->name('inventory');
+        Route::get('/inventory/new', [NewItemController::class, 'create'])->name('inventory.new');
+        Route::post('/inventory', [NewItemController::class, 'store'])->name('inventory.store');
+        Route::controller(SteamConnectionController::class)->prefix('inventory/steam')->name('steam.')->group(function () {
+            Route::get('/', 'redirect')->name('redirect');
+            Route::get('/callback', 'callback')->name('callback');
+            Route::delete('/', 'destroy')->name('destroy');
+        });
+        Route::get('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'create'])->name('listing-drafts.create');
+        Route::post('/inventory/{instance}/listing-draft', [ListingDraftController::class, 'store'])->name('listing-drafts.store');
+        Route::get('/listing-drafts/{listing}/edit', [ListingDraftController::class, 'edit'])->name('listing-drafts.edit');
+        Route::patch('/listing-drafts/{listing}', [ListingDraftController::class, 'update'])->name('listing-drafts.update');
+        Route::delete('/listing-drafts/{listing}', [ListingDraftController::class, 'destroy'])->name('listing-drafts.destroy');
+        Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
+        Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->name('listings.edit');
+        Route::patch('/listings/{listing}', [ListingController::class, 'update'])->name('listings.update');
+        Route::delete('/listings/{listing}', [ListingController::class, 'withdraw'])->name('listings.withdraw');
+        Route::get('/trades/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
+        Route::post('/trades/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
+        Route::get('/watchlist', [FollowController::class, 'index'])->name('following');
+
+        // M04: Account settings.
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::patch('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
+        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+        Route::get('/notifications', [NotificationController::class, 'editSettings'])->name('notifications.settings');
+        Route::patch('/notifications', [NotificationController::class, 'updateSettings'])->name('notifications.settings.update');
+
+        // M04: My area, trades (purchases, sales, bids or statistics) and credit.
+        Route::name('account.')->group(function () {
+            Route::get('/', [AccountActivityController::class, 'overview'])->name('overview');
+            Route::redirect('/trades', '/me/trades/purchases');
+            Route::get('/trades/bids', [AccountActivityController::class, 'bids'])->name('bids');
+            Route::get('/trades/stats', [AccountActivityController::class, 'stats'])->name('stats');
+            Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['purchases', 'sales'])->name('trades');
+            Route::get('/credit', [CreditController::class, 'index'])->name('credit');
+            Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
+        });
     });
 });
 

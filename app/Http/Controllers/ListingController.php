@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ListingController extends Controller
@@ -72,13 +71,8 @@ class ListingController extends Controller
                     'price' => $data['price'],
                 ]);
             });
-        } catch (QueryException $exception) {
-            if (($exception->errorInfo[0] ?? null) !== 'P0001') {
-                throw $exception;
-            }
-            throw ValidationException::withMessages([
-                'listing' => 'This listing can no longer be edited. Return to the listing to check its current status.',
-            ]);
+        } catch (QueryException $e) {
+            return back()->withErrors(['listing' => $this->databaseRule($e)])->withInput();
         }
 
         return redirect()->route('listings.show', $listing)->withSuccess('Listing saved.');
@@ -86,13 +80,17 @@ class ListingController extends Controller
 
     public function withdraw(Request $request, int $listing): RedirectResponse
     {
-        DB::transaction(function () use ($request, $listing) {
-            $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
+        try {
+            DB::transaction(function () use ($request, $listing) {
+                $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
 
-            Gate::authorize('withdraw', $sale);
+                Gate::authorize('withdraw', $sale);
 
-            DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $sale->id]);
-        });
+                DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $sale->id]);
+            });
+        } catch (QueryException $e) {
+            return redirect()->route('listings.show', $listing)->withErrors(['listing' => $this->databaseRule($e)]);
+        }
 
         return redirect()->route('listings.index')
             ->withSuccess('Listing withdrawn. The item is still in your inventory.');

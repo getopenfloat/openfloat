@@ -38,11 +38,7 @@ class CreditController extends Controller
         try {
             DB::transaction(fn () => DB::select('SELECT top_up_credit(?, ?)', [$request->user()->id, $data['amount']]));
         } catch (QueryException $e) {
-            if (($e->errorInfo[0] ?? null) !== 'P0001') {
-                throw $e;
-            }
-
-            return back()->withErrors(['amount' => str($e->errorInfo[2])->before("\n")->after('ERROR:')->trim()->toString()]);
+            return back()->withErrors(['amount' => $this->databaseRule($e)]);
         }
 
         return redirect()->route('account.credit')->withSuccess("{$data['amount']} credits were added to your balance.");

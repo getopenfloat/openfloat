@@ -23,7 +23,7 @@
 @endphp
 
 <x-dropdown id="notifications-panel"
-    class="w-full md:absolute md:right-0 md:top-full md:z-50 md:w-72 md:max-w-[calc(100vw-3rem)]" role="region"
+    class="w-full lg:absolute lg:right-0 lg:top-full lg:z-50 lg:w-72 lg:max-w-[calc(100vw-3rem)]" role="region"
     aria-labelledby="notifications-heading">
     <x-slot:trigger class="btn-ghost btn-square" data-notifications :data-events-url="route('notifications.events')" :data-read-url="route('notifications.read')"
         :data-csrf="csrf_token()" :data-has-unread="$unreadCount > 0" :aria-label="'Notifications' . ($snoozed ? ', snoozed' : ($unreadCount ? ', ' . $unreadCount . ' unread' : ''))">
@@ -34,7 +34,7 @@
                 <span class="bg-primary absolute -right-0.5 -top-0.5 size-2 rounded-full" data-unread-dot></span>
             @endif
         </span>
-        <span class="md:hidden">Notifications</span>
+        <span class="lg:hidden">Notifications</span>
     </x-slot:trigger>
     <div class="overflow-hidden rounded-lg">
         <h2 class="border-border border-b px-4 py-3 text-sm font-semibold" id="notifications-heading">Notifications

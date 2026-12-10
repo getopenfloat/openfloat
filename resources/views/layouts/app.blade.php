@@ -34,7 +34,9 @@
 
     {{-- Layouts that extend this one (e.g. layouts/admin) can replace the navbar and footer. --}}
     @section('navbar')
-        <x-navbar :links="['market' => 'Market', 'skin-guide' => 'Skin guide']" />
+        <x-navbar :links="auth()->check()
+            ? ['market' => 'Market', 'account.overview' => 'My area']
+            : ['market' => 'Market', 'skin-guide' => 'Skin guide']" />
     @show
 
     <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
@@ -62,27 +64,32 @@
                     <p class="text-foreground-muted/70 mt-4 text-xs">LBAW 2026/27 · Group 2621</p>
                 </div>
 
-                <nav>
-                    <h2 class="font-semibold">Explore</h2>
-                    <ul class="text-foreground-muted mt-4 space-y-3">
-                        <li><a class="hover:text-foreground hover:underline" href="{{ route('landing') }}">Home</a></li>
-                        <li><a class="hover:text-foreground hover:underline" href="{{ route('market') }}">Market</a></li>
-                        <li><a class="hover:text-foreground hover:underline" href="{{ route('skin-guide') }}">Skin
-                                guide</a></li>
-                    </ul>
-                </nav>
-
-                <nav>
-                    <h2 class="font-semibold">Project</h2>
-                    <ul class="text-foreground-muted mt-4 space-y-3">
-                        <li><a class="hover:text-foreground hover:underline"
-                                href="https://github.com/getopenfloat/openfloat">Source code</a></li>
-                        <li><a class="hover:text-foreground hover:underline" href="{{ route('about') }}">About</a></li>
-                        <li><a class="hover:text-foreground hover:underline" href="{{ route('contact') }}">Contact</a></li>
-                        <li><a class="hover:text-foreground hover:underline"
-                                href="https://gitlab.up.pt/lbaw/lbaw2627/lbaw2621/-/wikis/home">Project wiki</a></li>
-                    </ul>
-                </nav>
+                @php
+                    $footer = [
+                        'Explore' => [
+                            'Home' => route('landing'),
+                            'Market' => route('market'),
+                            'Skin guide' => route('skin-guide'),
+                        ],
+                        'Project' => [
+                            'Source code' => 'https://github.com/getopenfloat/openfloat',
+                            'About' => route('about'),
+                            'Contact' => route('contact'),
+                            'Project wiki' => 'https://gitlab.up.pt/lbaw/lbaw2627/lbaw2621/-/wikis/home',
+                        ],
+                    ];
+                @endphp
+                @foreach ($footer as $heading => $links)
+                    <nav>
+                        <h2 class="font-semibold">{{ $heading }}</h2>
+                        <ul class="text-foreground-muted mt-4 space-y-3">
+                            @foreach ($links as $label => $url)
+                                <li><a class="hover:text-foreground hover:underline"
+                                        href="{{ $url }}">{{ $label }}</a></li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                @endforeach
             </div>
         </footer>
     @show

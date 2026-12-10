@@ -43,10 +43,10 @@ class PasswordSetupController extends Controller
 
         try {
             DB::select('select set_password(?, ?, ?)', [$user->id, hash('sha256', $token), Hash::make($validator->validated()['password'])]);
-        } catch (QueryException $exception) {
+        } catch (QueryException $e) {
             // A second submission can consume the token between lookup and update.
-            if (($exception->errorInfo[0] ?? null) !== 'P0001' || ! str_contains($exception->getPrevious()?->getMessage() ?? '', 'Invalid or expired password token')) {
-                throw $exception;
+            if ($this->databaseRule($e) !== 'Invalid or expired password token') {
+                throw $e;
             }
 
             return to_route('password.setup', $token);

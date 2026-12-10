@@ -1,0 +1,81 @@
+@extends('layouts.app')
+
+@section('title', 'My area | OpenFloat')
+
+@section('content')
+    @php
+        $user = auth()->user();
+
+        // Groups of rows: [url, icon, label, count, badge text or null].
+        $groups = [
+            'Selling' => [
+                [route('inventory'), 'box', 'Items', $counts['items'], null],
+                [route('listings.index', ['status' => 'draft']), 'document', 'Drafts', $todo['drafts'], null],
+                [route('listings.index', ['status' => 'active']), 'tag', 'On sale', $counts['active'], null],
+                [route('account.trades', 'sales'), 'trend-up', 'Sales', $counts['sales'], null],
+            ],
+            'Buying' => [
+                [
+                    route('account.bids'),
+                    'gavel',
+                    'Bids',
+                    $counts['bidding'],
+                    $todo['outbid'] ? $todo['outbid'] . ' outbid' : null,
+                ],
+                [
+                    route('following'),
+                    'heart',
+                    'Watchlist',
+                    $counts['following'],
+                    $todo['ending'] ? $todo['ending'] . ' ending today' : null,
+                ],
+                [
+                    route('account.trades', 'purchases'),
+                    'shopping-bag',
+                    'Purchases',
+                    $counts['purchases'],
+                    $todo['unrated'] ? $todo['unrated'] . ' to rate' : null,
+                ],
+            ],
+            'Account' => [
+                [route('account.credit'), 'credit', 'Credit', null, null],
+                [route('account.stats'), 'chart-column', 'Statistics', null, null],
+                [route('profile.edit'), 'settings', 'Account settings', null, null],
+                [route('profile.show', $user), 'user', 'Public profile', null, null],
+            ],
+        ];
+    @endphp
+
+    <div class="mx-auto max-w-2xl">
+        <section class="mb-8 flex flex-wrap items-center gap-4">
+            <x-avatar class="size-14 text-xl" :user="$user" />
+            <h1 class="min-w-0 flex-1 text-2xl font-bold">{{ $user->display_name }}</h1>
+            <a class="btn btn-primary" href="{{ route('inventory') }}">Sell an item</a>
+        </section>
+
+        @foreach ($groups as $heading => $rows)
+            <section class="mb-6">
+                <h2 class="text-foreground-muted mb-2 px-1 text-sm font-semibold">{{ $heading }}</h2>
+                <ul class="border-border bg-card divide-border divide-y overflow-hidden rounded-xl border">
+                    @foreach ($rows as [$url, $icon, $label, $count, $badge])
+                        <li>
+                            <a class="hover:bg-foreground/5 flex items-center gap-3 px-4 py-3 transition-colors"
+                                href="{{ $url }}">
+                                <x-dynamic-component class="text-foreground-muted size-5 shrink-0" :component="'icons.' . $icon"
+                                    aria-hidden="true" />
+                                <span class="flex-1 font-medium">{{ $label }}</span>
+                                @if ($badge)
+                                    <span class="badge badge-warning">{{ $badge }}</span>
+                                @endif
+                                @if ($count !== null)
+                                    <span class="text-foreground-muted tabular-nums">{{ $count }}</span>
+                                @endif
+                                <x-icons.chevron class="text-foreground-muted size-4 shrink-0" direction="right" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endforeach
+    </div>
+@endsection

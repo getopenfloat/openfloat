@@ -205,7 +205,7 @@
 
     /* Header menu on small screens (<x-navbar>): slides open via grid rows 0fr -> 1fr,
        invisible while closed so its links can't be tabbed to. Buttons become full-width rows. */
-    @media (width < 48rem) {
+    @media (width < 64rem) {
         .navbar-menu {
             @apply invisible grid basis-full grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none;
         }
@@ -322,6 +322,19 @@
     }
     .filter-field > .input {
         @apply h-10 w-full min-w-0 text-sm;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground;
+    }
+    .badge-primary {
+        @apply bg-primary/15 text-primary;
+    }
+    .badge-destructive {
+        @apply bg-destructive/15 text-destructive;
+    }
+    .badge-warning {
+        @apply bg-amber-500/20;
     }
 
     /* Radio buttons as one segmented control, like https://taimurtools.com/css/tailwind-radio-buttons/ #3 */

@@ -9,9 +9,40 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Read-only personal pages under /me: my bids, my trades (purchases or sales) and my statistics.
+// Read-only personal pages under /me: my area, my bids, my trades (purchases or sales) and my statistics.
 class AccountActivityController extends Controller
 {
+    public function overview(Request $request): View
+    {
+        $user = $request->user();
+        $listings = fn (string $state) => $user->listings()->whereNull('listing.deleted_at')->where('listing.state', $state);
+        // Open auctions I bid on.
+        $bidding = fn () => Listing::query()->where('listing.state', 'active')->where('deadline', '>', now())
+            ->whereHas('bids', fn ($query) => $query->where('bidder_id', $user->id));
+
+        $counts = [
+            'items' => $user->inventory()->count(),
+            'active' => $listings('active')->count(),
+            'bidding' => $bidding()->count(),
+            'purchases' => $this->tradesOf($user->id, 'purchases')->count(),
+            'sales' => $this->tradesOf($user->id, 'sales')->count(),
+            'following' => $user->followedAuctions()->count(),
+        ];
+
+        $todo = [
+            'drafts' => $listings('draft')->count(),
+            // Someone else now leads.
+            'outbid' => $bidding()->whereDoesntHave('leadingBid', fn ($query) => $query->where('bidder_id', $user->id))->count(),
+            'ending' => $user->followedAuctions()->where('listing.state', 'active')
+                ->whereBetween('deadline', [now(), now()->addDay()])->count(),
+            // Only recent-ish unrated purchases though
+            'unrated' => $this->tradesOf($user->id, 'purchases')->whereDoesntHave('rating')
+                ->where('created_at', '>', now()->subDays(30))->count(),
+        ];
+
+        return view('pages.my-area', ['counts' => $counts, 'todo' => $todo]);
+    }
+
     // One card per auction I bid on (not one per bid), latest activity first.
     public function bids(Request $request): View
     {
@@ -71,7 +102,6 @@ class AccountActivityController extends Controller
         return view('pages.account-stats', compact('seller', 'buyer'));
     }
 
-    // A fresh query each call, so counting one does not change the others.
     private function tradesOf(int $userId, string $side): Builder
     {
         return $side === 'purchases'

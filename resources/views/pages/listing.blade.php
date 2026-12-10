@@ -7,7 +7,7 @@
         @include('partials.listing-breadcrumbs', ['listing' => $listing])
     </div>
 
-    @foreach (['trade', 'amount', 'price', 'reason'] as $field)
+    @foreach (['trade', 'listing', 'amount', 'price', 'reason'] as $field)
         @error($field)
             <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
         @enderror
