@@ -38,17 +38,49 @@ export function initializeLiveListings() {
                     // Was the listing removed?
                     if (html === null) card.remove();
                     else {
-                        // Keep a bid that is being typed!
-                        const bid = card.querySelector('[data-bid-input]');
-                        const typed =
-                            bid && bid.value !== bid.defaultValue
-                                ? bid.value
-                                : null;
+                        // Keep whatever is being typed, field errors, and the focus, when the card is replaced!
+                        const errors = new Map();
+                        card.querySelectorAll('[id$="-error"]').forEach((el) =>
+                            errors.set(el.id, el),
+                        );
+                        const typed = new Map();
+                        card.querySelectorAll('input, textarea').forEach(
+                            (input) => {
+                                if (
+                                    input.id &&
+                                    (input.value !== input.defaultValue ||
+                                        errors.has(`${input.id}-error`))
+                                )
+                                    typed.set(input.id, input.value);
+                            },
+                        );
+                        const focusedId = card.contains(document.activeElement)
+                            ? document.activeElement.id
+                            : null;
                         card.outerHTML = html;
                         const fresh = container.querySelector(
-                            `[data-live-card][data-listing-id="${id}"] [data-bid-input]`,
+                            `[data-live-card][data-listing-id="${id}"]`,
                         );
-                        if (typed !== null && fresh) fresh.value = typed;
+                        typed.forEach((value, inputId) => {
+                            const replacement = fresh?.querySelector(
+                                `#${inputId}`,
+                            );
+                            if (replacement) replacement.value = value;
+                        });
+                        errors.forEach((error, errorId) => {
+                            const replacement = fresh?.querySelector(
+                                `#${errorId.slice(0, -'-error'.length)}`,
+                            );
+                            if (!replacement) return;
+                            replacement.classList.add('border-destructive');
+                            replacement.parentElement?.after(
+                                error.cloneNode(true),
+                            );
+                        });
+                        if (focusedId)
+                            fresh
+                                ?.querySelector(`#${focusedId}`)
+                                ?.focus({ preventScroll: true });
                     }
                 }
                 initializeRemotePopovers();

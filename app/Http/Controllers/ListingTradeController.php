@@ -26,6 +26,25 @@ class ListingTradeController extends Controller
             ->with('success', "Bid placed. {$data['amount']} of your credit is held until you are outbid or the auction ends.");
     }
 
+    public function automaticBid(Request $request, Listing $listing): RedirectResponse
+    {
+        Gate::authorize('bid', $listing);
+        $limit = $request->boolean('disable')
+            ? null
+            : $request->validate(['maximum_amount' => $this->money()])['maximum_amount'];
+
+        try {
+            DB::transaction(fn () => DB::select('SELECT set_automatic_bid_limit(?, ?, ?)', [$request->user()->id, $listing->id, $limit]));
+        } catch (QueryException $e) {
+            return redirect()->route('listings.show', $listing)
+                ->withErrors(['maximum_amount' => $this->databaseRule($e)])
+                ->withInput($request->only('maximum_amount'));
+        }
+
+        return redirect()->route('listings.show', $listing)
+            ->with('success', $limit === null ? 'Automatic bidding turned off.' : 'Automatic bid limit saved.');
+    }
+
     public function buy(Request $request, Listing $listing): RedirectResponse
     {
         Gate::authorize('buy', $listing);

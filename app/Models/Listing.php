@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Facades\DB;
 
 class Listing extends Model
 {
@@ -135,6 +136,14 @@ class Listing extends Model
     public function bids(): HasMany
     {
         return $this->hasMany(Bid::class, 'listing_id');
+    }
+
+    public function automaticBidLimit(int $bidderId): ?string
+    {
+        return DB::table('automatic_bid_limit')
+            ->where('listing_id', $this->id)
+            ->where('bidder_id', $bidderId)
+            ->value('maximum_amount');
     }
 
     public function leadingBid(): HasOne

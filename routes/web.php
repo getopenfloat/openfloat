@@ -79,6 +79,7 @@ Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile
 Route::middleware('auth')->group(function () {
     // M03: Trading. Actions on someone else's listing.
     Route::post('/listings/{listing}/bids', [ListingTradeController::class, 'bid'])->name('listings.bid');
+    Route::patch('/listings/{listing}/automatic-bid', [ListingTradeController::class, 'automaticBid'])->name('listings.automatic-bid');
     Route::post('/listings/{listing}/purchase', [ListingTradeController::class, 'buy'])->name('listings.buy');
     Route::post('/listings/{listing}/follow', [FollowController::class, 'toggle'])->name('listings.follow');
     Route::post('/listings/{listing}/reports', [ListingReportController::class, 'store'])->name('listings.report');
