@@ -324,6 +324,19 @@
         @apply h-10 w-full min-w-0 text-sm;
     }
 
+    .tabs {
+        @apply flex gap-1 overflow-x-auto border-b border-border;
+    }
+    .tab {
+        @apply -mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 font-semibold text-foreground-muted transition-colors hover:text-foreground motion-reduce:transition-none;
+    }
+    .tab[aria-current='page'] {
+        @apply border-primary text-foreground;
+    }
+    .tab:focus-visible {
+        @apply outline-2 outline-primary;
+    }
+
     .badge {
         @apply inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground;
     }
