@@ -192,6 +192,11 @@ class User extends Authenticatable
         return $this->hasMany(ListingReport::class, 'reporter_id');
     }
 
+    public function priceAlerts(): HasMany
+    {
+        return $this->hasMany(PriceAlert::class, 'user_id');
+    }
+
     public function moderationActions(): HasMany
     {
         return $this->hasMany(ModerationAction::class, 'user_id');
