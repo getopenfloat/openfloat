@@ -8,49 +8,58 @@
 @section('content')
     @include('partials.trades-tabs')
 
-    <p class="text-foreground-muted mb-6">Every auction you bid on, most recent bid first. Credit for a leading bid stays on
-        hold until you are outbid or the auction ends.</p>
-
-    <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        @forelse ($listings as $listing)
-            @php
-                // Where do I stand on this auction?
-                $me = auth()->id();
-                [$status, $colour] = match (true) {
-                    $listing->state === ListingState::Active && $listing->leadingBid?->bidder_id === $me => [
-                        'Leading',
-                        'bg-success/15',
-                    ],
-                    $listing->state === ListingState::Active => ['Outbid', 'bg-amber-500/20'],
-                    $listing->purchase?->buyer_id === $me => ['Won', 'bg-success/15'],
-                    $listing->state === ListingState::Stopped => ['Stopped', 'bg-secondary'],
-                    default => ['Lost', 'bg-destructive/15'],
-                };
-            @endphp
-            <x-item-display :instance="$listing->snapshot->instance" :snapshot="$listing->snapshot" :href="route('listings.show', $listing)">
-                <x-slot:actions>
-                    <span
-                        class="{{ $colour }} inline-block rounded-full px-2 py-1 text-xs font-medium">{{ $status }}</span>
-                </x-slot:actions>
-                <p class="flex items-center justify-between text-sm">
-                    <span class="text-foreground-muted">Your top bid</span>
-                    <x-credit class="font-semibold" :amount="$listing->my_top_bid" />
-                </p>
-                <p class="flex items-center justify-between text-sm">
-                    <span class="text-foreground-muted">Highest bid</span>
-                    <x-credit :amount="$listing->leadingBid?->amount ?? $listing->my_top_bid" />
-                </p>
-                <p class="text-foreground-muted text-sm">{{ $listing->bids_count }}
-                    {{ Str::plural('bid', $listing->bids_count) }} in total</p>
-            </x-item-display>
-        @empty
-            <div class="border-border bg-card col-span-full rounded-xl border p-6">
-                <h2 class="mb-2 text-lg font-semibold">You have not bid on anything yet</h2>
-                <p class="text-foreground-muted mb-4">Auctions you bid on will appear here with your position.</p>
-                <a class="btn btn-primary" href="{{ route('market', ['kind' => 'auction']) }}">Browse auctions</a>
-            </div>
-        @endforelse
+    <div class="mb-4 flex gap-1" aria-label="Bid views" role="group">
+        @foreach (['Open' => false, 'Ended' => true] as $text => $isEnded)
+            <a @class([
+                'btn btn-sm',
+                'btn-secondary' => $ended === $isEnded,
+                'btn-ghost' => $ended !== $isEnded,
+            ]) href="{{ route('account.bids', $isEnded ? ['view' => 'ended'] : []) }}"
+                @if ($ended === $isEnded) aria-current="page" @endif>{{ $text }}</a>
+        @endforeach
     </div>
+
+    @php
+        $me = auth()->id();
+    @endphp
+
+    @if ($listings->isEmpty())
+        <x-empty-state :title="$ended ? 'No ended auctions' : 'No open bids'" image="empty-trades">
+            <x-slot:actions><a class="btn btn-primary" href="{{ route('market', ['kind' => 'auction']) }}">Browse
+                    auctions</a></x-slot:actions>
+        </x-empty-state>
+    @else
+        <x-item-rows>
+            @foreach ($listings as $listing)
+                @php
+                    // Where do I stand on this auction?
+                    [$status, $badgeClass] = match (true) {
+                        $listing->state === ListingState::Active && $listing->leadingBid?->bidder_id === $me => [
+                            'Leading',
+                            'badge-primary',
+                        ],
+                        $listing->state === ListingState::Active => ['Outbid', 'badge-warning'],
+                        $listing->purchase?->buyer_id === $me => ['Won', 'badge-primary'],
+                        $listing->state === ListingState::Stopped => ['Stopped', ''],
+                        default => ['Lost', 'badge-destructive'],
+                    };
+                @endphp
+                <x-item-row :variant="$listing->snapshot->instance->variant" :name="$listing->snapshot->observed_name" :href="route('listings.show', $listing)">
+                    <p class="truncate">
+                        You bid <x-credit class="text-foreground font-medium" :amount="$listing->my_top_bid" />
+                        · {{ $listing->bids_count }} {{ Str::plural('bid', $listing->bids_count) }}
+                        @if ($listing->isOpen() && $listing->deadline?->isFuture())
+                            · ends in <x-auction-countdown :listing="$listing" data-passive />
+                        @endif
+                    </p>
+                    <x-slot:aside>
+                        <x-credit class="text-base font-semibold" :amount="$listing->leadingBid?->amount ?? $listing->my_top_bid" />
+                        <span class="badge {{ $badgeClass }}">{{ $status }}</span>
+                    </x-slot:aside>
+                </x-item-row>
+            @endforeach
+        </x-item-rows>
+    @endif
 
     <div class="mt-6">{{ $listings->links() }}</div>
 @endsection

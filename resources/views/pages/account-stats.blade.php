@@ -1,65 +1,69 @@
+@use('App\Support\Format')
+@use('Illuminate\Support\Str')
+
 @extends('layouts.app')
 
 @section('title', 'Statistics | OpenFloat')
 
 @section('content')
     @php
-        // [label, value, is it an amount of credit?]
+        // [label, value, note, 'credit' or 'rating' or null for a plain number]
         $halves = [
             'As a seller' => [
-                ['Items sold', $seller['sold'], false],
-                ['Credit earned', $seller['earned'], true],
+                ['Items sold', $seller['sold'], null, null],
+                ['Credit earned', $seller['earned'], null, 'credit'],
                 [
                     'Average rating',
-                    $seller['ratings'] ? number_format($seller['rating'], 1) . ' / 5' : 'No ratings yet',
-                    false,
+                    $seller['ratings'] ? number_format($seller['rating'], 1) : null,
+                    $seller['ratings'] . ' ' . Str::plural('rating', $seller['ratings']),
+                    'rating',
                 ],
-                ['Ratings received', $seller['ratings'], false],
-                ['Active listings', $seller['active_listings'], false],
+                ['Active listings', $seller['active_listings'], null, null],
             ],
             'As a buyer' => [
-                ['Items bought', $buyer['bought'], false],
-                ['Credit spent', $buyer['spent'], true],
-                ['Auctions won', $buyer['auctions_won'], false],
-                ['Bids placed', $buyer['bids'], false],
+                ['Items bought', $buyer['bought'], null, null],
+                ['Credit spent', $buyer['spent'], null, 'credit'],
                 [
-                    'Auctions won / joined',
+                    'Auctions won',
+                    $buyer['auctions_won'],
                     $buyer['auctions_joined']
-                        ? $buyer['auctions_won'] .
-                            ' / ' .
+                        ? 'of ' .
                             $buyer['auctions_joined'] .
-                            ' (' .
-                            round(($buyer['auctions_won'] / $buyer['auctions_joined']) * 100) .
-                            '%)'
-                        : 'No auctions yet',
-                    false,
+                            ' joined (' .
+                            Format::percentage(($buyer['auctions_won'] / $buyer['auctions_joined']) * 100) .
+                            ')'
+                        : null,
+                    null,
                 ],
+                ['Bids placed', $buyer['bids'], null, null],
             ],
         ];
     @endphp
 
     @include('partials.trades-tabs')
 
-    <p class="text-foreground-muted mb-8">A summary of your trading on OpenFloat.</p>
-
-    {{-- Two halves side by side on wide screens, one under the other on phones. --}}
-    <div class="grid gap-8 lg:grid-cols-2">
-        @foreach ($halves as $title => $tiles)
-            <section class="border-border bg-card/50 rounded-2xl border p-6">
-                <h2 class="mb-4 text-xl font-semibold">{{ $title }}</h2>
-                <div class="grid gap-4 sm:grid-cols-2">
-                    @foreach ($tiles as [$label, $value, $isCredit])
-                        <div class="border-border bg-card rounded-xl border p-4">
-                            <p class="text-foreground-muted text-sm">{{ $label }}</p>
-                            @if ($isCredit)
-                                <x-credit class="text-2xl font-semibold" :amount="$value" />
+    @foreach ($halves as $title => $tiles)
+        <section class="mb-8">
+            <h2 class="mb-3 text-lg font-semibold">{{ $title }}</h2>
+            <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                @foreach ($tiles as [$label, $value, $note, $type])
+                    <div class="border-border bg-card rounded-xl border p-4">
+                        <dt class="text-foreground-muted text-sm">{{ $label }}</dt>
+                        <dd class="mt-1 flex items-center gap-1.5 text-2xl font-bold tabular-nums">
+                            @if ($type === 'credit')
+                                <x-credit :amount="$value" />
+                            @elseif ($type === 'rating')
+                                <x-icons.star class="size-5" />{{ $value ?? '-' }}
                             @else
-                                <p class="text-2xl font-semibold tabular-nums">{{ $value }}</p>
+                                {{ $value }}
                             @endif
-                        </div>
-                    @endforeach
-                </div>
-            </section>
-        @endforeach
-    </div>
+                        </dd>
+                        @if ($note)
+                            <dd class="text-foreground-muted text-sm">{{ $note }}</dd>
+                        @endif
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+    @endforeach
 @endsection

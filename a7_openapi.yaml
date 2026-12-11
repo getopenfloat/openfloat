@@ -1347,10 +1347,17 @@ paths:
     get:
       operationId: R411
       summary: 'R411: View my bids'
-      description: 'Show auctions the signed-in user has placed bids on, latest activity first (UI13). Access: USR.'
+      description: 'Show the auctions the signed-in user has bid on, open ones by default (UI13). Access: USR.'
       tags:
         - 'M04: User Account'
       parameters:
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ended]
+          description: Show ended auctions instead of open ones.
         - $ref: '#/components/parameters/page'
       responses:
         '200':
