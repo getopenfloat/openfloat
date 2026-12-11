@@ -978,6 +978,125 @@ paths:
           description: 'Ok. Show the followed or ending-soon auctions.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+  /me/price-alerts:
+    get:
+      operationId: R324
+      summary: 'R324: View price alerts'
+      description: "Show the signed-in user's price alerts, each with the listings on sale right now that match it at their current price. Access: USR."
+      tags:
+        - 'M03: Trading'
+      responses:
+        '200':
+          description: 'Ok. Show the price alerts.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+    post:
+      operationId: R326
+      summary: 'R326: Create price alert action'
+      description: 'Save a price alert for an item. The user is notified when a matching listing is published or its price drops to max_price or less. Empty filters match any value. At most 25 alerts per user. Access: USR (active account).'
+      tags:
+        - 'M03: Trading'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                item_id:
+                  type: integer
+                max_price:
+                  type: number
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                edition:
+                  type: string
+                  enum: [normal, stattrak, souvenir, genuine]
+                  description: Must be an edition the item comes in.
+                kind:
+                  type: string
+                  enum: [fixed_price, auction]
+                min_float:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                max_float:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  description: At least min_float.
+                pattern_seed:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+              required:
+                - item_id
+                - max_price
+      responses:
+        '302':
+          description: 'Redirect after processing the price alert.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Alert saved. Redirect to the price alerts.'
+                  value: '/me/price-alerts'
+                302Error:
+                  description: 'Invalid data or 25 alerts already. Redirect to the alert form with errors.'
+                  value: '/me/price-alerts/new?item={id}'
+                302Guest:
+                  description: 'Not signed in. Redirect to the login form.'
+                  value: '/login'
+        '403':
+          description: 'Forbidden. The account is not active.'
+  /me/price-alerts/new:
+    get:
+      operationId: R325
+      summary: 'R325: New price alert form'
+      description: 'Without item, search the catalogue by name to choose the item. With item, show the alert form for it. Access: USR (active account).'
+      tags:
+        - 'M03: Trading'
+      parameters:
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Item name to search for (case-insensitive substring).
+        - name: item
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: The chosen item. Shows the alert form.
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200':
+          description: 'Ok. Show the catalogue search or the alert form.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+        '403':
+          description: 'Forbidden. The account is not active.'
+  /me/price-alerts/{alert}:
+    delete:
+      operationId: R327
+      summary: 'R327: Delete price alert action'
+      description: "Delete one of the signed-in user's price alerts. Someone else's alert is a 404. Access: OWN."
+      tags:
+        - 'M03: Trading'
+      parameters:
+        - name: alert
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '302':
+          description: 'Alert deleted. Redirect to the price alerts, or to the login form when not signed in.'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /listings/{listing}/follow:
     post:
