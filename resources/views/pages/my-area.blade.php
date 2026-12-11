@@ -36,6 +36,7 @@
                     $counts['purchases'],
                     $todo['unrated'] ? $todo['unrated'] . ' to rate' : null,
                 ],
+                [route('price-alerts.index'), 'bell', 'Price alerts', $counts['alerts'], null],
             ],
             'Account' => [
                 [route('account.credit'), 'credit', 'Credit', null, null],

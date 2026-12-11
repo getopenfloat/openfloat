@@ -18,6 +18,7 @@
                 ['My inventory', route('inventory'), ['me/inventory*', 'me/listings*', 'me/listing-drafts*']],
                 ['My trades', route('account.trades', 'purchases'), ['me/trades*']],
                 ['My watchlist', route('following'), ['me/watchlist']],
+                ['My price alerts', route('price-alerts.index'), ['me/price-alerts*']],
             ],
             [
                 ['My profile', route('profile.show', auth()->user()), ['profile/' . auth()->id()]],
