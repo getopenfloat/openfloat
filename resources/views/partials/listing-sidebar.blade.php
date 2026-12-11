@@ -14,6 +14,12 @@
     </div>
 @endcanany
 
+{{-- Not on your own listings: alerts never match them. The dialog is in pages/listing.blade.php. --}}
+@if (auth()->user()?->isActive() && $listing->snapshot->instance->user_id !== auth()->id())
+    <button class="btn btn-secondary" type="button" data-open-dialog="price-alert">
+        <x-icons.bell class="size-4" />Notify me when it's cheaper</button>
+@endif
+
 @can('report', $listing)
     <button class="btn btn-destructive" type="button" data-open-dialog="report-listing">Report listing</button>
 @endcan
