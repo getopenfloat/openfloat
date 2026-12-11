@@ -688,4 +688,20 @@ FROM (VALUES
 JOIN item i ON i.catalogue_code = a.code
 JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
 
+-- Bruno resells the Redline he bought from Ada (purchase 1) to Clara, who lists it again,
+-- so that listing shows an item history with two earlier owners.
+DO $$
+DECLARE copy bigint; created bigint; sold bigint;
+BEGIN
+  SELECT id INTO copy FROM item_instance WHERE acquired_purchase_id = 1;
+  created := create_listing_draft(2, copy, 'fixed_price', 'Redline, bought from Ada', 72);
+  PERFORM publish_listing(2, created);
+  sold := buy_listing(3, created, 72);
+  SELECT id INTO copy FROM item_instance WHERE acquired_purchase_id = sold;
+  created := create_listing_draft(3, copy, 'fixed_price', 'Redline with two previous owners', 85,
+    NULL, 'Bought from Bruno, who bought it from Ada. See the item history.');
+  PERFORM publish_listing(3, created);
+END
+$$;
+
 ANALYZE;

@@ -97,7 +97,7 @@ CREATE TABLE attachment_rule (
 CREATE TABLE item_instance (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id bigint NOT NULL REFERENCES user_account, variant_id bigint NOT NULL REFERENCES item_variant, float_value fraction,
   pattern_seed integer CHECK (pattern_seed >= 0), available boolean NOT NULL DEFAULT TRUE, origin item_origin NOT NULL DEFAULT 'local', source_identity text CHECK (source_identity ~ '^[0-9]{17}$'),
-  asset_identifier nonempty, created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (user_id, source_identity, asset_identifier), CHECK ((source_identity IS NULL) = (asset_identifier IS NULL)), CHECK (origin <> 'local' OR source_identity IS NULL)
+  asset_identifier nonempty, acquired_purchase_id bigint UNIQUE, created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (user_id, source_identity, asset_identifier), CHECK ((source_identity IS NULL) = (asset_identifier IS NULL)), CHECK (origin <> 'local' OR source_identity IS NULL)
 );
 
 CREATE TABLE item_snapshot (
@@ -151,6 +151,9 @@ CREATE TABLE purchase (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, listing_id bigint NOT NULL UNIQUE REFERENCES listing, buyer_id bigint NOT NULL REFERENCES user_account, winning_bid_id bigint UNIQUE REFERENCES bid,
   amount credit NOT NULL CHECK (amount > 0), created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- The purchase that gave the buyer this copy, so an item's trades can be followed back.
+ALTER TABLE item_instance ADD FOREIGN KEY (acquired_purchase_id) REFERENCES purchase;
 
 CREATE TABLE seller_rating (
   purchase_id bigint PRIMARY KEY REFERENCES purchase, score smallint NOT NULL CHECK (score BETWEEN 1 AND 5), comment nonempty, created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -248,6 +251,31 @@ CREATE FUNCTION get_category_ancestors (target bigint)
       JOIN ancestors a ON c.id = a.parent_id
   )
   SELECT id, code, name, depth FROM ancestors
+$$;
+
+-- Every sale of one item, newest first: its own sale, then the sales of the copies it came from.
+CREATE FUNCTION get_item_trades (target bigint)
+  RETURNS TABLE (purchase_id bigint, seller_id bigint, depth integer)
+  LANGUAGE sql STABLE
+  AS $$
+  WITH RECURSIVE owners AS (
+    SELECT i.id, i.user_id, i.acquired_purchase_id, 0 AS depth
+    FROM item_instance i
+    WHERE i.id = target
+    UNION ALL
+    SELECT i.id, i.user_id, i.acquired_purchase_id, o.depth + 1
+    FROM owners o
+      JOIN purchase p ON p.id = o.acquired_purchase_id
+      JOIN listing l ON l.id = p.listing_id
+      JOIN item_snapshot s ON s.id = l.snapshot_id
+      JOIN item_instance i ON i.id = s.instance_id
+  )
+  SELECT p.id, o.user_id, o.depth
+  FROM owners o
+    JOIN item_snapshot s ON s.instance_id = o.id
+    JOIN listing l ON l.snapshot_id = s.id
+    JOIN purchase p ON p.listing_id = l.id
+  ORDER BY o.depth, p.created_at DESC
 $$;
 
 -- Is the account active? Also locks it so it can't get blocked/closed mid-trade.
@@ -823,8 +851,8 @@ BEGIN
     (NEW.buyer_id, NEW.id, - NEW.amount, 'purchase_debit'),
     (original.user_id, NEW.id, NEW.amount, 'purchase_credit');
   -- Give the buyer a copy and keep the seller's item for history.
-  INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed)
-    VALUES (NEW.buyer_id, original.variant_id, original.float_value, original.pattern_seed)
+  INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed, acquired_purchase_id)
+    VALUES (NEW.buyer_id, original.variant_id, original.float_value, original.pattern_seed, NEW.id)
   RETURNING id INTO current_copy;
   PERFORM copy_snapshot (original.sealed_snapshot_id, current_copy, FALSE);
   -- The seller's item stays (for history) but can't be sold again.
@@ -991,6 +1019,9 @@ CREATE INDEX bidder_history_idx ON bid (bidder_id, placed_at DESC);
 CREATE INDEX credit_history_idx ON credit_movement (user_id, created_at DESC);
 
 CREATE INDEX listing_search_idx ON listing_search USING gin (search_document);
+
+-- An item's trade history looks up the listings of each earlier copy.
+CREATE INDEX snapshot_instance_idx ON item_snapshot (instance_id);
 -- Functions Laravel calls for the A6 transactions. Laravel passes the logged-in
 -- user's id and sets the isolation level from the card.
 SET search_path TO lbaw2621, public;
