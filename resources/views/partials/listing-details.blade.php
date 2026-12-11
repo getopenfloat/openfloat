@@ -10,6 +10,7 @@
             @if ($listing->isAuction())
                 @include('partials.listing-bids')
             @endif
+            @include('partials.listing-item-history')
         </div>
         <div class="flex min-w-0 flex-col gap-5 [grid-area:info]">
             @include('partials.listing-info')
