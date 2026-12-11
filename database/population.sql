@@ -688,4 +688,9 @@ FROM (VALUES
 JOIN item i ON i.catalogue_code = a.code
 JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
 
+-- Bruno's price alert: any Printstream at 120 credits or less. Publishing Ada's Printstream draft
+-- (listing 4, 100 credits) sends him a notification.
+SELECT create_price_alert(2, (SELECT id FROM item WHERE catalogue_code = 'skin-8e45a15cf7f5'),
+  NULL, NULL, 120, NULL, NULL, NULL);
+
 ANALYZE;

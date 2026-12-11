@@ -25,7 +25,7 @@ CREATE TYPE report_state AS ENUM ('open', 'resolved', 'dismissed');
 CREATE TYPE action_kind AS ENUM ('create_user', 'edit_user', 'block_user', 'unblock_user',
   'close_user', 'stop_listing', 'redact_listing', 'redact_rating', 'resolve_report');
 CREATE TYPE notification_kind AS ENUM ('new_bid', 'ending', 'ended', 'deleted', 'stopped', 'winner',
-  'purchase');
+  'purchase', 'price_alert');
 
 -- Accounts, preferences and the optional Steam connection.
 CREATE TABLE user_account (
@@ -144,6 +144,13 @@ CREATE TABLE automatic_bid_limit (
 
 CREATE TABLE auction_follow (
   user_id bigint REFERENCES user_account ON DELETE CASCADE, listing_id bigint REFERENCES listing, PRIMARY KEY (user_id, listing_id)
+);
+
+-- "Tell me when this item is on sale for at most max_price." A NULL filter means "any".
+CREATE TABLE price_alert (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id bigint NOT NULL REFERENCES user_account ON DELETE CASCADE, item_id bigint NOT NULL REFERENCES item, edition special_variant,
+  kind listing_kind, max_price credit NOT NULL CHECK (max_price > 0), min_float fraction, max_float fraction,
+  pattern_seed integer CHECK (pattern_seed BETWEEN 0 AND 1000), created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, CHECK (min_float <= max_float)
 );
 
 -- Purchases, credit and ratings.
@@ -982,6 +989,61 @@ $$;
 CREATE OR REPLACE TRIGGER notification_feed_change AFTER INSERT OR UPDATE OF read_at ON notification
   FOR EACH ROW EXECUTE FUNCTION notify_notification_feed ();
 
+-- Does this listing, at this price, satisfy the alert? Used by the trigger below and by the price alerts page,
+-- so both apply the same rules. The alert owner's own listings never match.
+CREATE FUNCTION price_alert_matches (alert price_alert, target bigint, asking numeric) RETURNS boolean
+LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM listing l
+      JOIN item_snapshot s ON s.id = l.snapshot_id
+      JOIN item_instance i ON i.id = s.instance_id
+      JOIN item_variant v ON v.id = i.variant_id
+    WHERE l.id = target
+      AND v.item_id = alert.item_id
+      AND i.user_id <> alert.user_id
+      AND asking <= alert.max_price
+      AND (alert.edition IS NULL OR v.edition = alert.edition)
+      AND (alert.kind IS NULL OR l.kind = alert.kind)
+      AND (alert.min_float IS NULL OR i.float_value >= alert.min_float)
+      AND (alert.max_float IS NULL OR i.float_value <= alert.max_float)
+      AND (alert.pattern_seed IS NULL OR i.pattern_seed = alert.pattern_seed))
+$$;
+
+-- When a listing goes on sale, or its price drops, notify every active user with a matching alert.
+-- One notification per user and listing, even if several of their alerts match or the price drops again.
+CREATE FUNCTION notify_price_alerts () RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE recipient bigint; notice bigint;
+BEGIN
+  FOR recipient IN
+    SELECT DISTINCT a.user_id FROM price_alert a
+      JOIN user_account u ON u.id = a.user_id
+    WHERE u.state = 'active'
+      AND a.item_id = (
+        SELECT v.item_id FROM item_snapshot s
+          JOIN item_instance i ON i.id = s.instance_id
+          JOIN item_variant v ON v.id = i.variant_id
+        WHERE s.id = NEW.snapshot_id)
+      AND price_alert_matches (a, NEW.id, NEW.price)
+  LOOP
+    notice := NULL;
+    INSERT INTO event (reference, kind, summary, listing_id)
+      VALUES ('price_alert:' || recipient || ':' || NEW.id, 'price_alert', 'Price alert', NEW.id)
+    ON CONFLICT (reference) DO NOTHING
+    RETURNING id INTO notice;
+    IF notice IS NOT NULL THEN
+      INSERT INTO notification (recipient_id, event_id) VALUES (recipient, notice);
+    END IF;
+  END LOOP;
+  RETURN NULL;
+END
+$$;
+
+-- Bids only raise an auction's price, so publishing and price cuts are the only moments a new match can appear.
+CREATE TRIGGER listing_price_alert AFTER UPDATE OF state, price ON listing
+  FOR EACH ROW
+  WHEN (NEW.state = 'active' AND NEW.deleted_at IS NULL AND (OLD.state <> 'active' OR NEW.price < OLD.price))
+  EXECUTE FUNCTION notify_price_alerts ();
+
 -- Indexes IDX01 to IDX04 (see A6).
 CREATE INDEX listing_deadline_idx ON listing (deadline, id)
 WHERE kind = 'auction' AND state = 'active';
@@ -991,6 +1053,11 @@ CREATE INDEX bidder_history_idx ON bid (bidder_id, placed_at DESC);
 CREATE INDEX credit_history_idx ON credit_movement (user_id, created_at DESC);
 
 CREATE INDEX listing_search_idx ON listing_search USING gin (search_document);
+
+-- The trigger looks alerts up by item; the alerts page lists them by user.
+CREATE INDEX price_alert_item_idx ON price_alert (item_id);
+
+CREATE INDEX price_alert_user_idx ON price_alert (user_id, created_at DESC);
 -- Functions Laravel calls for the A6 transactions. Laravel passes the logged-in
 -- user's id and sets the isolation level from the card.
 SET search_path TO lbaw2621, public;
@@ -1322,6 +1389,27 @@ BEGIN
 END
 $$;
 
+-- Create a price alert. At most 25 per user; locking the account (require_active_account) makes the count safe.
+CREATE FUNCTION create_price_alert (actor bigint, target_item bigint, wanted_edition special_variant,
+  wanted_kind listing_kind, price_limit credit, lowest_float fraction, highest_float fraction, wanted_pattern integer)
+  RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE result bigint;
+BEGIN
+  PERFORM require_active_account (actor);
+  IF (SELECT count(*) FROM price_alert WHERE user_id = actor) >= 25 THEN
+    RAISE EXCEPTION 'You can have at most 25 price alerts';
+  END IF;
+  IF wanted_edition IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM item_variant WHERE item_id = target_item AND edition = wanted_edition) THEN
+    RAISE EXCEPTION 'This item does not come in that edition';
+  END IF;
+  INSERT INTO price_alert (user_id, item_id, edition, kind, max_price, min_float, max_float, pattern_seed)
+    VALUES (actor, target_item, wanted_edition, wanted_kind, price_limit, lowest_float, highest_float, wanted_pattern)
+  RETURNING id INTO result;
+  RETURN result;
+END
+$$;
+
 -- TRAN03 / TRAN11. Close an account (it stays as "Deleted user" so old sales make sense).
 CREATE FUNCTION close_account (target bigint) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
@@ -1346,6 +1434,7 @@ BEGIN
   DELETE FROM notification WHERE recipient_id = target;
   DELETE FROM auction_follow WHERE user_id = target;
   DELETE FROM automatic_bid_limit WHERE bidder_id = target;
+  DELETE FROM price_alert WHERE user_id = target;
   -- Wipe anything that could identify them and take their items off the market.
   UPDATE item_snapshot
   SET inspect_link = NULL, custom_name = NULL
