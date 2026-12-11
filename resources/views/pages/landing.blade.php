@@ -25,13 +25,13 @@
             </form>
             <div class="mt-3 flex flex-wrap gap-2">
                 @foreach ($categories as $category)
-                    <a class="btn btn-secondary btn-sm rounded-full"
+                    <a class="btn btn-sm rounded-full"
                         href="{{ route('market', ['category' => $category->code]) }}">{{ $category->name }}</a>
                 @endforeach
             </div>
             {{-- <div class="mt-5 flex flex-wrap gap-3">
                 <a class="btn btn-primary" href="{{ route('market') }}">Browse market</a>
-                <a class="btn btn-secondary" href="{{ route('skin-guide') }}">How skins
+                <a class="btn" href="{{ route('skin-guide') }}">How skins
                     work</a>
             </div> --}}
         </div>

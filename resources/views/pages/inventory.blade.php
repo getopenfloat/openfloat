@@ -14,7 +14,7 @@
     @enderror
 
     @php($steam = auth()->user()->steamConnection)
-    <section class="border-border bg-card mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+    <section class="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
             <h2 class="font-semibold">Steam</h2>
             @if ($steam)
@@ -35,10 +35,10 @@
                 data-confirm="Disconnect Steam? Your items and listings stay in OpenFloat.">
                 @csrf
                 @method('DELETE')
-                <button class="btn btn-secondary btn-sm" type="submit">Disconnect</button>
+                <button class="btn btn-sm" type="submit">Disconnect</button>
             </form>
         @else
-            <a class="btn btn-secondary btn-sm" href="{{ route('steam.redirect') }}">Connect Steam</a>
+            <a class="btn btn-sm" href="{{ route('steam.redirect') }}">Connect Steam</a>
         @endif
     </section>
 
@@ -46,7 +46,7 @@
         @forelse ($instances as $instance)
             <x-inventory-item-card :instance="$instance" />
         @empty
-            <div class="border-border bg-card col-span-full rounded-xl border p-6">
+            <div class="card col-span-full p-6">
                 <h2 class="mb-2 text-lg font-semibold">Your inventory is empty</h2>
                 <p class="text-foreground/60 mb-4">Items you acquire will appear here.</p>
                 <a class="btn btn-primary" href="{{ route('market') }}">Browse market</a>

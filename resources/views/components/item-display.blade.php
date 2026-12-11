@@ -1,6 +1,6 @@
 @props(['instance', 'snapshot' => null, 'href' => null, 'description' => '', 'detailed' => false, 'title' => null])
 
-<article {{ $attributes->class('border-border bg-card min-w-0 rounded-xl border') }}>
+<article {{ $attributes->class('card min-w-0') }}>
     <div class="flex flex-1 flex-col gap-3 p-4 text-sm">
         <x-item.heading :instance="$instance" :snapshot="$snapshot" :href="$href" :detailed="$detailed" :title="$title">
             @if ($detailed)

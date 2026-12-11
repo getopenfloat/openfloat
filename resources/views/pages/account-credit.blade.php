@@ -9,7 +9,7 @@
     <div class="mb-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <dl class="grid gap-4 sm:grid-cols-3">
             @foreach ([['Total balance', 'total'], ['Available', 'available'], ['On hold (leading bids)', 'reserved']] as [$label, $key])
-                <div class="border-border bg-card rounded-xl border p-4">
+                <div class="card p-4">
                     <dt class="text-foreground-muted text-sm">{{ $label }}</dt>
                     <dd><x-credit class="text-2xl font-semibold" :amount="$credit[$key]" /></dd>
                 </div>
@@ -17,8 +17,7 @@
         </dl>
 
         @can('activeAccount', App\Models\User::class)
-            <form class="border-border bg-card flex flex-col gap-2 rounded-xl border p-4" method="POST"
-                action="{{ route('account.credit.store') }}">
+            <form class="card flex flex-col gap-2 p-4" method="POST" action="{{ route('account.credit.store') }}">
                 @csrf
                 <label class="text-sm font-medium" for="amount">Top up (test credit, no real payment)</label>
                 <div class="flex gap-2">
@@ -36,7 +35,7 @@
         @endcan
     </div>
 
-    <div class="border-border bg-card overflow-x-auto rounded-xl border">
+    <div class="card overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-border text-foreground-muted border-b">
                 <tr>

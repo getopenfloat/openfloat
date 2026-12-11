@@ -47,7 +47,7 @@
             <h2 class="mb-3 text-lg font-semibold">{{ $title }}</h2>
             <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 @foreach ($tiles as [$label, $value, $note, $type])
-                    <div class="border-border bg-card rounded-xl border p-4">
+                    <div class="card p-4">
                         <dt class="text-foreground-muted text-sm">{{ $label }}</dt>
                         <dd class="mt-1 flex items-center gap-1.5 text-2xl font-bold tabular-nums">
                             @if ($type === 'credit')

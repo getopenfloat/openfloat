@@ -10,11 +10,7 @@
 
     <div class="mb-4 flex gap-1" aria-label="Bid views" role="group">
         @foreach (['Open' => false, 'Ended' => true] as $text => $isEnded)
-            <a @class([
-                'btn btn-sm',
-                'btn-secondary' => $ended === $isEnded,
-                'btn-ghost' => $ended !== $isEnded,
-            ]) href="{{ route('account.bids', $isEnded ? ['view' => 'ended'] : []) }}"
+            <a @class(['btn btn-sm', 'btn-ghost' => $ended !== $isEnded]) href="{{ route('account.bids', $isEnded ? ['view' => 'ended'] : []) }}"
                 @if ($ended === $isEnded) aria-current="page" @endif>{{ $text }}</a>
         @endforeach
     </div>

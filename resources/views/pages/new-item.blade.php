@@ -22,7 +22,7 @@
 
     <ul class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         @forelse ($variants as $variant)
-            <li class="border-border bg-card flex flex-col rounded-xl border p-4">
+            <li class="card flex flex-col p-4">
                 <div class="flex h-32 items-center justify-center">
                     @if ($variant->image ?: $variant->item->image)
                         <img class="h-full w-full object-contain" src="{{ $variant->image ?: $variant->item->image }}"
@@ -35,12 +35,12 @@
                     <form class="mt-auto pt-4" method="POST" action="{{ route('inventory.store') }}">
                         @csrf
                         <input name="variant_id" type="hidden" value="{{ $variant->id }}">
-                        <button class="btn btn-secondary btn-sm w-full" type="submit">Add to inventory</button>
+                        <button class="btn btn-sm w-full" type="submit">Add to inventory</button>
                     </form>
                 @endcan
             </li>
         @empty
-            <li class="border-border bg-card col-span-full rounded-xl border p-6">No catalogue items match
+            <li class="card col-span-full p-6">No catalogue items match
                 "{{ $query }}".</li>
         @endforelse
     </ul>

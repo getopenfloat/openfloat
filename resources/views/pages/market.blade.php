@@ -26,8 +26,7 @@
 @section('content')
     <div class="grid items-start gap-6 lg:grid-cols-[17rem_1fr]">
         {{-- On desktop the sidebar stays in view and scrolls on its own. --}}
-        <form
-            class="border-border bg-card rounded-xl border p-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain"
+        <form class="card p-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain"
             id="market-filters" method="GET" action="{{ route('market') }}" role="search" data-market-filters>
             {{-- It's the category menus in the toolbar that set this! --}}
             <input type="hidden" name="category" value="{{ $filters['category'] ?? '' }}">
@@ -128,7 +127,7 @@
                         {{-- Exterior buttons --}}
                         <div class="mt-3 grid grid-cols-5 gap-1">
                             @foreach (Exterior::cases() as $exterior)
-                                <button class="btn btn-secondary btn-xs" type="button" data-wear-preset
+                                <button class="btn btn-xs" type="button" data-wear-preset
                                     data-min="{{ $exterior->minFloat() }}" data-max="{{ $exterior->maxFloat() }}"
                                     {{-- Accessible! --}}
                                     title="{{ $exterior->label() }}, {{ $exterior->floatRange() }}"
@@ -210,7 +209,7 @@
                     @if ($categoryChildren !== [])
                         <x-icons.chevron direction="right" class="text-foreground-muted size-3.5" />
                         <div class="relative" data-dropdown>
-                            <button class="btn btn-secondary btn-sm btn-square" type="button" data-dropdown-trigger
+                            <button class="btn btn-sm btn-square" type="button" data-dropdown-trigger
                                 aria-expanded="false" aria-label="Filter by subcategory" title="Filter by subcategory">
                                 <x-icons.plus class="size-4" />
                             </button>
@@ -251,8 +250,7 @@
                 data-context="market" data-events-url="{{ route('listings.live.events') }}">
                 @include('partials.market-listings', ['listings' => $listings])
                 @if ($listings->isEmpty())
-                    <p class="border-border bg-card text-foreground-muted col-span-full rounded-xl border p-6"
-                        data-live-empty>
+                    <p class="card text-foreground-muted col-span-full p-6" data-live-empty>
                         No listings match your search and filters.
                     </p>
                 @endif

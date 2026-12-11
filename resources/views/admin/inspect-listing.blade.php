@@ -8,11 +8,11 @@
         $image = $variant->image ?: $variant->item->image;
     @endphp
     <div class="flex flex-wrap items-center gap-2">
-        <a class="btn btn-secondary btn-sm" href="{{ route('admin.listings', $filters) }}">Back to listings</a>
+        <a class="btn btn-sm" href="{{ route('admin.listings', $filters) }}">Back to listings</a>
         @if ($listing->description !== '')
             <form method="POST" action="{{ route('admin.listings.redact', $params) }}">
                 @csrf
-                <button class="btn btn-secondary btn-sm" type="button" data-open-dialog="redact-listing">Redact
+                <button class="btn btn-sm" type="button" data-open-dialog="redact-listing">Redact
                     description</button>
                 <x-confirm-dialog id="redact-listing" title="Redact listing description?" confirm="Redact description"
                     :action="route('admin.listings.redact', $params)" reason>
@@ -27,7 +27,7 @@
     @error('stop')
         <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
     @enderror
-    <section class="border-border bg-card my-6 flex items-start gap-4 rounded-xl border p-5">
+    <section class="card my-6 flex items-start gap-4 p-5">
         <div class="flex flex-1 flex-col gap-6">
             <header>
                 <div class="flex items-center gap-3">

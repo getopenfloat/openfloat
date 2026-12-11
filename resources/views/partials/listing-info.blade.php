@@ -32,7 +32,7 @@
     );
 @endphp
 
-<section class="border-border bg-card rounded-xl border p-4">
+<section class="card p-4">
     <p class="text-foreground-muted text-xs">Sold by</p>
     <a class="block truncate font-semibold hover:underline"
         href="{{ route('profile.show', $listing->seller) }}">{{ $listing->seller->display_name }}</a>
@@ -40,7 +40,7 @@
 </section>
 
 @if (filled($listing->description) || filled($itemDescription))
-    <section class="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 text-sm">
+    <section class="card flex flex-col gap-3 p-4 text-sm">
         @if (filled($listing->description))
             <p class="whitespace-pre-line break-words">{{ $listing->description }}</p>
         @endif

@@ -5,7 +5,7 @@
 --}}
 @props(['title', 'columns' => [], 'empty' => 'Nothing to show yet.'])
 
-<section {{ $attributes->class(['border-border bg-card min-w-0 rounded-xl border']) }} aria-label="{{ $title }}">
+<section {{ $attributes->class(['card min-w-0']) }} aria-label="{{ $title }}">
     <div class="border-border flex flex-wrap items-center justify-between gap-3 border-b p-5">
         <h2 class="flex items-center gap-2 font-semibold">
             {{ $icon ?? '' }}

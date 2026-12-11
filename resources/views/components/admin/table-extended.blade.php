@@ -16,11 +16,11 @@
                 {{ $paginator->lastPage() }}</span>
             @foreach ($pageLinks as $label => [$url, $arrow])
                 @if ($url)
-                    <a class="btn btn-secondary btn-square rounded-full" href="{{ $url }}"
+                    <a class="btn btn-square rounded-full" href="{{ $url }}"
                         aria-label="{{ $label }}">{{ $arrow }}</a>
                 @else
-                    <button class="btn btn-secondary btn-square rounded-full" type="button"
-                        aria-label="{{ $label }}" disabled>{{ $arrow }}</button>
+                    <button class="btn btn-square rounded-full" type="button" aria-label="{{ $label }}"
+                        disabled>{{ $arrow }}</button>
                 @endif
             @endforeach
         </div>

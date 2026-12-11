@@ -11,7 +11,7 @@
         $image = $variant->image ?: $variant->item->image;
     @endphp
     <div class="flex flex-wrap items-center gap-2">
-        <a class="btn btn-secondary btn-sm" href="{{ route('admin.reports', $listParams) }}">Back to reports</a>
+        <a class="btn btn-sm" href="{{ route('admin.reports', $listParams) }}">Back to reports</a>
         @if ($report->state === ReportState::Open)
             <x-admin.report-review-actions :$report :$listParams />
         @endif
@@ -21,7 +21,7 @@
         <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
     @enderror
 
-    <section class="border-border bg-card my-6 flex items-start gap-4 rounded-xl border p-5">
+    <section class="card my-6 flex items-start gap-4 p-5">
         <div class="flex min-w-0 flex-1 flex-col gap-6">
             <header>
                 <div class="flex items-center gap-3">

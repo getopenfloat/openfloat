@@ -50,7 +50,7 @@
                 @endif
             </x-item-display>
         @empty
-            <div class="border-border bg-card col-span-full rounded-xl border p-6">
+            <div class="card col-span-full p-6">
                 <h2 class="mb-2 text-lg font-semibold">
                     {{ $status ? 'No listings match this filter' : 'You have no listings' }}</h2>
                 <p class="text-foreground/60 mb-4">

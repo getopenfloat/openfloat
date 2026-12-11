@@ -65,8 +65,7 @@
             <x-admin.table-compact.cell>{{ $listing->deadline?->format('j M Y H:i') ?? '—' }}</x-admin.table-compact.cell>
             <x-admin.table-compact.cell>
                 <div class="flex items-center gap-2">
-                    <a class="btn btn-secondary btn-sm whitespace-nowrap"
-                        href="{{ route('admin.listings.show', $params) }}"
+                    <a class="btn btn-sm whitespace-nowrap" href="{{ route('admin.listings.show', $params) }}"
                         aria-label="Inspect listing {{ $listing->id }}">Inspect</a>
                     @if ($active)
                         <form method="POST" action="{{ route('admin.listings.stop', $params) }}">
@@ -81,7 +80,7 @@
                             </x-confirm-dialog>
                         </form>
                     @else
-                        <button type="button" class="btn btn-secondary btn-sm whitespace-nowrap" disabled>Stop
+                        <button type="button" class="btn btn-sm whitespace-nowrap" disabled>Stop
                             listing</button>
                     @endif
                 </div>
