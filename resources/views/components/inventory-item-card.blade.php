@@ -48,6 +48,14 @@
         </dl>
     @endif
 
+    @if ($bought = $instance->acquiredPurchase)
+        <p class="text-foreground/60 mt-2 text-xs">
+            Bought from {{ $bought->listing->seller->display_name }} for
+            <span class="tabular-nums">{{ $bought->amount }}</span> credits &middot;
+            <a class="hover:underline" href="{{ route('listings.show', $bought->listing) }}">item history</a>
+        </p>
+    @endif
+
     @if (
         $listing?->state === ListingState::Active &&
             $listing->kind === ListingKind::Auction &&

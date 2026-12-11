@@ -12,6 +12,7 @@ class InventoryController extends Controller
         $instances = $request->user()->inventory()
             ->with([
                 'inventoryListing.snapshot.instance',
+                'acquiredPurchase.listing.seller',
                 'currentSnapshot.attachments.variant.item.category',
                 'variant.item.rarity',
                 'variant.item.category.parent',
