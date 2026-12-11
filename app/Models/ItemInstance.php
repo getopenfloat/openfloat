@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Enums\Exterior;
 use App\Enums\ItemOrigin;
 use App\Enums\ListingState;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Facades\DB;
 
 class ItemInstance extends Model
 {
@@ -50,6 +52,25 @@ class ItemInstance extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ItemVariant::class, 'variant_id');
+    }
+
+    /** The purchase that gave the current owner this copy, if they bought it here. */
+    public function acquiredPurchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class, 'acquired_purchase_id');
+    }
+
+    /**
+     * Every sale of this item on OpenFloat, newest first: its own sale and the
+     * sales of the copies it came from (get_item_trades in schema.sql).
+     */
+    public function trades(): Collection
+    {
+        $ids = array_column(DB::select('SELECT purchase_id FROM get_item_trades(?)', [$this->id]), 'purchase_id');
+
+        $purchases = Purchase::with(['buyer', 'listing.seller'])->findMany($ids)->keyBy('id');
+
+        return new Collection(array_map(fn ($id) => $purchases[$id], $ids));
     }
 
     public function snapshots(): HasMany
