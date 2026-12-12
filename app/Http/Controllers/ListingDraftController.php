@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ListingDraftController extends Controller
@@ -123,15 +124,22 @@ class ListingDraftController extends Controller
             'title' => ['required', 'string', 'max:250'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
-            'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i', 'after:now'],
+            'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i'],
+            'deadline_timezone' => ['nullable', 'timezone'],
         ]);
 
         if (! isset($data['description'])) {
             $data['description'] = '';
         }
-        $data['deadline'] = isset($data['deadline'])
-            ? Carbon::parse($data['deadline'], config('app.timezone'))->toIso8601String()
+        // convert the local time to an absolute instant without a timezone
+        $deadline = isset($data['deadline'])
+            ? Carbon::parse($data['deadline'], $data['deadline_timezone'] ?? config('app.timezone'))
             : null;
+        if ($deadline !== null && ! $deadline->isFuture()) {
+            throw ValidationException::withMessages(['deadline' => 'The deadline must be in the future.']);
+        }
+        $data['deadline'] = $deadline?->toIso8601String();
+        unset($data['deadline_timezone']);
 
         return $data;
     }

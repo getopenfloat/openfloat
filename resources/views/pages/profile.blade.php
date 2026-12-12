@@ -47,7 +47,7 @@
                         <a class="font-semibold hover:underline"
                             href="{{ route('profile.show', $rating->purchase->buyer) }}">{{ $rating->purchase->buyer->display_name }}</a>
                         <span>{{ $rating->score }}/5</span>
-                        <time class="text-foreground/60 text-sm"
+                        <time class="text-foreground/60 text-sm" data-local-time="date"
                             datetime="{{ $rating->created_at->toIso8601String() }}">{{ $rating->created_at->format('j M Y') }}</time>
                     </div>
                     @if ($rating->redacted_at)

@@ -25,6 +25,9 @@
             :value="old('created_from', $filters['created_from'] ?? '')" />
 
         <x-admin.filter-field id="users-created-to" label="Created to" type="date" name="created_to" :value="old('created_to', $filters['created_to'] ?? '')" />
+
+        <input type="hidden" name="created_timezone" data-timezone-input
+            data-timezone-labels="users-created-from,users-created-to" value="{{ config('app.timezone') }}">
     </x-admin.filter-bar>
 
     <div class="mt-6" data-admin-results aria-live="polite">

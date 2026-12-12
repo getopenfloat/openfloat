@@ -2138,7 +2138,11 @@ components:
         deadline:
           type: string
           example: '2026-12-01T18:00'
-          description: Auction end, local time in YYYY-MM-DDTHH:MM format, in the future. Required for auctions and ignored for fixed-price listings.
+          description: Auction end, local time in YYYY-MM-DDTHH:MM format (see deadline_timezone), in the future. Required for auctions and ignored for fixed-price listings.
+        deadline_timezone:
+          type: string
+          example: 'Europe/Lisbon'
+          description: Timezone name the deadline wall time is expressed in. Must be a valid timezone name; if omitted, the server timezone (UTC) is assumed.
       required:
         - kind
         - title

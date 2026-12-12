@@ -10,7 +10,7 @@
     if ($snapshot->tradable === false) {
         $tradeStatus = 'Not tradable';
     } elseif ($snapshot->tradable_after?->isFuture()) {
-        $tradeStatus = 'Tradable after ' . $snapshot->tradable_after->format('d M Y');
+        $tradeStatus = $snapshot->tradable_after->format('d M Y, H:i');
     }
 
     $properties = array_filter(
@@ -42,7 +42,13 @@
                         @if (!$loop->first)
                             <x-icons.chevron direction="right" class="size-3.5 opacity-60" />
                         @endif
-                        <span class="min-w-0 truncate" title="{{ $part }}">{{ $part }}</span>
+                        @if ($label === 'Trade status' && $snapshot->tradable !== false && $snapshot->tradable_after?->isFuture())
+                            <span class="min-w-0 truncate" title="Tradable after {{ $part }}">Tradable after
+                                <time data-local-time
+                                    datetime="{{ $snapshot->tradable_after->toIso8601String() }}">{{ $part }}</time></span>
+                        @else
+                            <span class="min-w-0 truncate" title="{{ $part }}">{{ $part }}</span>
+                        @endif
                     @endforeach
                 </dd>
             </div>

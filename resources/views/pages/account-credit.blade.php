@@ -50,7 +50,7 @@
                     @php($listing = $movement->purchase?->listing)
                     <tr>
                         <td class="whitespace-nowrap px-4 py-3">
-                            <time
+                            <time data-local-time
                                 datetime="{{ $movement->created_at->toIso8601String() }}">{{ $movement->created_at->format('j M Y, H:i') }}</time>
                         </td>
                         <td class="px-4 py-3">
