@@ -109,6 +109,9 @@ CREATE TABLE item_snapshot (
 CREATE UNIQUE INDEX one_current_snapshot ON item_snapshot (instance_id)
 WHERE sealed_at IS NULL;
 
+-- An item's trade history looks up the listings of each earlier copy.
+CREATE INDEX snapshot_instance_idx ON item_snapshot (instance_id);
+
 CREATE TABLE attachment (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, snapshot_id bigint NOT NULL REFERENCES item_snapshot, variant_id bigint NOT NULL REFERENCES item_variant, attachment_index integer NOT NULL CHECK (attachment_index >= 0),
   slot integer NOT NULL CHECK (slot >= 0), wear fraction, pattern_seed integer CHECK (pattern_seed >= 0), offset_x numeric,
@@ -1019,9 +1022,6 @@ CREATE INDEX bidder_history_idx ON bid (bidder_id, placed_at DESC);
 CREATE INDEX credit_history_idx ON credit_movement (user_id, created_at DESC);
 
 CREATE INDEX listing_search_idx ON listing_search USING gin (search_document);
-
--- An item's trade history looks up the listings of each earlier copy.
-CREATE INDEX snapshot_instance_idx ON item_snapshot (instance_id);
 -- Functions Laravel calls for the A6 transactions. Laravel passes the logged-in
 -- user's id and sets the isolation level from the card.
 SET search_path TO lbaw2621, public;
