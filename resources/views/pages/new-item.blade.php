@@ -3,18 +3,14 @@
 @section('title', 'New item | OpenFloat')
 
 @section('content')
-    <h1 class="mb-3 text-3xl font-bold">New item</h1>
-    <p class="text-foreground-muted mb-8">Search the catalogue and add an item to your inventory. Its float and pattern
-        seed are generated automatically, so every copy is different.</p>
+    <x-page-header class="mb-8" title="New item" description="Every copy gets its own random float and pattern seed." />
 
     <form class="mb-8 flex max-w-xl gap-3" method="GET" action="{{ route('inventory.new') }}" role="search">
         <label class="sr-only" for="query">Item name</label>
         <input class="input flex-1" id="query" name="query" type="search" value="{{ $query }}"
-            placeholder="e.g. AK-47 | Redline" aria-describedby="query-help">
+            placeholder="e.g. AK-47 | Redline">
         <button class="btn btn-primary" type="submit">Search</button>
     </form>
-    <p class="text-foreground-muted -mt-6 mb-8 text-sm" id="query-help">Each edition (Normal, StatTrak™, Souvenir) is
-        shown separately.</p>
 
     @error('variant_id')
         <x-alert type="error" class="mb-8">{{ $message }}</x-alert>
