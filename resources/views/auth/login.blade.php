@@ -10,6 +10,7 @@
                 autocomplete="email" required autofocus maxlength="250" inputmode="email" />
             <x-form-field name="password" label="Password" type="password" placeholder="Your password"
                 autocomplete="current-password" required />
+            <a class="self-end py-2 text-sm hover:underline" href="{{ route('password.request') }}">Forgot password?</a>
 
             <label class="mt-4 flex items-center gap-2">
                 <input class="accent-primary h-4 w-4" type="checkbox" name="remember" value="1"

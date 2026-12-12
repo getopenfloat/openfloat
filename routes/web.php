@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\PasswordRecoverController;
 use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
@@ -57,6 +58,11 @@ Route::controller(RegisterController::class)->middleware('guest')->group(functio
 Route::controller(PasswordSetupController::class)->middleware('guest')->group(function () {
     Route::get('/password/setup/{token}', 'show')->name('password.setup');
     Route::post('/password/setup/{token}', 'store')->middleware('throttle:10,1')->name('password.setup.store');
+});
+
+Route::controller(PasswordRecoverController::class)->middleware('guest')->group(function () {
+    Route::get('/forgot-password', 'showRequestForm')->name('password.request');
+    Route::post('/forgot-password', 'sendResetLinkEmail')->middleware('throttle:10,1,password-recovery')->name('password.email');
 });
 
 // M02: Marketplace and public content.

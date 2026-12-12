@@ -1,15 +1,15 @@
 @use('App\Enums\AccountState')
 @php($invited = $user->state === AccountState::Invited)
 
-<x-admin.edit-form :action="route('admin.users.update', $params)" data-saved-values="{{ json_encode($user->only(['display_name', 'email'])) }}">
-
+<x-admin.edit-form :action="route('admin.users.update', $params)">
     <h2 class="font-semibold">Edit account</h2>
     <div class="grid gap-4 sm:grid-cols-2">
-        <x-form-field name="display_name" label="Display name" :value="old('display_name', $user->display_name)" maxlength="250" data-edit-focus />
-        <div class="space-y-2">
-            <x-form-field name="email" label="Email" type="email" :value="$invited ? $user->email : old('email', $user->email)" maxlength="250"
-                :disabled="$invited" />
-        </div>
+        <x-form-field name="display_name" label="Display name" :value="old('display_name', $user->display_name)" maxlength="250" required
+            data-edit-focus />
+        <dl class="space-y-2">
+            <dt class="text-sm font-medium">Email</dt>
+            <dd class="break-all py-2">{{ $user->email }}</dd>
+        </dl>
     </div>
     <x-form-field name="reason" label="Moderation reason" :value="old('reason')" required />
 

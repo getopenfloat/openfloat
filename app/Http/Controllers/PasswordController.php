@@ -33,11 +33,13 @@ class PasswordController extends Controller
             throw $e->redirectTo($section);
         }
 
-        // password_hash is not mass assignable, so forceFill. Clearing remember_token signs out "remember me" on other devices.
-        $user->forceFill([
+        // Clear any reset link issued since the authenticated user was loaded.
+        $user->newQuery()->whereKey($user->getKey())->update([
             'password_hash' => Hash::make($data['password']),
             'remember_token' => null,
-        ])->save();
+            'reset_token_hash' => null,
+            'reset_expires_at' => null,
+        ]);
 
         $request->session()->regenerate();
 

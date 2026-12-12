@@ -11,11 +11,11 @@
         AccountState::Blocked => 'bg-destructive/30',
         AccountState::Closed => 'bg-secondary/50',
         ReportState::Open => 'bg-info/20',
-        ReportState::Resolved => 'bg-success/25',
+        ReportState::Resolved => 'bg-success/30',
         ReportState::Dismissed => 'bg-secondary',
         ListingState::Draft => 'bg-orange-500/25',
-        ListingState::Active => 'bg-info/30',
-        ListingState::Ended => 'bg-secondary/30',
+        ListingState::Active => 'bg-success/30',
+        ListingState::Ended => 'bg-secondary/50',
         ListingState::Stopped => 'bg-destructive/30',
     };
 @endphp
