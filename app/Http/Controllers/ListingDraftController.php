@@ -7,7 +7,6 @@ use App\Enums\ListingState;
 use App\Models\ItemInstance;
 use App\Models\Listing;
 use App\Models\User;
-use DateTimeZone;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -126,7 +125,7 @@ class ListingDraftController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
             'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i'],
-            'deadline_timezone' => ['nullable', 'string', Rule::in(DateTimeZone::listIdentifiers())],
+            'deadline_timezone' => ['nullable', 'timezone'],
         ]);
 
         if (! isset($data['description'])) {

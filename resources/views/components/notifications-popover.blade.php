@@ -68,7 +68,8 @@
                         Notifications are off
                     @else
                         Snoozed until
-                        {{ $snoozedUntil->isToday() ? $snoozedUntil->format('H:i') : $snoozedUntil->format('M j, H:i') }}
+                        <time data-local-time="smart"
+                            datetime="{{ $snoozedUntil->toIso8601String() }}">{{ $snoozedUntil->isToday() ? $snoozedUntil->format('H:i') : $snoozedUntil->format('M j, H:i') }}</time>
                     @endif
                 </span>
                 <form method="POST" action="{{ route('notifications.snooze') }}">

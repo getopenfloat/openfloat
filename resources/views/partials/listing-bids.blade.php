@@ -5,7 +5,7 @@
                 <span class="flex min-w-0 flex-col">
                     <a class="truncate font-medium hover:underline"
                         href="{{ route('profile.show', $bid->bidder) }}">{{ $bid->bidder->display_name }}</a>
-                    <time class="text-foreground-muted text-xs"
+                    <time class="text-foreground-muted text-xs" data-local-time
                         datetime="{{ $bid->placed_at->toIso8601String() }}">{{ $bid->placed_at->format('d M Y, H:i') }}</time>
                 </span>
                 <x-credit class="font-semibold" :amount="$bid->amount" />

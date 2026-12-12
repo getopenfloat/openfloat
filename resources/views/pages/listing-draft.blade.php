@@ -1,5 +1,4 @@
 @use('App\Enums\ListingKind')
-@use('Illuminate\Support\Carbon')
 
 @extends('layouts.app')
 
@@ -7,10 +6,9 @@
 
 @section('content')
     @php
-        $defaultDeadline = now()->addDays(7)->ceilMinute()->format('Y-m-d\TH:i');
-        $savedDeadlineIso =
-            $draft?->deadline?->toIso8601String() ??
-            Carbon::parse($defaultDeadline, config('app.timezone'))->toIso8601String();
+        $defaultDeadlineAt = now()->addDays(7)->ceilMinute();
+        $defaultDeadline = $defaultDeadlineAt->format('Y-m-d\TH:i');
+        $savedDeadlineIso = ($draft?->deadline ?? $defaultDeadlineAt)->toIso8601String();
         $savedValues = [
             'kind' => $draft?->kind->value ?? ListingKind::Auction->value,
             'title' => $draft?->title,
@@ -63,14 +61,13 @@
                             </button>
                         @endforeach
                     </div>
-                    <x-form-field name="deadline" label="End date and time (your local time)" type="datetime-local"
-                        :value="old('deadline', $savedValues['deadline'] ?? $defaultDeadline)" :disabled="!$isAuction" :required="$isAuction" class="peer"
-                        aria-describedby="deadline-summary">
+                    <x-form-field name="deadline" label="End date and time" type="datetime-local" :value="old('deadline', $savedValues['deadline'] ?? $defaultDeadline)"
+                        :disabled="!$isAuction" :required="$isAuction" class="peer" aria-describedby="deadline-summary">
                         <span
                             class="bg-card pointer-events-none absolute inset-y-px left-px right-10 flex items-center rounded-l-lg px-3 peer-focus-within:hidden"
                             id="deadline-display" aria-hidden="true" hidden></span>
                     </x-form-field>
-                    <input type="hidden" name="deadline_timezone" data-deadline-timezone
+                    <input type="hidden" name="deadline_timezone" data-timezone-input data-timezone-labels="deadline"
                         value="{{ config('app.timezone') }}">
                 </div>
             </x-listing-fields>
