@@ -1,21 +1,15 @@
-@props(['instance', 'snapshot' => null, 'href' => null, 'description' => '', 'detailed' => false, 'title' => null])
+@props(['instance', 'snapshot' => null, 'href' => null, 'description' => ''])
 
-<article {{ $attributes->class('card min-w-0') }}>
-    <div class="flex flex-1 flex-col gap-3 p-4 text-sm">
-        <x-item.heading :instance="$instance" :snapshot="$snapshot" :href="$href" :detailed="$detailed" :title="$title">
-            @if ($detailed)
-                {{ $controls ?? '' }}
-            @endif
-        </x-item.heading>
+<article {{ $attributes->class('card flex min-w-0 flex-col gap-3 p-3 text-sm') }}>
+    <x-item.image :instance="$instance" :snapshot="$snapshot" :href="$href" :description="$description">
+        <x-slot:badge>{{ $badge ?? '' }}</x-slot:badge>
+        {{ $controls ?? '' }}
+    </x-item.image>
 
-        <x-item.image :instance="$instance" :snapshot="$snapshot" :href="$href" :description="$description" :detailed="$detailed">
-            @unless ($detailed)
-                {{ $controls ?? '' }}
-            @endunless
-        </x-item.image>
-
+    <div class="flex flex-1 flex-col gap-3 px-1 pb-1">
+        <x-item.heading :instance="$instance" :snapshot="$snapshot" :href="$href" />
         {{ $actions ?? '' }}
-        <x-item.wear :instance="$instance" />
+        <x-item.wear class="mt-auto" :instance="$instance" />
         {{ $slot }}
     </div>
 </article>

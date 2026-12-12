@@ -81,7 +81,8 @@ export function initializeMarketFilters() {
         showWear();
     }
 
-    form.addEventListener('input', (event) => {
+    document.addEventListener('input', (event) => {
+        if (event.target.form !== form) return;
         const range = event.target.dataset.wearRange;
         if (range) {
             // Wear sliders

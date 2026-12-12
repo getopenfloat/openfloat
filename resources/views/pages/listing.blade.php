@@ -24,7 +24,7 @@
             @csrf
             <x-confirm-dialog id="report-listing" title="Report this listing?" confirm="Send report" :action="route('listings.report', $listing)" reason
                 reasonLabel="What is wrong with it?">
-                An administrator will review your report. Please describe the problem.
+                An administrator will review it.
             </x-confirm-dialog>
         </form>
     @endcan

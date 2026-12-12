@@ -4,5 +4,5 @@
     @else
         No instant buy listings
     @endif
-    ({{ $listingCount }} active {{ $listingCount === 1 ? 'listing' : 'listings' }})
+    ({{ $listingCount }} active {{ Str::plural('listing', $listingCount) }})
 </p>

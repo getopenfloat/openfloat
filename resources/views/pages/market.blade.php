@@ -10,11 +10,6 @@
     $maxFloat = $filters['max_float'] ?? null;
     $editions = $filters['edition'] ?? [];
     $selectedRarity = $filters['rarity'] ?? null;
-    $editionColors = [
-        SpecialVariant::StatTrak->value => 'text-orange-700 dark:text-orange-400',
-        SpecialVariant::Souvenir->value => 'text-yellow-600 dark:text-yellow-400',
-        SpecialVariant::Genuine->value => 'text-emerald-700 dark:text-emerald-400',
-    ];
     // Is this preset currently selected?
     $isPreset = function (Exterior $exterior) use ($minFloat, $maxFloat) {
         $min = (float) ($minFloat ?? 0);
@@ -33,32 +28,14 @@
             {{-- Collapsed on small screens by market-filters.js --}}
             <details class="group" open data-filters-panel>
                 <summary class="flex cursor-pointer list-none items-center justify-between font-bold lg:hidden">
-                    Search and filters
+                    Filters
                     <x-icons.chevron class="h-4 w-4 transition-transform group-open:rotate-180" />
                 </summary>
 
                 <div class="divide-border flex flex-col divide-y max-lg:mt-4">
-                    {{-- Search + FTS toggle section --}}
-                    <div class="flex flex-col gap-2 pb-4">
-                        <div class="flex items-center justify-between">
-                            <h2 class="hidden font-bold lg:block">Filters</h2>
-                            <a class="btn btn-ghost btn-xs ml-auto" href="{{ route('market') }}">Reset all</a>
-                        </div>
-                        <div class="relative">
-                            <x-icons.search
-                                class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-                                stroke-width="2" />
-                            <label class="sr-only" for="query">Search listings</label>
-                            <input class="input w-full pl-9" id="query" name="query" type="search"
-                                value="{{ $query }}" maxlength="100" placeholder="Search items">
-                        </div>
-                        <fieldset class="segmented">
-                            <legend class="sr-only">Search mode</legend>
-                            <label><input name="fulltext" type="radio" value="" @checked($filters['fulltext'] ?? true)>Full
-                                text</label>
-                            <label><input name="fulltext" type="radio" value="0" @checked(!($filters['fulltext'] ?? true))>Exact
-                                name</label>
-                        </fieldset>
+                    <div class="flex items-center justify-between pb-2">
+                        <h2 class="hidden font-bold lg:block">Filters</h2>
+                        <a class="btn btn-ghost btn-xs ml-auto" href="{{ route('market') }}">Reset all</a>
                     </div>
 
                     {{-- Price section (empty means no limit) --}}
@@ -87,8 +64,7 @@
                                 <label class="filter-option">
                                     <input name="edition[]" type="checkbox" value="{{ $edition->value }}"
                                         @checked(in_array($edition->value, $editions))>
-                                    <span
-                                        class="{{ $editionColors[$edition->value] ?? '' }}">{{ $edition->label() }}</span>
+                                    <span class="{{ $edition->color() }}">{{ $edition->label() }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -119,9 +95,9 @@
                                     value="{{ $minFloat }}">
                             </label>
                             <label class="text-foreground-muted text-xs">Maximum
-                                <input class="input mt-1 w-full text-base" id="max_float" name="max_float"
-                                    type="number" min="0" max="1" step="0.01" inputmode="decimal"
-                                    placeholder="1.00" value="{{ $maxFloat }}">
+                                <input class="input mt-1 w-full text-base" id="max_float" name="max_float" type="number"
+                                    min="0" max="1" step="0.01" inputmode="decimal" placeholder="1.00"
+                                    value="{{ $maxFloat }}">
                             </label>
                         </div>
                         {{-- Exterior buttons --}}
@@ -129,8 +105,7 @@
                             @foreach (Exterior::cases() as $exterior)
                                 <button class="btn btn-xs" type="button" data-wear-preset
                                     data-min="{{ $exterior->minFloat() }}" data-max="{{ $exterior->maxFloat() }}"
-                                    {{-- Accessible! --}}
-                                    title="{{ $exterior->label() }}, {{ $exterior->floatRange() }}"
+                                    {{-- Accessible! --}} title="{{ $exterior->label() }}, {{ $exterior->floatRange() }}"
                                     aria-label="{{ $exterior->label() }}"
                                     aria-pressed="{{ $isPreset($exterior) ? 'true' : 'false' }}">{{ $exterior->shortLabel() }}</button>
                             @endforeach
@@ -173,7 +148,7 @@
         </form>
 
         <div class="min-w-0" data-market-scroll>
-            <div class="mb-4 flex flex-wrap items-center gap-3">
+            <div class="mb-3 flex flex-wrap items-center gap-3">
                 {{-- Menus per current categories, and the [+] "drills" into the next ones --}}
                 <nav class="flex flex-wrap items-center gap-1" aria-label="Category">
                     @foreach ($categoryMenus as $menu)
@@ -226,11 +201,10 @@
                     @endif
                 </nav>
 
-                {{-- form="market-filters" ties these to the form --}}
                 <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
                     <label class="sr-only" for="kind">Listing type</label>
                     <select class="input" id="kind" name="kind" form="market-filters">
-                        @foreach (['' => 'All', 'fixed_price' => 'Buy now', 'auction' => 'Auction'] as $value => $label)
+                        @foreach (['' => 'All listings', 'fixed_price' => 'Buy now', 'auction' => 'Auctions'] as $value => $label)
                             <option value="{{ $value }}" @selected(($filters['kind'] ?? '') === $value)>{{ $label }}
                             </option>
                         @endforeach
@@ -243,6 +217,25 @@
                         @endforeach
                     </select>
                 </div>
+            </div>
+
+            {{-- Above the results, but still part of the filters form (form="market-filters") --}}
+            <div class="mb-4 flex flex-wrap gap-2">
+                <div class="relative min-w-40 flex-1">
+                    <x-icons.search
+                        class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                        stroke-width="2" />
+                    <label class="sr-only" for="query">Search listings</label>
+                    <input class="input w-full pl-9" id="query" name="query" type="search" form="market-filters"
+                        value="{{ $query }}" maxlength="100" placeholder="Search skins, stickers, cases...">
+                </div>
+                <fieldset class="segmented border-border whitespace-nowrap border">
+                    <legend class="sr-only">Search mode</legend>
+                    <label><input name="fulltext" type="radio" value="" form="market-filters"
+                            @checked($filters['fulltext'] ?? true)>Full text</label>
+                    <label><input name="fulltext" type="radio" value="0" form="market-filters"
+                            @checked(!($filters['fulltext'] ?? true))>Exact name</label>
+                </fieldset>
             </div>
 
             {{-- The listings! market-filters.js swaps these when a eventually filter changes --}}

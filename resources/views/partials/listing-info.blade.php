@@ -32,26 +32,8 @@
     );
 @endphp
 
-<section class="card p-4">
-    <p class="text-foreground-muted text-xs">Sold by</p>
-    <a class="block truncate font-semibold hover:underline"
-        href="{{ route('profile.show', $listing->seller) }}">{{ $listing->seller->display_name }}</a>
-    <p class="text-foreground-muted text-xs">Member since {{ $listing->seller->created_at->format('M Y') }}</p>
-</section>
-
-@if (filled($listing->description) || filled($itemDescription))
-    <section class="card flex flex-col gap-3 p-4 text-sm">
-        @if (filled($listing->description))
-            <p class="whitespace-pre-line break-words">{{ $listing->description }}</p>
-        @endif
-        @if (filled($itemDescription))
-            <p class="text-foreground-muted whitespace-pre-line break-words">{{ $itemDescription }}</p>
-        @endif
-    </section>
-@endif
-
 <x-panel title="Properties">
-    <dl class="flex flex-col gap-2 text-sm">
+    <dl class="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
         @foreach ($properties as $label => $value)
             <div class="flex justify-between gap-4">
                 <dt class="text-foreground-muted shrink-0">{{ $label }}</dt>
@@ -67,3 +49,16 @@
         @endforeach
     </dl>
 </x-panel>
+
+@if (filled($listing->description) || filled($itemDescription))
+    <x-panel title="About this item">
+        <div class="flex flex-col gap-3 text-sm">
+            @if (filled($listing->description))
+                <p class="whitespace-pre-line break-words">{{ $listing->description }}</p>
+            @endif
+            @if (filled($itemDescription))
+                <p class="text-foreground-muted whitespace-pre-line break-words">{{ $itemDescription }}</p>
+            @endif
+        </div>
+    </x-panel>
+@endif
