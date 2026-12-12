@@ -18,16 +18,18 @@ use Throwable;
 use VlyDev\Steam\InspectLink;
 use VlyDev\Steam\ItemPreviewData;
 
-// Imports each connected user's CS2 inventory from Steam (runs every 15 minutes).
+// Imports each connected user's CS2 inventory from Steam (runs every 15 minutes, and once right after connecting).
 class SyncSteamInventories extends Command
 {
-    protected $signature = 'steam:sync';
+    protected $signature = 'steam:sync {user? : Only sync this user}';
 
     protected $description = 'Sync the CS2 inventories of all connected Steam accounts';
 
     public function handle(): void
     {
-        $connections = SteamConnection::whereHas('user', fn ($q) => $q->where('state', AccountState::Active))->get();
+        $connections = SteamConnection::whereHas('user', fn ($q) => $q->where('state', AccountState::Active))
+            ->when($this->argument('user'), fn ($q, $user) => $q->where('user_id', $user))
+            ->get();
 
         foreach ($connections as $connection) {
             try {

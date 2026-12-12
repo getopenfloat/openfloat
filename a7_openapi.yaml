@@ -583,7 +583,7 @@ paths:
     get:
       operationId: R322
       summary: 'R322: Complete Steam account connection'
-      description: 'Handle the Steam OpenID callback, link the verified Steam account to the signed-in user for background inventory sync and redirect to the inventory (UI10). Access: USR.'
+      description: 'Handle the Steam OpenID callback, link the verified Steam account to the signed-in user and redirect to the inventory (UI10), then run a first inventory sync in the background. Access: USR.'
       tags:
         - 'M03: Trading'
       responses:
