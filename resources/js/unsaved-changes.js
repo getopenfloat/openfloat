@@ -1,11 +1,11 @@
 import { confirmAction } from './confirm-dialog';
 
 document.querySelectorAll('[data-unsaved-form]').forEach((form) => {
-    const savedValues = JSON.parse(form.dataset.savedValues);
     const normalize = (value) => String(value ?? '').replace(/\r\n/g, '\n');
 
     form.querySelectorAll('[data-confirm-discard]').forEach((link) => {
         link.addEventListener('click', async (event) => {
+            const savedValues = JSON.parse(form.dataset.savedValues);
             const values = new FormData(form);
             const hasChanges =
                 Object.entries(savedValues).some(

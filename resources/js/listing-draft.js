@@ -17,8 +17,31 @@ if (draftForm) {
         hour: '2-digit',
         minute: '2-digit',
         hourCycle: 'h23',
-        timeZone: 'UTC',
     });
+    const pad = (number) => String(number).padStart(2, '0');
+    const localInputValue = (date) =>
+        `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+    // the deadline input is local time, tell the server which timezone that is
+    const timezoneInput = draftForm.querySelector('[data-deadline-timezone]');
+    if (timezoneInput)
+        timezoneInput.value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    // the server rendered in UTC, show it in local time
+    const savedInstant = Date.parse(deadline.dataset.deadlineIso ?? '');
+    if (Number.isFinite(savedInstant)) {
+        const savedLocal = localInputValue(new Date(savedInstant));
+        const savedValues = JSON.parse(draftForm.dataset.savedValues ?? '{}');
+        if ('deadline' in savedValues) {
+            savedValues.deadline = savedLocal;
+            draftForm.dataset.savedValues = JSON.stringify(savedValues);
+        }
+        if (
+            deadlineInput.value ===
+            new Date(savedInstant).toISOString().slice(0, 16)
+        )
+            deadlineInput.value = savedLocal;
+    }
 
     function deadlineMessage(minutes) {
         if (!Number.isFinite(minutes)) return 'Auction duration';
@@ -41,7 +64,7 @@ if (draftForm) {
     function updateDeadline() {
         if (deadlineInput.disabled) return;
 
-        const timestamp = Date.parse(`${deadlineInput.value}Z`);
+        const timestamp = Date.parse(deadlineInput.value);
         const formatted = Number.isFinite(timestamp)
             ? endTime.format(timestamp)
             : '';
@@ -62,9 +85,7 @@ if (draftForm) {
             const endMinute =
                 Math.ceil(Date.now() / minute) +
                 Number(button.dataset.auctionHours) * minutesPerHour;
-            deadlineInput.value = new Date(endMinute * minute)
-                .toISOString()
-                .slice(0, 16);
+            deadlineInput.value = localInputValue(new Date(endMinute * minute));
             updateDeadline();
         });
     });

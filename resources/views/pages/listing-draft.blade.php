@@ -1,4 +1,5 @@
 @use('App\Enums\ListingKind')
+@use('Illuminate\Support\Carbon')
 
 @extends('layouts.app')
 
@@ -7,6 +8,9 @@
 @section('content')
     @php
         $defaultDeadline = now()->addDays(7)->ceilMinute()->format('Y-m-d\TH:i');
+        $savedDeadlineIso =
+            $draft?->deadline?->toIso8601String() ??
+            Carbon::parse($defaultDeadline, config('app.timezone'))->toIso8601String();
         $savedValues = [
             'kind' => $draft?->kind->value ?? ListingKind::Auction->value,
             'title' => $draft?->title,
@@ -49,7 +53,8 @@
                             class="text-foreground font-semibold tabular-nums">{{ number_format($referencePrice, 2) }}
                             credits</span></p>
                 @endif
-                <div data-auction-deadline @if (!$isAuction) hidden @endif>
+                <div data-auction-deadline data-deadline-iso="{{ $savedDeadlineIso }}"
+                    @if (!$isAuction) hidden @endif>
                     <p class="mb-2 text-sm font-medium" id="deadline-summary" role="status">Auction duration</p>
                     <div class="mb-2 flex flex-wrap gap-2" role="group" aria-label="Quick set auction deadline">
                         @foreach ([1 => '1 hour', 24 => '1 day', 72 => '3 days', 120 => '5 days', 168 => '7 days', 240 => '10 days'] as $hours => $label)
@@ -58,13 +63,15 @@
                             </button>
                         @endforeach
                     </div>
-                    <x-form-field name="deadline" label="End date and time ({{ config('app.timezone') }})"
-                        type="datetime-local" :value="old('deadline', $savedValues['deadline'] ?? $defaultDeadline)" :disabled="!$isAuction" :required="$isAuction" class="peer"
+                    <x-form-field name="deadline" label="End date and time (your local time)" type="datetime-local"
+                        :value="old('deadline', $savedValues['deadline'] ?? $defaultDeadline)" :disabled="!$isAuction" :required="$isAuction" class="peer"
                         aria-describedby="deadline-summary">
                         <span
                             class="bg-card pointer-events-none absolute inset-y-px left-px right-10 flex items-center rounded-l-lg px-3 peer-focus-within:hidden"
                             id="deadline-display" aria-hidden="true" hidden></span>
                     </x-form-field>
+                    <input type="hidden" name="deadline_timezone" data-deadline-timezone
+                        value="{{ config('app.timezone') }}">
                 </div>
             </x-listing-fields>
 
