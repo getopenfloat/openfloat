@@ -2,8 +2,8 @@
     $trades = $listing->snapshot->instance->trades();
 @endphp
 
-<x-panel title="Item history ({{ $trades->count() }})">
-    <p class="text-foreground-muted mb-3 text-xs">Every sale of this exact item on OpenFloat, newest first.</p>
+<x-panel title="Item history ({{ $trades->count() }})"
+    description="Every sale of this exact item on OpenFloat, newest first.">
     <ol class="divide-border divide-y text-sm" data-item-history>
         @forelse ($trades as $trade)
             <li class="flex items-center justify-between gap-4 py-2">

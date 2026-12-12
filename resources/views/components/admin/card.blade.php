@@ -2,7 +2,7 @@
 
 @props(['label', 'value', 'trend' => null, 'compact' => false, 'credit' => false])
 
-<div {{ $attributes->class(['border-border bg-card rounded-xl border p-5']) }}>
+<div {{ $attributes->class(['card p-5']) }}>
     <h2 class="text-lg font-medium">{{ $label }}</h2>
     @php
         $digits = $compact ? Format::compact($value) : number_format($value);

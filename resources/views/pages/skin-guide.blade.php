@@ -32,7 +32,7 @@
                 cosmetic: they never change how a weapon actually performs in-game.</p>
 
             {{-- Key terms --}}
-            <div class="border-border bg-card mt-8 rounded-xl border p-5 text-sm">
+            <div class="card mt-8 p-5 text-sm">
                 <div class="font-semibold">Key terms</div>
                 <dl class="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                     @foreach ([
