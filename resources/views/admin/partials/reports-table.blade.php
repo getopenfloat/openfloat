@@ -32,7 +32,7 @@
             </x-admin.table-compact.cell>
             <x-admin.table-compact.cell>
                 <div class="flex items-center justify-end gap-2">
-                    <a class="btn btn-secondary btn-sm"
+                    <a class="btn btn-sm"
                         href="{{ route('admin.reports.show', ['report' => $report, ...$listParams]) }}"
                         aria-label="Inspect report {{ $report->id }}">Inspect</a>
                     <x-admin.report-review-actions :$report :$listParams />

@@ -1,0 +1,28 @@
+@php
+    $tabs = [['Items', route('inventory', ['search' => $search ?: null]), $current === 'items']];
+    foreach (['draft' => 'Drafts', 'active' => 'Active', 'ended' => 'Ended'] as $value => $text) {
+        $tabs[] = [
+            $text,
+            route('listings.index', ['status' => $value, 'search' => $search ?: null]),
+            $current === $value,
+        ];
+    }
+@endphp
+
+<x-page-header class="mb-6" title="My inventory" :back="route('account.overview')">
+    <a class="btn btn-primary" href="{{ route('inventory.new') }}">New item</a>
+</x-page-header>
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <x-tabs :tabs="$tabs" label="Inventory and listings" />
+    <form class="relative w-full sm:w-64" method="GET"
+        action="{{ $current === 'items' ? route('inventory') : route('listings.index') }}" role="search">
+        @if ($current !== 'items')
+            <input type="hidden" name="status" value="{{ $current }}">
+        @endif
+        <x-icons.search
+            class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
+        <input class="input w-full pl-9" name="search" type="search" value="{{ $search }}" maxlength="100"
+            placeholder="Search by item name" aria-label="Search your items">
+    </form>
+</div>

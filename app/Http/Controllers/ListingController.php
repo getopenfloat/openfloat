@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ListingState;
 use App\Models\Listing;
 use App\Models\User;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -17,20 +18,30 @@ class ListingController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = $request->query('status', '');
-        if (! in_array($status, [ListingState::Draft->value, ListingState::Active->value], true)) {
-            $status = '';
+        $status = $request->query('status', 'active');
+        if (! in_array($status, ['active', 'draft', 'ended'], true)) {
+            $status = 'active';
         }
+        $states = match ($status) {
+            'active' => [ListingState::Active],
+            'draft' => [ListingState::Draft],
+            'ended' => [ListingState::Ended, ListingState::Stopped],
+        };
+        $search = trim((string) $request->query('search', ''));
 
         $listings = $request->user()->listings()->whereNull('listing.deleted_at')
-            ->when($status, fn ($query) => $query->where('listing.state', $status))
-            ->with(Listing::ITEM_RELATIONS)
+            ->whereIn('listing.state', $states)
+            ->when($search !== '', fn ($query) => $query->whereRelation(
+                'snapshot', 'observed_name', 'ilike', Format::likePattern($search)
+            ))
+            ->with(['leadingBid', ...Listing::ITEM_RELATIONS])
+            ->withCount('bids')
             ->orderByDesc('listing.id')
-            ->paginate(12)->withQueryString();
+            ->paginate(20)->withQueryString();
 
         abort_if($listings->currentPage() > $listings->lastPage(), 404);
 
-        return view('pages.my-listings', compact('listings', 'status'));
+        return view('pages.my-listings', compact('listings', 'status', 'search'));
     }
 
     public function show(Listing $listing): View

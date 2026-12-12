@@ -1,19 +1,67 @@
-<div class="flex flex-col gap-5" data-live-card data-listing-id="{{ $listing->id }}">
-    <div
-        class="grid items-start gap-5 [grid-template-areas:'card'_'side'_'info'] lg:grid-cols-[16rem_minmax(0,1fr)_18rem] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:[grid-template-areas:'info_card_side']">
-        <div class="flex min-w-0 flex-col gap-5 [grid-area:card]">
-            <x-item-card :listing="$listing" detailed />
-            @include('partials.listing-sales')
-        </div>
-        <div class="flex min-w-0 flex-col gap-5 [grid-area:side]">
-            @include('partials.listing-sidebar')
+{{-- Listing page body, also re-sent by the live feed. On phones it goes item, buy or bid, then details. --}}
+@php
+    $snapshot = $listing->snapshot;
+    $instance = $snapshot->instance;
+@endphp
+
+<div class="flex flex-col gap-6" data-live-card data-listing-id="{{ $listing->id }}">
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <section class="card flex min-w-0 flex-col gap-5 p-4" aria-label="Item">
+            <x-item.image :instance="$instance" :snapshot="$snapshot" detailed />
+            <x-item.wear :instance="$instance" detailed />
+        </section>
+
+        <div class="flex min-w-0 flex-col gap-6 lg:row-span-2">
+            <section class="card flex flex-col gap-5 p-5 text-sm">
+                <x-item.heading :instance="$instance" :snapshot="$snapshot" :title="$listing->title" detailed>
+                    <x-listing.follow :listing="$listing" detailed />
+                </x-item.heading>
+
+                @if ($listing->isOpen())
+                    <x-listing.price :listing="$listing" detailed />
+                    <x-listing.actions :listing="$listing" />
+                @else
+                    <x-listing.status :listing="$listing" detailed role="status" />
+                @endif
+
+                @canany(['update', 'withdraw'], $listing)
+                    <div class="flex gap-2">
+                        @can('update', $listing)
+                            <a class="btn flex-1" href="{{ route('listings.edit', $listing) }}">Edit</a>
+                        @endcan
+                        @can('withdraw', $listing)
+                            <form class="flex-1" method="POST" action="{{ route('listings.withdraw', $listing) }}"
+                                data-confirm="Withdraw this listing? The item stays in your inventory.">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn w-full" type="submit">Withdraw</button>
+                            </form>
+                        @endcan
+                    </div>
+                @endcanany
+
+                {{-- Not on your own listings: alerts never match them. The dialog is in pages/listing.blade.php. --}}
+                @if (auth()->user()?->isActive() && $instance->user_id !== auth()->id())
+                    <button class="btn" type="button" data-open-dialog="price-alert">
+                        <x-icons.bell class="size-4" />Notify me when it's cheaper</button>
+                @endif
+
+                @include('partials.listing-seller')
+            </section>
+
             @if ($listing->isAuction())
                 @include('partials.listing-bids')
             @endif
         </div>
-        <div class="flex min-w-0 flex-col gap-5 [grid-area:info]">
+
+        <div class="flex min-w-0 flex-col gap-6">
             @include('partials.listing-info')
         </div>
+    </div>
+
+    <div class="grid items-start gap-6 lg:grid-cols-2">
+        @include('partials.listing-sales')
+        @include('partials.listing-similar')
     </div>
 
     @include('partials.listing-related')

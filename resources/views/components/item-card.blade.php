@@ -1,29 +1,32 @@
-@props(['listing', 'linked' => true, 'detailed' => false])
+@props(['listing', 'linked' => true])
 
 @php
     $snapshot = $listing->snapshot;
-    $available = $listing->isOpen();
-    $url = $linked && !$detailed ? route('listings.show', $listing) : null;
+    $url = $linked ? route('listings.show', $listing) : null;
+    $endingSoon = $listing->deadline?->isBefore(now()->addHour());
 @endphp
 
-@if (!$available && !$detailed)
-    <article
-        {{ $attributes->class('bg-card flex min-h-80 items-center justify-center rounded-xl p-4 text-center text-sm') }}>
-        <x-listing.status :listing="$listing" role="status" />
-    </article>
-@else
-    <x-item-display :instance="$snapshot->instance" :snapshot="$snapshot" :href="$url" :description="$listing->description" :detailed="$detailed"
-        :title="$detailed ? $listing->title : null" {{ $attributes }}>
-        <x-slot:controls>
-            <x-listing.follow :listing="$listing" :detailed="$detailed" />
-        </x-slot:controls>
-        <x-slot:actions>
-            @if ($available)
-                <x-listing.price :listing="$listing" :detailed="$detailed" :href="$url" />
-            @else
-                <x-listing.status :listing="$listing" detailed />
-            @endif
-        </x-slot:actions>
-        <x-listing.actions :listing="$listing" :detailed="$detailed" />
-    </x-item-display>
-@endif
+<x-item-display :instance="$snapshot->instance" :snapshot="$snapshot" :href="$url" :description="$listing->description" {{ $attributes }}>
+    @if ($listing->isOpen() && $listing->isAuction())
+        <x-slot:badge>
+            <span @class([
+                'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold shadow-sm',
+                'bg-card text-foreground' => !$endingSoon,
+                'bg-amber-500 text-black' => $endingSoon,
+            ])>
+                <x-icons.clock @class(['size-3.5', 'text-primary' => !$endingSoon]) />
+                <x-auction-countdown :listing="$listing" />
+            </span>
+        </x-slot:badge>
+    @endif
+    <x-slot:controls>
+        <x-listing.follow :listing="$listing" />
+    </x-slot:controls>
+    <x-slot:actions>
+        @if ($listing->isOpen())
+            <x-listing.price :listing="$listing" />
+        @else
+            <x-listing.status :listing="$listing" role="status" />
+        @endif
+    </x-slot:actions>
+</x-item-display>

@@ -72,10 +72,10 @@
     --secondary-hover: oklch(88% 0.008 250);
     --secondary-active: oklch(84% 0.01 250);
 
-    --primary: oklch(68% 0.205 143);
+    --primary: oklch(50% 0.15 143);
     --primary-foreground: oklch(99% 0.01 143);
-    --primary-hover: oklch(63% 0.195 143);
-    --primary-active: oklch(58% 0.18 143);
+    --primary-hover: oklch(45% 0.14 143);
+    --primary-active: oklch(40% 0.13 143);
 
     --info: oklch(62% 0.17 250);
     --info-foreground: oklch(98% 0.01 250);
@@ -87,17 +87,17 @@
 
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --card: oklch(22% 0.01 155);
-    --background: oklch(18.5% 0.009 155);
-    --border: oklch(32% 0.012 155);
-    --input: oklch(46% 0.015 155);
-    --foreground: oklch(92% 0.006 155);
-    --foreground-muted: oklch(70% 0.01 155);
+    --card: oklch(20.5% 0 0);
+    --background: oklch(18.2% 0 0);
+    --border: oklch(30.1% 0 0);
+    --input: oklch(42% 0 0);
+    --foreground: oklch(94.6% 0 0);
+    --foreground-muted: oklch(70.6% 0 0);
 
-    --secondary: oklch(30% 0.012 155);
+    --secondary: oklch(22.6% 0 0);
     --secondary-foreground: var(--foreground);
-    --secondary-hover: oklch(35% 0.014 155);
-    --secondary-active: oklch(39% 0.016 155);
+    --secondary-hover: oklch(26% 0 0);
+    --secondary-active: oklch(30.1% 0 0);
 
     --primary: oklch(77% 0.215 142);
     --primary-foreground: oklch(19% 0.05 142);
@@ -124,16 +124,20 @@
     /* Buttons */
 
     /* Plain .btn is the neutral one */
+    .card {
+        @apply rounded-xl border border-border bg-card;
+    }
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-secondary px-4 py-2 font-semibold text-secondary-foreground transition-colors duration-150 motion-reduce:transition-none;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-[color,background-color,border-color,scale] duration-200 ease-out motion-reduce:transition-none;
     }
     .btn:not(:disabled):hover {
-        @apply bg-secondary-hover;
+        @apply border-foreground/20 bg-secondary-hover;
     }
     .btn:not(:disabled):active {
-        @apply bg-secondary-active;
+        @apply scale-98 bg-secondary-active;
     }
     .btn:focus-visible,
+    .nav-link:focus-visible,
     .input:focus-visible {
         @apply outline-2 outline-primary;
     }
@@ -141,40 +145,37 @@
         @apply cursor-not-allowed opacity-50;
     }
     .btn-primary {
-        @apply bg-primary text-primary-foreground;
+        @apply border-primary bg-primary text-primary-foreground;
     }
     .btn-primary:not(:disabled):hover {
-        @apply bg-primary-hover;
+        @apply border-primary-hover bg-primary-hover;
     }
     .btn-primary:not(:disabled):active {
-        @apply bg-primary-active;
-    }
-    .btn-secondary {
-        @apply bg-secondary text-secondary-foreground;
-    }
-    .btn-secondary:not(:disabled):hover {
-        @apply bg-secondary-hover;
-    }
-    .btn-secondary:not(:disabled):active {
-        @apply bg-secondary-active;
+        @apply border-primary-active bg-primary-active;
     }
     .btn-destructive {
-        @apply bg-destructive text-destructive-foreground;
+        @apply border-destructive bg-destructive text-destructive-foreground;
     }
     .btn-destructive:not(:disabled):hover {
-        @apply bg-destructive/90;
+        @apply border-destructive bg-destructive/90;
     }
     .btn-destructive:not(:disabled):active {
         @apply bg-destructive/80;
     }
     .btn-ghost {
-        @apply bg-transparent;
+        @apply border-transparent bg-transparent;
     }
     .btn-ghost:not(:disabled):hover {
-        @apply bg-foreground/8;
+        @apply border-transparent bg-foreground/8;
     }
     .btn-ghost:not(:disabled):active {
         @apply bg-foreground/12;
+    }
+    .nav-link {
+        @apply inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium text-foreground-muted transition-colors duration-150 hover:text-foreground motion-reduce:transition-none;
+    }
+    .nav-link[aria-current='page'] {
+        @apply text-foreground;
     }
     .btn-xs {
         @apply rounded-md px-2 py-1 text-xs;
@@ -242,8 +243,16 @@
         select.input::picker(select) {
             appearance: base-select;
         }
+        select.input {
+            @apply bg-none pr-3;
+        }
         select.input::picker-icon {
-            display: none;
+            @apply ms-auto size-4 shrink-0 self-center bg-contain bg-no-repeat transition-[rotate] duration-150 motion-reduce:transition-none;
+            content: '';
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
+        select.input:open::picker-icon {
+            rotate: 180deg;
         }
         select.input::picker(select) {
             @apply mt-1 max-h-80 overflow-y-auto rounded-lg border border-border bg-card p-1 text-foreground;

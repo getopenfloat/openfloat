@@ -9,7 +9,7 @@
 
         <ul class="mt-8 grid gap-4 sm:grid-cols-2">
             @foreach ([['Rodrigo Fernandes Teixeira', 'up202404802@up.pt', 'teixeiraa05'], ['Rodrigo Martins Dias', 'up202404130@up.pt', 'rodrgds'], ['Viacheslav-Illia Detsyk', 'up202412740@up.pt', 'slavik-ua'], ['Pedro Miguel Malhão de Meireles', 'up202306104@up.pt', 'PedroMeireles1033']] as [$name, $email, $github])
-                <li class="border-border bg-card rounded-xl border p-5">
+                <li class="card p-5">
                     <div class="flex items-start justify-between gap-3">
                         <div class="font-semibold">{{ $name }}</div>
                         <a class="text-foreground-muted hover:text-foreground shrink-0"

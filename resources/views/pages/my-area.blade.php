@@ -57,7 +57,7 @@
         @foreach ($groups as $heading => $rows)
             <section class="mb-6">
                 <h2 class="text-foreground-muted mb-2 px-1 text-sm font-semibold">{{ $heading }}</h2>
-                <ul class="border-border bg-card divide-border divide-y overflow-hidden rounded-xl border">
+                <ul class="card divide-border divide-y overflow-hidden">
                     @foreach ($rows as [$url, $icon, $label, $count, $badge])
                         <li>
                             <a class="hover:bg-foreground/5 flex items-center gap-3 px-4 py-3 transition-colors"

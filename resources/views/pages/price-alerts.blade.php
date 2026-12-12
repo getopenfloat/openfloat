@@ -25,7 +25,7 @@
                 @php
                     ['count' => $count, 'cheapest' => $cheapest] = $matches[$alert->id];
                 @endphp
-                <li class="border-border bg-card flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-start">
+                <li class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-start">
                     @if ($alert->item->image)
                         <img class="size-20 shrink-0 object-contain max-sm:self-center" src="{{ $alert->item->image }}"
                             alt="" width="80" height="80" loading="lazy">
@@ -65,7 +65,7 @@
                         data-confirm="Delete this price alert? You won't be notified about this item anymore.">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-secondary btn-sm" type="submit">Delete</button>
+                        <button class="btn btn-sm" type="submit">Delete</button>
                     </form>
                 </li>
             @endforeach

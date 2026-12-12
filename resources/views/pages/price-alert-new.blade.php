@@ -16,8 +16,7 @@
                 <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
             @enderror
 
-            <form class="border-border bg-card flex flex-col gap-6 rounded-xl border p-5" method="POST"
-                action="{{ route('price-alerts.store') }}">
+            <form class="card flex flex-col gap-6 p-5" method="POST" action="{{ route('price-alerts.store') }}">
                 @csrf
                 <div class="flex items-center gap-4">
                     @if ($item->image)
@@ -35,7 +34,7 @@
 
                 <div class="flex flex-wrap gap-3">
                     <button class="btn btn-primary" type="submit">Save price alert</button>
-                    <a class="btn btn-secondary" href="{{ route('price-alerts.index') }}">Cancel</a>
+                    <a class="btn" href="{{ route('price-alerts.index') }}">Cancel</a>
                 </div>
             </form>
         @else
@@ -51,7 +50,7 @@
             </form>
 
             @if ($items !== null)
-                <ul class="border-border bg-card divide-border divide-y overflow-hidden rounded-xl border">
+                <ul class="card divide-border divide-y overflow-hidden">
                     @forelse ($items as $result)
                         <li>
                             <a class="hover:bg-foreground/5 flex items-center gap-3 px-4 py-3 transition-colors"

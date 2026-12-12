@@ -49,9 +49,9 @@
                     class="max-lg:border-border flex gap-3 max-lg:mt-4 max-lg:flex-col max-lg:border-t max-lg:pt-3 lg:flex-1 lg:items-center">
                     <nav class="flex gap-1 max-lg:flex-col" aria-label="Main">
                         @foreach ($links as $route => $label)
-                            {{-- Lit on its page and anything under it, so My area covers all of /me. Styled by .btn-ghost[aria-current='page']. --}}
+                            {{-- Lit on its page and anything under it, so My area covers all of /me. Styled by .nav-link[aria-current='page']. --}}
                             @php $path = ltrim(route($route, absolute: false), '/'); @endphp
-                            <a class="btn btn-ghost btn-sm" href="{{ route($route) }}"
+                            <a class="nav-link" href="{{ route($route) }}"
                                 @if (request()->is($path, "$path/*")) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
                     </nav>
@@ -64,7 +64,7 @@
                         @guest
                             <a class="btn btn-ghost btn-sm" href="{{ route('login') }}"
                                 @if (request()->routeIs('login')) aria-current="page" @endif>Sign in</a>
-                            <a class="btn btn-primary btn-sm text-primary-foreground" href="{{ route('register') }}"
+                            <a class="btn btn-primary btn-sm" href="{{ route('register') }}"
                                 @if (request()->routeIs('register')) aria-current="page" @endif>Register</a>
                         @endguest
 

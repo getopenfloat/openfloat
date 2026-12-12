@@ -31,8 +31,7 @@
                 <x-admin.state-pill :state="$user->state" />
             </x-admin.table-compact.cell>
             <x-admin.table-compact.cell nowrap>
-                <a class="btn btn-secondary btn-sm"
-                    href="{{ route('admin.users.show', ['user' => $user, ...$listParams]) }}"
+                <a class="btn btn-sm" href="{{ route('admin.users.show', ['user' => $user, ...$listParams]) }}"
                     aria-label="Inspect {{ $user->display_name }}">Inspect</a>
             </x-admin.table-compact.cell>
         </x-admin.table-compact.row>

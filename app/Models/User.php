@@ -129,6 +129,15 @@ class User extends Authenticatable
         return $this->hasMany(Purchase::class, 'buyer_id');
     }
 
+    public function sellerRating(): object
+    {
+        return SellerRating::query()
+            ->whereRelation('purchase.listing.seller', 'user_account.id', $this->id)
+            ->toBase()
+            ->selectRaw('avg(score) as average, count(*) as total')
+            ->first();
+    }
+
     public function credit(): array
     {
         $balance = (float) $this->creditMovements()->sum('amount');
