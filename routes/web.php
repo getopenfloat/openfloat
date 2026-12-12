@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\CreditController;
+use App\Http\Controllers\DesignSystemController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
@@ -79,6 +80,7 @@ Route::prefix('fragments')->group(function () {
 Route::get('/', LandingController::class)->name('landing');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/contact', 'pages.contact')->name('contact');
+Route::get('/design-system', DesignSystemController::class)->name('design-system');
 Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
 
