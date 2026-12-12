@@ -866,6 +866,51 @@ paths:
                 302Error:
                   description: 'Bid rejected, for example too low, not enough credit or auction ended.'
                   value: '/listings/{id}'
+  /listings/{listing}/automatic-bid:
+    patch:
+      operationId: R324
+      summary: 'R324: Set automatic bid limit action'
+      description: 'Set, change or turn off a private maximum bid on an active auction (US54). OpenFloat then bids for the user up to that limit. The limit must reach the next valid bid and fit the available credit; with disable it is removed and accepted bids stay. Access: USR.'
+      tags:
+        - 'M03: Trading'
+      parameters:
+        - $ref: '#/components/parameters/listingId'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                maximum_amount:
+                  type: number
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Required unless disable is set.
+                disable:
+                  type: boolean
+                  description: Turn automatic bidding off.
+      responses:
+        '302':
+          description: 'Redirect to the listing with the result.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Limit saved, or automatic bidding turned off.'
+                  value: '/listings/{id}'
+                302Error:
+                  description: 'Limit rejected, for example below the next valid bid, not enough credit or auction ended.'
+                  value: '/listings/{id}'
+                302SignIn:
+                  description: 'Not signed in. Redirect to sign in.'
+                  value: '/login'
+        '403':
+          description: "Forbidden. The account is not active, or the listing is the user's own (BR.103)."
+        '404':
+          $ref: '#/components/responses/NotFound'
   /listings/{listing}/purchase:
     post:
       operationId: R314
