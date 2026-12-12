@@ -17,13 +17,19 @@ class LoginController extends Controller
      * If the user is already authenticated, redirect them
      * to their public profile instead of showing the form.
      */
-    public function showLoginForm()
+    public function showLoginForm(Request $request)
     {
         if (Auth::check()) {
             return redirect()->route('profile.show', Auth::user());
-        } else {
-            return view('auth.login');
         }
+
+        // Coming from "Sign in to bid"? Go back to that listing after signing in.
+        $previous = $request->session()->previousUrl();
+        if ($previous && str_starts_with($previous, url('/listings/'))) {
+            redirect()->setIntendedUrl($previous);
+        }
+
+        return view('auth.login');
     }
 
     /**

@@ -20,8 +20,7 @@
     <div class="flex flex-wrap gap-2">
         <div class="flex flex-wrap gap-2">
             <button class="btn btn-primary" type="submit" name="_method" value="PATCH">Save changes</button>
-            <a class="btn btn-secondary" href="{{ route('admin.users.show', $params) }}"
-                data-admin-edit-cancel>Cancel</a>
+            <a class="btn" href="{{ route('admin.users.show', $params) }}" data-admin-edit-cancel>Cancel</a>
         </div>
         <div class="ml-auto flex flex-wrap justify-end gap-2">
             @if ($user->state === AccountState::Active)
@@ -30,8 +29,8 @@
                     Block user
                 </button>
             @elseif ($user->state === AccountState::Blocked)
-                <button class="btn btn-secondary" type="submit"
-                    formaction="{{ route('admin.users.unblock', $params) }}" formnovalidate>Unblock user</button>
+                <button class="btn" type="submit" formaction="{{ route('admin.users.unblock', $params) }}"
+                    formnovalidate>Unblock user</button>
             @endif
             <button class="btn btn-destructive" type="button" data-open-dialog="delete-user-dialog"
                 data-validate-field="reason">

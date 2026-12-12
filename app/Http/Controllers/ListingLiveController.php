@@ -78,6 +78,7 @@ class ListingLiveController extends Controller
         $listings = Listing::query()
             ->whereKey($ids)
             ->where('state', '!=', ListingState::Draft)
+            ->whereNull('deleted_at')
             ->with($linked ? ['leadingBid', 'purchase.buyer', ...Listing::ITEM_RELATIONS] : Listing::DETAIL_RELATIONS)
             ->withCount(['bids', 'followers'])
             ->get()

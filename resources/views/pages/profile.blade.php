@@ -12,7 +12,7 @@
             </x-slot:metadata>
             <x-slot:actions>
                 @can('update', $user)
-                    <a class="btn border-border bg-card hover:bg-border border shadow-sm" href="{{ route('profile.edit') }}">Edit
+                    <a class="btn" href="{{ route('profile.edit') }}">Edit
                         profile</a>
                 @endcan
             </x-slot:actions>

@@ -7,7 +7,7 @@
         @include('partials.listing-breadcrumbs', ['listing' => $listing])
     </div>
 
-    @foreach (['trade', 'amount', 'price', 'reason'] as $field)
+    @foreach (['trade', 'listing', 'amount', 'price', 'reason'] as $field)
         @error($field)
             <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
         @enderror
@@ -15,7 +15,7 @@
 
     <div data-live-listings data-context="details" data-events-url="{{ route('listings.live.events') }}">
         @include('partials.listing-details', ['listing' => $listing])
-        <p class="border-border bg-card text-foreground-muted rounded-xl border p-6" data-live-empty hidden>
+        <p class="card text-foreground-muted p-6" data-live-empty hidden>
             This listing is no longer available.</p>
     </div>
 
@@ -24,7 +24,7 @@
             @csrf
             <x-confirm-dialog id="report-listing" title="Report this listing?" confirm="Send report" :action="route('listings.report', $listing)" reason
                 reasonLabel="What is wrong with it?">
-                An administrator will review your report. Please describe the problem.
+                An administrator will review it.
             </x-confirm-dialog>
         </form>
     @endcan

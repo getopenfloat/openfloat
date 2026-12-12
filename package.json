@@ -17,6 +17,7 @@
         "blade-formatter": "1.44.6",
         "chart.js": "^4.6.2",
         "concurrently": "^9.0.1",
+        "daisyui": "^5.8.3",
         "laravel-vite-plugin": "^2.0.0",
         "lefthook": "2.2.2",
         "prettier": "3.7.4",

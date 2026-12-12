@@ -1,22 +1,29 @@
-@use('App\Enums\ListingKind')
+@props(['listing', 'detailed' => false])
 
-@props(['listing', 'detailed' => false, 'href' => null])
+@php
+    $label = $listing->isAuction() ? ($listing->leadingBid ? 'Current bid' : 'Starting bid') : 'Buy now';
+@endphp
 
-<div class="flex items-center justify-between gap-3">
+<div class="flex items-end justify-between gap-3">
     <div>
-        @if ($detailed)
-            <p class="text-foreground-muted text-xs">
-                {{ $listing->kind === ListingKind::Auction ? ($listing->leadingBid ? 'Current bid' : 'Starting price') : 'Price' }}
-            </p>
-        @endif
+        <div class="text-foreground-muted flex items-center gap-2">
+            {{ $label }}
+            @if (!$detailed && $listing->isAuction())
+                <x-remote-popover :url="route('listings.bids', $listing)" :id="'bids-' . $listing->id" label="Bid history">
+                    <x-slot:trigger>
+                        {{ $listing->bids_count }} {{ Str::plural('bid', $listing->bids_count) }}
+                    </x-slot:trigger>
+                </x-remote-popover>
+            @endif
+        </div>
         <p @class([
             'font-bold',
-            'text-3xl' => $detailed,
-            'text-xl' => !$detailed,
+            'text-4xl' => $detailed,
+            'text-2xl' => !$detailed,
         ])><x-credit :amount="$listing->currentPrice()" /></p>
     </div>
     @unless ($detailed)
-        <x-listing.card-action :listing="$listing" :href="$href" />
+        <x-listing.card-action :listing="$listing" />
     @endunless
 </div>
 

@@ -346,61 +346,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing details.'
-    patch:
-      operationId: R311
-      summary: 'R311: Edit listing action'
-      description: 'Update the title, description and price of an active listing before it receives a bid or purchase. The sale kind and deadline cannot change. Access: OWN.'
-      tags:
-        - 'M03: Trading'
-      requestBody:
-        required: true
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                  maxLength: 250
-                description:
-                  type: string
-                price:
-                  type: number
-                  minimum: 0.01
-                  maximum: 9999999999.99
-                  description: Asking price, or starting price of an auction.
-              required:
-                - title
-                - price
-      responses:
-        '302':
-          description: 'Redirect after processing the changes.'
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                302Success:
-                  description: 'Listing saved. Redirect to the listing.'
-                  value: '/listings/{id}'
-                302Error:
-                  description: 'Invalid data, or the listing received a bid or purchase. Redirect back with errors.'
-                  value: '/listings/{id}/edit'
-    delete:
-      operationId: R312
-      summary: 'R312: Withdraw listing action'
-      description: 'Withdraw an active listing with no bids or purchase. The item stays in the inventory and can be listed again. Access: OWN.'
-      tags:
-        - 'M03: Trading'
-      responses:
-        '302':
-          description: 'Listing withdrawn. Redirect to the seller listings.'
-          headers:
-            Location:
-              schema:
-                type: string
-              example: '/my-listings'
-  /api/listings/{listing}/bids:
+
+  /fragments/listings/{listing}/bids:
     get:
       operationId: R203
       summary: 'R203: Auction bid history'
@@ -420,7 +367,7 @@ paths:
         '404':
           description: 'Listing not found or not an auction, or page past the end.'
 
-  /api/variants/{variant}/market:
+  /fragments/variants/{variant}/market:
     get:
       operationId: R204
       summary: 'R204: Item variant market summary'
@@ -445,7 +392,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/listings/events:
+  /fragments/listings/events:
     get:
       operationId: R205
       summary: 'R205: Live listing updates'
@@ -528,14 +475,21 @@ paths:
 
   # M03: Trading
 
-  /inventory:
+  /me/inventory:
     get:
       operationId: R301
       summary: 'R301: View inventory'
-      description: "Show the signed-in user's items and their sale status (UI10). Access: USR."
+      description: "Show the signed-in user's items and their sale status, on the Items tab of My inventory (UI10). Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Part of the item name.
         - $ref: '#/components/parameters/page'
       responses:
         '200':
@@ -571,11 +525,11 @@ paths:
               examples:
                 302Success:
                   description: 'Item added. Redirect to the inventory.'
-                  value: '/inventory'
+                  value: '/me/inventory'
                 302Error:
                   description: 'Unknown variant. Redirect back with errors.'
-                  value: '/inventory/new'
-  /inventory/new:
+                  value: '/me/inventory/new'
+  /me/inventory/new:
     get:
       operationId: R302
       summary: 'R302: New item catalogue search'
@@ -596,7 +550,7 @@ paths:
         '302':
           $ref: '#/components/responses/SignInRedirect'
 
-  /inventory/steam:
+  /me/inventory/steam:
     get:
       operationId: R321
       summary: 'R321: Start Steam account connection'
@@ -621,11 +575,11 @@ paths:
             Location:
               schema:
                 type: string
-              example: '/inventory'
+              example: '/me/inventory'
         '403':
           description: 'Forbidden. The account is not active.'
 
-  /inventory/steam/callback:
+  /me/inventory/steam/callback:
     get:
       operationId: R322
       summary: 'R322: Complete Steam account connection'
@@ -642,14 +596,14 @@ paths:
               examples:
                 302Success:
                   description: 'Steam account connected.'
-                  value: '/inventory'
+                  value: '/me/inventory'
                 302Error:
                   description: 'Steam verification failed or Steam account already linked to another OpenFloat account.'
-                  value: '/inventory'
+                  value: '/me/inventory'
         '403':
           description: 'Forbidden. The account is not active.'
 
-  /inventory/{instance}/listing-draft:
+  /me/inventory/{instance}/listing-draft:
     parameters:
       - name: instance
         in: path
@@ -689,11 +643,11 @@ paths:
               examples:
                 302Success:
                   description: 'Draft saved. Redirect to the draft editor.'
-                  value: '/listing-drafts/{id}/edit'
+                  value: '/me/listing-drafts/{id}/edit'
                 302Error:
                   description: 'Invalid data, or the item became unavailable. Redirect back with errors.'
-                  value: '/inventory/{instance}/listing-draft'
-  /listing-drafts/{listing}/edit:
+                  value: '/me/inventory/{instance}/listing-draft'
+  /me/listing-drafts/{listing}/edit:
     get:
       operationId: R306
       summary: 'R306: Edit listing draft form'
@@ -705,7 +659,7 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the draft editor.'
-  /listing-drafts/{listing}:
+  /me/listing-drafts/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
     patch:
@@ -737,13 +691,13 @@ paths:
               examples:
                 302Saved:
                   description: 'Draft saved. Redirect to the draft editor.'
-                  value: '/listing-drafts/{id}/edit'
+                  value: '/me/listing-drafts/{id}/edit'
                 302Published:
                   description: 'Listing published. Redirect to the listing.'
                   value: '/listings/{id}'
                 302Error:
                   description: 'Invalid data, or the item is no longer available. Redirect back with errors.'
-                  value: '/listing-drafts/{id}/edit'
+                  value: '/me/listing-drafts/{id}/edit'
     delete:
       operationId: R308
       summary: 'R308: Delete listing draft action'
@@ -752,17 +706,27 @@ paths:
         - 'M03: Trading'
       responses:
         '302':
-          description: 'Draft deleted. Redirect to the inventory.'
+          description: 'Redirect after deleting, or to the login form when not signed in.'
           headers:
             Location:
               schema:
                 type: string
-              example: '/inventory'
-  /my-listings:
+              examples:
+                302Success:
+                  description: 'Draft deleted. Redirect to the inventory.'
+                  value: '/me/inventory'
+                302Error:
+                  description: 'The database refused the deletion. Redirect to the draft editor with the error.'
+                  value: '/me/listing-drafts/{id}/edit'
+        '403':
+          description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'Not found. No draft with this id belongs to the user.'
+  /me/listings:
     get:
       operationId: R309
       summary: 'R309: View my listings'
-      description: "Show the signed-in user's drafts and published listings (UI12). Access: USR."
+      description: "Show the signed-in user's listings in one state, on the Drafts, Active and Ended tabs of My inventory (UI12). Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
@@ -771,15 +735,23 @@ paths:
           required: false
           schema:
             type: string
-            enum: [draft, active]
-          description: Show only drafts or only active listings.
+            enum: [active, draft, ended]
+            default: active
+          description: Listings to show. Ended also includes stopped listings.
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Part of the item name.
         - $ref: '#/components/parameters/page'
       responses:
         '200':
           description: 'Ok. Show the listings.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
-  /listings/{listing}/edit:
+  /me/listings/{listing}/edit:
     get:
       operationId: R310
       summary: 'R310: Edit listing form'
@@ -791,6 +763,73 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing editor.'
+  /me/listings/{listing}:
+    parameters:
+      - $ref: '#/components/parameters/listingId'
+    patch:
+      operationId: R311
+      summary: 'R311: Edit listing action'
+      description: 'Update the title, description and price of an active listing before it receives a bid or purchase. The sale kind and deadline cannot change. Access: OWN.'
+      tags:
+        - 'M03: Trading'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  maxLength: 250
+                description:
+                  type: string
+                price:
+                  type: number
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Asking price, or starting price of an auction.
+              required:
+                - title
+                - price
+      responses:
+        '302':
+          description: 'Redirect after processing the changes.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Listing saved. Redirect to the listing.'
+                  value: '/listings/{id}'
+                302Error:
+                  description: 'Invalid data, or the listing received a bid or purchase. Redirect back with errors.'
+                  value: '/me/listings/{id}/edit'
+    delete:
+      operationId: R312
+      summary: 'R312: Withdraw listing action'
+      description: 'Withdraw an active listing with no bids or purchase. The item stays in the inventory and can be listed again. Access: OWN.'
+      tags:
+        - 'M03: Trading'
+      responses:
+        '302':
+          description: 'Redirect after withdrawing, or to the login form when not signed in.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Listing withdrawn. Redirect to the seller listings.'
+                  value: '/me/listings'
+                302Error:
+                  description: 'A bid or purchase arrived first and the database refused. Redirect to the listing with the error.'
+                  value: '/listings/{id}'
+        '403':
+          description: 'Forbidden. The account is not active, or the listing has bids or a purchase.'
+        '404':
+          description: 'Not found. No active listing with this id belongs to the user.'
   /listings/{listing}/bids:
     post:
       operationId: R313
@@ -886,7 +925,7 @@ paths:
           $ref: '#/components/responses/SignInRedirect'
         '404':
           description: 'Unknown side or page.'
-  /purchases/{purchase}/rating:
+  /me/trades/purchases/{purchase}/rating:
     parameters:
       - $ref: '#/components/parameters/purchaseId'
     get:
@@ -932,8 +971,8 @@ paths:
                   value: '/me/trades/purchases'
                 302Error:
                   description: 'Invalid score. Redirect back with errors.'
-                  value: '/purchases/{id}/rating'
-  /following:
+                  value: '/me/trades/purchases/{id}/rating'
+  /me/watchlist:
     get:
       operationId: R318
       summary: 'R318: View followed auctions'
@@ -977,7 +1016,13 @@ paths:
                   followers:
                     type: integer
         '302':
-          description: 'Follow state changed. Redirect back to the previous page.'
+          description: 'Follow state changed. Redirect back to the previous page, or to the login form when not signed in.'
+        '401':
+          description: 'Unauthorized. Script request without a signed-in user.'
+        '403':
+          description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'Not found. The listing does not exist, is not visible to the user, or is not an auction.'
 
   /listings/{listing}/reports:
     post:
@@ -1044,7 +1089,7 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the user profile.'
-  /profile:
+  /me/profile:
     get:
       operationId: R402
       summary: 'R402: Edit profile form'
@@ -1094,7 +1139,7 @@ paths:
                   value: '/profile/{id}'
                 302Error:
                   description: 'Invalid data. Redirect to the profile editor with errors.'
-                  value: '/profile'
+                  value: '/me/profile'
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
@@ -1129,14 +1174,14 @@ paths:
                   value: '/'
                 302Error:
                   description: 'Wrong or missing password. Redirect to the profile editor with errors.'
-                  value: '/profile#delete-account'
+                  value: '/me/profile#delete-account'
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
         '403':
           description: 'Forbidden. The account is not active.'
 
-  /profile/password:
+  /me/profile/password:
     patch:
       operationId: R407
       summary: 'R407: Change password action'
@@ -1175,17 +1220,17 @@ paths:
               examples:
                 302Success:
                   description: 'Password changed. Redirect to the profile editor.'
-                  value: '/profile'
+                  value: '/me/profile'
                 302Error:
                   description: 'Wrong current password, invalid new password or reused password. Redirect to the password section with errors.'
-                  value: '/profile#change-password'
+                  value: '/me/profile#change-password'
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
         '403':
           description: 'Forbidden. The account is not active.'
 
-  /notifications/settings:
+  /me/notifications:
     get:
       operationId: R408
       summary: 'R408: Notification settings form'
@@ -1239,15 +1284,15 @@ paths:
               examples:
                 302Success:
                   description: 'Preferences saved. Redirect to notification settings.'
-                  value: '/notifications/settings'
+                  value: '/me/notifications'
                 302Error:
                   description: 'Invalid preference value. Redirect back with errors.'
-                  value: '/notifications/settings'
+                  value: '/me/notifications'
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
 
-  /api/notifications/events:
+  /fragments/notifications/events:
     get:
       operationId: R410
       summary: 'R410: Live notification updates'
@@ -1301,14 +1346,33 @@ paths:
         '302':
           description: 'Snooze saved, or invalid value. Redirect back to the previous page.'
 
+  /me:
+    get:
+      operationId: R415
+      summary: 'R415: View my area'
+      description: "Show the signed-in user's personal pages in one place, with counts and what needs attention: drafts, outbid auctions, followed auctions ending today and purchases to rate. Access: USR."
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. Show my area.'
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
   /me/trades/bids:
     get:
       operationId: R411
       summary: 'R411: View my bids'
-      description: 'Show auctions the signed-in user has placed bids on, latest activity first (UI13). Access: USR.'
+      description: 'Show the auctions the signed-in user has bid on, open ones by default (UI13). Access: USR.'
       tags:
         - 'M04: User Account'
       parameters:
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ended]
+          description: Show ended auctions instead of open ones.
         - $ref: '#/components/parameters/page'
       responses:
         '200':

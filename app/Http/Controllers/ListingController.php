@@ -5,33 +5,43 @@ namespace App\Http\Controllers;
 use App\Enums\ListingState;
 use App\Models\Listing;
 use App\Models\User;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ListingController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = $request->query('status', '');
-        if (! in_array($status, [ListingState::Draft->value, ListingState::Active->value], true)) {
-            $status = '';
+        $status = $request->query('status', 'active');
+        if (! in_array($status, ['active', 'draft', 'ended'], true)) {
+            $status = 'active';
         }
+        $states = match ($status) {
+            'active' => [ListingState::Active],
+            'draft' => [ListingState::Draft],
+            'ended' => [ListingState::Ended, ListingState::Stopped],
+        };
+        $search = trim((string) $request->query('search', ''));
 
         $listings = $request->user()->listings()->whereNull('listing.deleted_at')
-            ->when($status, fn ($query) => $query->where('listing.state', $status))
-            ->with(Listing::ITEM_RELATIONS)
+            ->whereIn('listing.state', $states)
+            ->when($search !== '', fn ($query) => $query->whereRelation(
+                'snapshot', 'observed_name', 'ilike', Format::likePattern($search)
+            ))
+            ->with(['leadingBid', ...Listing::ITEM_RELATIONS])
+            ->withCount('bids')
             ->orderByDesc('listing.id')
-            ->paginate(12)->withQueryString();
+            ->paginate(20)->withQueryString();
 
         abort_if($listings->currentPage() > $listings->lastPage(), 404);
 
-        return view('pages.my-listings', compact('listings', 'status'));
+        return view('pages.my-listings', compact('listings', 'status', 'search'));
     }
 
     public function show(Listing $listing): View
@@ -72,13 +82,8 @@ class ListingController extends Controller
                     'price' => $data['price'],
                 ]);
             });
-        } catch (QueryException $exception) {
-            if (($exception->errorInfo[0] ?? null) !== 'P0001') {
-                throw $exception;
-            }
-            throw ValidationException::withMessages([
-                'listing' => 'This listing can no longer be edited. Return to the listing to check its current status.',
-            ]);
+        } catch (QueryException $e) {
+            return back()->withErrors(['listing' => $this->databaseRule($e)])->withInput();
         }
 
         return redirect()->route('listings.show', $listing)->withSuccess('Listing saved.');
@@ -86,13 +91,17 @@ class ListingController extends Controller
 
     public function withdraw(Request $request, int $listing): RedirectResponse
     {
-        DB::transaction(function () use ($request, $listing) {
-            $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
+        try {
+            DB::transaction(function () use ($request, $listing) {
+                $sale = $this->ownedActiveListings($request)->lockForUpdate()->findOrFail($listing);
 
-            Gate::authorize('withdraw', $sale);
+                Gate::authorize('withdraw', $sale);
 
-            DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $sale->id]);
-        });
+                DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $sale->id]);
+            });
+        } catch (QueryException $e) {
+            return redirect()->route('listings.show', $listing)->withErrors(['listing' => $this->databaseRule($e)]);
+        }
 
         return redirect()->route('listings.index')
             ->withSuccess('Listing withdrawn. The item is still in your inventory.');

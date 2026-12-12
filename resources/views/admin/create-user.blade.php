@@ -2,7 +2,7 @@
 @section('title', 'Create user | Administration')
 
 @section('content')
-    <a class="btn btn-secondary btn-sm mb-4" href="{{ route('admin.users') }}">Back to users</a>
+    <a class="btn btn-sm mb-4" href="{{ route('admin.users') }}">Back to users</a>
     <form method="POST" action="{{ route('admin.users.store') }}">
         @csrf
         <x-form-fieldset legend="Create user">

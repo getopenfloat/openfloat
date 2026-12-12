@@ -15,7 +15,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ListingDraftController extends Controller
@@ -40,14 +39,8 @@ class ListingDraftController extends Controller
                 $data['deadline'],
                 $data['description'],
             ]);
-        } catch (QueryException $exception) {
-            if (($exception->errorInfo[0] ?? null) !== 'P0001') {
-                throw $exception;
-            }
-
-            throw ValidationException::withMessages([
-                'draft' => 'This item can no longer be used for a draft. Return to your inventory and try again.',
-            ]);
+        } catch (QueryException $e) {
+            return back()->withErrors(['draft' => $this->databaseRule($e)])->withInput();
         }
 
         return redirect()->route('listing-drafts.edit', $draft->id)
@@ -77,14 +70,8 @@ class ListingDraftController extends Controller
                     DB::select('SELECT publish_listing(?, ?)', [$request->user()->id, $draft->id]);
                 }
             });
-        } catch (QueryException $exception) {
-            if (! $publish || ($exception->errorInfo[0] ?? null) !== 'P0001') {
-                throw $exception;
-            }
-
-            throw ValidationException::withMessages([
-                'draft' => 'This draft cannot be published. Check your inventory: the item may already be listed or unavailable. If its details changed, create a new draft.',
-            ]);
+        } catch (QueryException $e) {
+            return back()->withErrors(['draft' => $this->databaseRule($e)])->withInput();
         }
 
         if ($publish) {
@@ -97,11 +84,15 @@ class ListingDraftController extends Controller
 
     public function destroy(Request $request, int $listing): RedirectResponse
     {
-        DB::transaction(function () use ($request, $listing) {
-            $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
-            Gate::authorize('deleteDraft', $draft);
-            DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $draft->id]);
-        });
+        try {
+            DB::transaction(function () use ($request, $listing) {
+                $draft = $this->ownedDrafts($request)->lockForUpdate()->findOrFail($listing);
+                Gate::authorize('deleteDraft', $draft);
+                DB::select('SELECT delete_listing(?, ?)', [$request->user()->id, $draft->id]);
+            });
+        } catch (QueryException $e) {
+            return redirect()->route('listing-drafts.edit', $listing)->withErrors(['draft' => $this->databaseRule($e)]);
+        }
 
         return redirect()->route('inventory')->withSuccess('Draft deleted.');
     }

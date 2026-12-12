@@ -24,15 +24,15 @@ class NewItemTest extends TestCase
 
     public function test_guests_are_redirected_to_sign_in(): void
     {
-        $this->get('/inventory/new')->assertRedirect('/login');
-        $this->post('/inventory', ['variant_id' => 3])->assertRedirect('/login');
+        $this->get('/me/inventory/new')->assertRedirect('/login');
+        $this->post('/me/inventory', ['variant_id' => 3])->assertRedirect('/login');
     }
 
     public function test_catalogue_search_lists_each_edition(): void
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
 
-        $response = $this->actingAs($ada)->get('/inventory/new?query=asiimov')
+        $response = $this->actingAs($ada)->get('/me/inventory/new?query=asiimov')
             ->assertOk()
             ->assertSee('AK-47 | Asiimov');
 
@@ -48,8 +48,8 @@ class NewItemTest extends TestCase
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
 
-        $this->actingAs($ada)->post('/inventory', ['variant_id' => 3])
-            ->assertRedirect('/inventory')
+        $this->actingAs($ada)->post('/me/inventory', ['variant_id' => 3])
+            ->assertRedirect('/me/inventory')
             ->assertSessionHas('success');
 
         $instance = $ada->instances()->latest('id')->firstOrFail();
@@ -63,7 +63,7 @@ class NewItemTest extends TestCase
     {
         $ada = User::where('email', 'ada@example.com')->firstOrFail();
 
-        $this->actingAs($ada)->post('/inventory', ['variant_id' => 999999])
+        $this->actingAs($ada)->post('/me/inventory', ['variant_id' => 999999])
             ->assertSessionHasErrors('variant_id');
     }
 }

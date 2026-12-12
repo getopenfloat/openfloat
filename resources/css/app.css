@@ -1,10 +1,30 @@
 @import 'tailwindcss';
+@import 'daisyui/components/hover3d.css';
+@import 'daisyui/components/textrotate.css';
 @config '../../tailwind.config.js';
 
 @font-face {
-    font-family: 'Geist';
-    src: url('../fonts/Geist.woff2') format('woff2');
-    font-weight: 100 900;
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-400.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-500.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-600.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Barlow';
+    src: url('../fonts/Barlow-700.woff2') format('woff2');
+    font-weight: 700;
     font-display: swap;
 }
 
@@ -15,7 +35,7 @@
 
 /* These color names are heavily inspired by Shadcn's color naming conventions 😁 */
 @theme inline {
-    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
     --color-card: var(--card);
     --color-background: var(--background);
     --color-border: var(--border);
@@ -52,10 +72,10 @@
     --secondary-hover: oklch(88% 0.008 250);
     --secondary-active: oklch(84% 0.01 250);
 
-    --primary: oklch(68% 0.205 143);
+    --primary: oklch(50% 0.15 143);
     --primary-foreground: oklch(99% 0.01 143);
-    --primary-hover: oklch(63% 0.195 143);
-    --primary-active: oklch(58% 0.18 143);
+    --primary-hover: oklch(45% 0.14 143);
+    --primary-active: oklch(40% 0.13 143);
 
     --info: oklch(62% 0.17 250);
     --info-foreground: oklch(98% 0.01 250);
@@ -67,17 +87,17 @@
 
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --card: oklch(22% 0.01 155);
-    --background: oklch(18.5% 0.009 155);
-    --border: oklch(32% 0.012 155);
-    --input: oklch(46% 0.015 155);
-    --foreground: oklch(92% 0.006 155);
-    --foreground-muted: oklch(70% 0.01 155);
+    --card: oklch(20.5% 0 0);
+    --background: oklch(18.2% 0 0);
+    --border: oklch(30.1% 0 0);
+    --input: oklch(42% 0 0);
+    --foreground: oklch(94.6% 0 0);
+    --foreground-muted: oklch(70.6% 0 0);
 
-    --secondary: oklch(30% 0.012 155);
+    --secondary: oklch(22.6% 0 0);
     --secondary-foreground: var(--foreground);
-    --secondary-hover: oklch(35% 0.014 155);
-    --secondary-active: oklch(39% 0.016 155);
+    --secondary-hover: oklch(26% 0 0);
+    --secondary-active: oklch(30.1% 0 0);
 
     --primary: oklch(77% 0.215 142);
     --primary-foreground: oklch(19% 0.05 142);
@@ -103,16 +123,21 @@
 @layer components {
     /* Buttons */
 
+    /* Plain .btn is the neutral one */
+    .card {
+        @apply rounded-xl border border-border bg-card;
+    }
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-background px-4 py-2 font-semibold text-foreground transition-colors duration-150 motion-reduce:transition-none;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-[color,background-color,border-color,scale] duration-200 ease-out motion-reduce:transition-none;
     }
     .btn:not(:disabled):hover {
-        @apply bg-foreground/8;
+        @apply border-foreground/20 bg-secondary-hover;
     }
     .btn:not(:disabled):active {
-        @apply bg-foreground/12;
+        @apply scale-98 bg-secondary-active;
     }
     .btn:focus-visible,
+    .nav-link:focus-visible,
     .input:focus-visible {
         @apply outline-2 outline-primary;
     }
@@ -120,37 +145,40 @@
         @apply cursor-not-allowed opacity-50;
     }
     .btn-primary {
-        @apply bg-primary text-primary-foreground;
+        @apply border-primary bg-primary text-primary-foreground;
     }
     .btn-primary:not(:disabled):hover {
-        @apply bg-primary-hover;
+        @apply border-primary-hover bg-primary-hover;
     }
     .btn-primary:not(:disabled):active {
-        @apply bg-primary-active;
-    }
-    .btn-secondary {
-        @apply bg-secondary text-secondary-foreground;
-    }
-    .btn-secondary:not(:disabled):hover {
-        @apply bg-secondary-hover;
-    }
-    .btn-secondary:not(:disabled):active {
-        @apply bg-secondary-active;
+        @apply border-primary-active bg-primary-active;
     }
     .btn-destructive {
-        @apply bg-destructive text-destructive-foreground;
+        @apply border-destructive bg-destructive text-destructive-foreground;
     }
     .btn-destructive:not(:disabled):hover {
-        @apply bg-destructive/90;
+        @apply border-destructive bg-destructive/90;
     }
     .btn-destructive:not(:disabled):active {
         @apply bg-destructive/80;
     }
     .btn-ghost {
-        @apply bg-transparent;
+        @apply border-transparent bg-transparent;
+    }
+    .btn-ghost:not(:disabled):hover {
+        @apply border-transparent bg-foreground/8;
+    }
+    .btn-ghost:not(:disabled):active {
+        @apply bg-foreground/12;
+    }
+    .nav-link {
+        @apply inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium text-foreground-muted transition-colors duration-150 hover:text-foreground motion-reduce:transition-none;
+    }
+    .nav-link[aria-current='page'] {
+        @apply text-foreground;
     }
     .btn-xs {
-        @apply px-2 py-1 text-xs;
+        @apply rounded-md px-2 py-1 text-xs;
     }
     .btn-sm {
         @apply px-3 py-1.5 text-sm;
@@ -178,7 +206,7 @@
 
     /* Header menu on small screens (<x-navbar>): slides open via grid rows 0fr -> 1fr,
        invisible while closed so its links can't be tabbed to. Buttons become full-width rows. */
-    @media (width < 48rem) {
+    @media (width < 64rem) {
         .navbar-menu {
             @apply invisible grid basis-full grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none;
         }
@@ -209,27 +237,36 @@
         background-position: right 0.75rem center;
         background-size: 1rem;
     }
+    /* Our own option list, where the browser can do it. */
     @supports (appearance: base-select) and selector(::picker(select)) {
-        select.admin-select,
-        .admin-select::picker(select) {
+        select.input,
+        select.input::picker(select) {
             appearance: base-select;
         }
-        .admin-select::picker-icon {
-            display: none;
+        select.input {
+            @apply bg-none pr-3;
         }
-        .admin-select::picker(select) {
-            @apply mt-1 rounded-lg border border-border bg-card p-1 text-foreground;
+        select.input::picker-icon {
+            @apply ms-auto size-4 shrink-0 self-center bg-contain bg-no-repeat transition-[rotate] duration-150 motion-reduce:transition-none;
+            content: '';
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         }
-        .admin-select option {
+        select.input:open::picker-icon {
+            rotate: 180deg;
+        }
+        select.input::picker(select) {
+            @apply mt-1 max-h-80 overflow-y-auto rounded-lg border border-border bg-card p-1 text-foreground;
+        }
+        select.input option {
             @apply rounded-md px-2 py-1.5;
         }
-        .admin-select option:checked {
+        select.input option:checked {
             @apply bg-primary/12;
         }
-        .admin-select option:hover {
+        select.input option:hover {
             @apply bg-secondary;
         }
-        .admin-select option:focus-visible {
+        select.input option:focus-visible {
             @apply outline-2 -outline-offset-2 outline-primary;
         }
     }
@@ -294,6 +331,32 @@
     }
     .filter-field > .input {
         @apply h-10 w-full min-w-0 text-sm;
+    }
+
+    .tabs {
+        @apply flex gap-1 overflow-x-auto border-b border-border;
+    }
+    .tab {
+        @apply -mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 font-semibold text-foreground-muted transition-colors hover:text-foreground motion-reduce:transition-none;
+    }
+    .tab[aria-current='page'] {
+        @apply border-primary text-foreground;
+    }
+    .tab:focus-visible {
+        @apply outline-2 outline-primary;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground;
+    }
+    .badge-primary {
+        @apply bg-primary/15 text-primary;
+    }
+    .badge-destructive {
+        @apply bg-destructive/15 text-destructive;
+    }
+    .badge-warning {
+        @apply bg-amber-500/20;
     }
 
     /* Radio buttons as one segmented control, like https://taimurtools.com/css/tailwind-radio-buttons/ #3 */

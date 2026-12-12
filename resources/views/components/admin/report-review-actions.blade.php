@@ -18,9 +18,7 @@
             <input type="hidden" name="decision" value="{{ $decision->value }}">
             <button type="button" @class([
                 'btn btn-sm',
-                'btn-secondary' => $decision === ReportState::Dismissed,
-                'bg-destructive text-destructive-foreground hover:bg-destructive/90' =>
-                    $decision === ReportState::Resolved,
+                'btn-destructive' => $decision === ReportState::Resolved,
             ]) data-open-dialog="{{ $dialogId }}"
                 aria-label="{{ $label }} report {{ $report->id }}">{{ $label }}</button>
             <x-confirm-dialog :id="$dialogId" :title="$label . ' report #' . $report->id . '?'" :confirm="$label" :action="$action" reason>
@@ -28,6 +26,6 @@
             </x-confirm-dialog>
         </form>
     @else
-        <button class="btn btn-secondary btn-sm" type="button" disabled>{{ $label }}</button>
+        <button class="btn btn-sm" type="button" disabled>{{ $label }}</button>
     @endif
 @endforeach

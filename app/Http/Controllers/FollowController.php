@@ -37,6 +37,8 @@ class FollowController extends Controller
             ->whereNull('listing.deleted_at')
             ->with(['leadingBid', ...Listing::ITEM_RELATIONS])
             ->withCount(['bids', 'followers'])
+            // Live auctions first, ended ones after them.
+            ->orderByRaw("listing.state <> 'active'")
             ->orderBy('listing.deadline')
             ->orderBy('listing.id')
             ->paginate(12)

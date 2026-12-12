@@ -14,14 +14,10 @@ return [
     |
     */
 
-    'resend' => [
-        'key' => env('RESEND_KEY'),
-    ],
-
     'steam' => [
         'client_id' => null,
         'client_secret' => env('STEAM_CLIENT_SECRET'),
-        'redirect' => '/inventory/steam/callback',
+        'redirect' => '/me/inventory/steam/callback',
         'allowed_hosts' => [
             parse_url(env('APP_URL'), PHP_URL_HOST),
         ],
