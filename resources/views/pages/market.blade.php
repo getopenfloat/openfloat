@@ -21,6 +21,10 @@
         $max = (float) ($maxFloat ?? 1);
         return $min === $exterior->minFloat() && $max === $exterior->maxFloat();
     };
+    // Category counts are keyed by the last path segment (the category code).
+    $categoryCount = fn(string $path) => (int) ($facetCounts['category'][
+        str_contains($path, '/') ? substr(strrchr($path, '/'), 1) : $path
+    ] ?? 0);
 @endphp
 
 @section('content')
@@ -85,11 +89,17 @@
                         <h2 class="filter-heading" id="edition-heading">Edition</h2>
                         <div class="grid grid-cols-2 gap-2">
                             @foreach (SpecialVariant::cases() as $edition)
-                                <label class="filter-option">
+                                <label @class([
+                                    'filter-option',
+                                    'opacity-50' =>
+                                        ((int) ($facetCounts['edition'][$edition->value] ?? 0)) === 0 &&
+                                        !in_array($edition->value, $editions),
+                                ])>
                                     <input name="edition[]" type="checkbox" value="{{ $edition->value }}"
                                         @checked(in_array($edition->value, $editions))>
-                                    <span
-                                        class="{{ $editionColors[$edition->value] ?? '' }}">{{ $edition->label() }}</span>
+                                    <span class="{{ $editionColors[$edition->value] ?? '' }}">{{ $edition->label() }}
+                                        <span class="text-foreground-muted"
+                                            data-facet-count="edition:{{ $edition->value }}">({{ $facetCounts['edition'][$edition->value] ?? 0 }})</span></span>
                                 </label>
                             @endforeach
                         </div>
@@ -115,9 +125,9 @@
                         {{-- The actual float inputs (what really gets submitted - the rest just follows) --}}
                         <div class="mt-3 grid grid-cols-2 gap-2">
                             <label class="text-foreground-muted text-xs">Minimum
-                                <input class="input mt-1 w-full text-base" id="min_float" name="min_float" type="number"
-                                    min="0" max="1" step="0.01" inputmode="decimal" placeholder="0.00"
-                                    value="{{ $minFloat }}">
+                                <input class="input mt-1 w-full text-base" id="min_float" name="min_float"
+                                    type="number" min="0" max="1" step="0.01" inputmode="decimal"
+                                    placeholder="0.00" value="{{ $minFloat }}">
                             </label>
                             <label class="text-foreground-muted text-xs">Maximum
                                 <input class="input mt-1 w-full text-base" id="max_float" name="max_float"
@@ -153,8 +163,10 @@
                             <select class="input w-full" id="collection" name="collection">
                                 <option value="">Any</option>
                                 @foreach ($collections as $collection)
-                                    <option value="{{ $collection }}" @selected(($filters['collection'] ?? null) === $collection)>
-                                        {{ $collection }}</option>
+                                    <option value="{{ $collection }}"
+                                        data-facet-count="collection:{{ $collection }}" @selected(($filters['collection'] ?? null) === $collection)
+                                        @disabled(((int) ($facetCounts['collection'][$collection] ?? 0)) === 0 && ($filters['collection'] ?? null) !== $collection)>
+                                        {{ $collection }} ({{ $facetCounts['collection'][$collection] ?? 0 }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -163,8 +175,9 @@
                             <select class="input w-full" id="rarity" name="rarity">
                                 <option value="">Any</option>
                                 @foreach ($rarities as $rarity)
-                                    <option value="{{ $rarity->name }}" @selected($rarity->name === $selectedRarity)>
-                                        {{ $rarity->name }}</option>
+                                    <option value="{{ $rarity->name }}" data-facet-count="rarity:{{ $rarity->name }}"
+                                        @selected($rarity->name === $selectedRarity) @disabled(((int) ($facetCounts['rarity'][$rarity->name] ?? 0)) === 0 && $rarity->name !== $selectedRarity)>
+                                        {{ $rarity->name }} ({{ $facetCounts['rarity'][$rarity->name] ?? 0 }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -194,13 +207,20 @@
                                         <a class="btn btn-ghost btn-sm w-full justify-start" data-category-link
                                             data-category="" {{-- Unfortunately this alone isn't enough to ensure the link will be updated though, we could dynamically update it with JS but we found a simpler way, see the market-filters.js file --}}
                                             href="{{ request()->fullUrlWithQuery(['category' => null, 'page' => null]) }}">All
-                                            categories</a>
+                                            categories
+                                            <span class="text-foreground-muted"
+                                                data-facet-count="category:">({{ $facetCounts['categoryTotal'] }})</span></a>
                                     @endif
                                     @foreach ($menu['options'] as $path => $name)
-                                        <a class="btn btn-ghost btn-sm w-full justify-start" data-category-link
+                                        <a @class([
+                                            'btn btn-ghost btn-sm w-full justify-start',
+                                            'opacity-50' => $categoryCount($path) === 0,
+                                        ]) data-category-link
                                             data-category="{{ $path }}"
                                             href="{{ request()->fullUrlWithQuery(['category' => $path, 'page' => null]) }}"
-                                            @if ($path === $menu['path']) aria-current="page" @endif>{{ $name }}</a>
+                                            @if ($path === $menu['path']) aria-current="page" @endif>{{ $name }}
+                                            <span class="text-foreground-muted"
+                                                data-facet-count="category:{{ $path }}">({{ $categoryCount($path) }})</span></a>
                                     @endforeach
                                 </div>
                             </div>
@@ -217,9 +237,14 @@
                             <div class="absolute left-0 top-full z-50 w-48 pt-1" data-dropdown-panel hidden>
                                 <div class="border-border bg-card rounded-lg border p-1 shadow-lg">
                                     @foreach ($categoryChildren as $path => $name)
-                                        <a class="btn btn-ghost btn-sm w-full justify-start" data-category-link
+                                        <a @class([
+                                            'btn btn-ghost btn-sm w-full justify-start',
+                                            'opacity-50' => $categoryCount($path) === 0,
+                                        ]) data-category-link
                                             data-category="{{ $path }}"
-                                            href="{{ request()->fullUrlWithQuery(['category' => $path, 'page' => null]) }}">{{ $name }}</a>
+                                            href="{{ request()->fullUrlWithQuery(['category' => $path, 'page' => null]) }}">{{ $name }}
+                                            <span class="text-foreground-muted"
+                                                data-facet-count="category:{{ $path }}">({{ $categoryCount($path) }})</span></a>
                                     @endforeach
                                 </div>
                             </div>
@@ -232,8 +257,10 @@
                     <label class="sr-only" for="kind">Listing type</label>
                     <select class="input" id="kind" name="kind" form="market-filters">
                         @foreach (['' => 'All', 'fixed_price' => 'Buy now', 'auction' => 'Auction'] as $value => $label)
-                            <option value="{{ $value }}" @selected(($filters['kind'] ?? '') === $value)>{{ $label }}
-                            </option>
+                            @php($kindCount = $value === '' ? (int) ($facetCounts['kind']['auction'] ?? 0) + (int) ($facetCounts['kind']['fixed_price'] ?? 0) : (int) ($facetCounts['kind'][$value] ?? 0))
+                            <option value="{{ $value }}" data-facet-count="kind:{{ $value }}"
+                                @selected(($filters['kind'] ?? '') === $value) @disabled($kindCount === 0 && ($filters['kind'] ?? '') !== $value)>
+                                {{ $label }} ({{ $kindCount }})</option>
                         @endforeach
                     </select>
                     <label class="sr-only" for="sort">Sort by</label>

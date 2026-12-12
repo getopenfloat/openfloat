@@ -34,6 +34,28 @@ export function initializeMarketFilters() {
             );
             market.querySelector('[data-market-items]').innerHTML =
                 fetchedPage.querySelector('[data-market-items]').innerHTML;
+            // Update counts in place that the search box keeps focus.
+            const counts = new Map(
+                [...document.querySelectorAll('[data-facet-count]')].map(
+                    (el) => [el.dataset.facetCount, el],
+                ),
+            );
+            fetchedPage
+                .querySelectorAll('[data-facet-count]')
+                .forEach((fresh) => {
+                    const current = counts.get(fresh.dataset.facetCount);
+                    if (!current) return;
+                    current.textContent = fresh.textContent;
+                    if (fresh.tagName === 'OPTION')
+                        current.disabled = fresh.disabled;
+                    const freshBox = fresh.closest('label, a');
+                    const currentBox = current.closest('label, a');
+                    if (freshBox && currentBox)
+                        currentBox.classList.toggle(
+                            'opacity-50',
+                            freshBox.classList.contains('opacity-50'),
+                        );
+                });
             market.querySelector(
                 '[data-market-scroll-trigger]',
             ).dataset.nextUrl = fetchedPage.querySelector(
