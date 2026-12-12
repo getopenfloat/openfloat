@@ -19,6 +19,7 @@
 @endphp
 
 @section('content')
+    <h1 class="sr-only">Market</h1>
     <div class="grid items-start gap-6 lg:grid-cols-[17rem_1fr]">
         {{-- On desktop the sidebar stays in view and scrolls on its own. --}}
         <form class="card p-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain"
