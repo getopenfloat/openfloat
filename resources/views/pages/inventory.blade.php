@@ -1,33 +1,33 @@
+@use('App\Enums\ListingState')
+@use('App\Support\Format')
+
 @extends('layouts.app')
 
-@section('title', 'Inventory | OpenFloat')
+@section('title', 'My inventory | OpenFloat')
 
 @section('content')
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-3xl font-bold">Inventory</h1>
-        <a class="btn btn-primary btn-sm" href="{{ route('inventory.new') }}">New item</a>
-    </div>
-    <p class="text-foreground/60 mb-3">Manage your items and create listings for the marketplace.</p>
+    @include('partials.inventory-tabs', ['current' => 'items'])
 
     @error('steam')
         <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
     @enderror
 
-    @php($steam = auth()->user()->steamConnection)
+    @php
+        $steam = auth()->user()->steamConnection;
+    @endphp
     <section class="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
             <h2 class="font-semibold">Steam</h2>
             @if ($steam)
-                <p class="text-foreground/60 text-sm">
+                <p class="text-foreground-muted text-sm">
                     @if ($steam->last_synced_at)
                         Last synced {{ $steam->last_synced_at->diffForHumans() }}: {{ $steam->sync_detail }}
                     @else
-                        Connected. Your inventory will likely sync within the next hour.
+                        Connected. The first sync runs within the hour.
                     @endif
                 </p>
             @else
-                <p class="text-foreground/60 text-sm">Optional. Connect Steam and your CS2 inventory syncs automatically in
-                    the background.</p>
+                <p class="text-foreground-muted text-sm">Import your CS2 items automatically.</p>
             @endif
         </div>
         @if ($steam)
@@ -42,17 +42,61 @@
         @endif
     </section>
 
-    <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        @forelse ($instances as $instance)
-            <x-inventory-item-card :instance="$instance" />
-        @empty
-            <div class="card col-span-full p-6">
-                <h2 class="mb-2 text-lg font-semibold">Your inventory is empty</h2>
-                <p class="text-foreground/60 mb-4">Items you acquire will appear here.</p>
-                <a class="btn btn-primary" href="{{ route('market') }}">Browse market</a>
-            </div>
-        @endforelse
-    </div>
+    @if ($instances->isEmpty())
+        @if ($search !== '')
+            <x-empty-state title="No items match “{{ $search }}”" image="empty-inventory">
+                <x-slot:actions><a class="btn" href="{{ route('inventory') }}">Clear search</a></x-slot:actions>
+            </x-empty-state>
+        @else
+            <x-empty-state title="Your inventory is empty" image="empty-inventory">
+                <x-slot:actions>
+                    <a class="btn btn-primary" href="{{ route('inventory.new') }}">New item</a>
+                    <a class="btn" href="{{ route('market') }}">Browse market</a>
+                </x-slot:actions>
+            </x-empty-state>
+        @endif
+    @else
+        <x-item-rows>
+            @foreach ($instances as $instance)
+                @php
+                    $snapshot = $instance->currentSnapshot;
+                    $listing = $instance->inventoryListing;
+                    [$url, $action] = match ($listing?->state) {
+                        ListingState::Active => [route('listings.show', $listing), null],
+                        ListingState::Draft => auth()->user()->can('updateDraft', $listing)
+                            ? [route('listing-drafts.edit', $listing), 'Continue draft']
+                            : [null, null],
+                        default => auth()->user()->can('createDraft', $instance)
+                            ? [route('listing-drafts.create', $instance), 'Create draft']
+                            : [null, null],
+                    };
+                    $details = array_filter(
+                        [
+                            $instance->exterior()?->label() ?? $instance->variant->item->rarity?->name,
+                            $instance->float_value !== null ? Format::float($instance->float_value) : null,
+                            $instance->pattern_seed !== null ? '#' . $instance->pattern_seed : null,
+                            $snapshot?->custom_name ? '“' . $snapshot->custom_name . '”' : null,
+                            $snapshot?->counter !== null ? 'Counter ' . $snapshot->counter : null,
+                        ],
+                        fn($detail) => $detail !== null,
+                    );
+                @endphp
+                <x-item-row :variant="$instance->variant" :name="$snapshot?->observed_name ?? $instance->variant->item->name" :href="$url">
+                    <p class="truncate">{{ implode(' · ', $details) }}</p>
+                    <x-slot:aside>
+                        @if ($listing?->state === ListingState::Active)
+                            @if ($listing->price !== null)
+                                <x-credit class="text-base font-semibold" :amount="$listing->price" />
+                            @endif
+                            <span class="badge badge-primary">{{ $listing->kind->label() }}</span>
+                        @elseif ($action)
+                            <span class="text-primary font-semibold">{{ $action }}</span>
+                        @endif
+                    </x-slot:aside>
+                </x-item-row>
+            @endforeach
+        </x-item-rows>
+    @endif
 
     <div class="mt-6">{{ $instances->links() }}</div>
 @endsection

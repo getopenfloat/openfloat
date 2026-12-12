@@ -15,6 +15,17 @@ class Format
     }
 
     /**
+     * E.g. 0.041621172772214 -> "0.041621".
+     */
+    public static function float(int|float|string $value): string
+    {
+        $value = (float) $value;
+        $zeros = $value > 0 ? max(0, (int) -floor(log10($value)) - 1) : 0;
+
+        return number_format($value, 5 + $zeros, '.', '');
+    }
+
+    /**
      * Format a percentage with at most one decimal place, e.g. 12.0 -> "12%".
      */
     public static function percentage(int|float|string $value): string

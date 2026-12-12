@@ -479,10 +479,17 @@ paths:
     get:
       operationId: R301
       summary: 'R301: View inventory'
-      description: "Show the signed-in user's items and their sale status (UI10). Access: USR."
+      description: "Show the signed-in user's items and their sale status, on the Items tab of My inventory (UI10). Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Part of the item name.
         - $ref: '#/components/parameters/page'
       responses:
         '200':
@@ -719,7 +726,7 @@ paths:
     get:
       operationId: R309
       summary: 'R309: View my listings'
-      description: "Show the signed-in user's drafts and published listings (UI12). Access: USR."
+      description: "Show the signed-in user's listings in one state, on the Drafts, Active and Ended tabs of My inventory (UI12). Access: USR."
       tags:
         - 'M03: Trading'
       parameters:
@@ -728,8 +735,16 @@ paths:
           required: false
           schema:
             type: string
-            enum: [draft, active]
-          description: Show only drafts or only active listings.
+            enum: [active, draft, ended]
+            default: active
+          description: Listings to show. Ended also includes stopped listings.
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Part of the item name.
         - $ref: '#/components/parameters/page'
       responses:
         '200':
