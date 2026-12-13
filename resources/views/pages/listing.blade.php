@@ -27,8 +27,10 @@
                 @csrf
                 <h2 class="text-lg font-semibold" id="price-alert-title">Price alert</h2>
                 <p class="text-foreground-muted mb-4 mt-1 text-sm">Get a notification when
-                    <strong class="text-foreground">{{ $alertItem->name }}</strong> is on sale at your price. It's now
-                    <x-credit :amount="$listing->leadingBid?->amount ?? $listing->price" /> here.
+                    <strong class="text-foreground">{{ $alertItem->name }}</strong> is on sale at your price.
+                    @if ($listing->isOpen())
+                        It's now <x-credit :amount="$listing->leadingBid?->amount ?? $listing->price" /> here.
+                    @endif
                 </p>
                 @include('partials.price-alert-form', [
                     'item' => $alertItem,
