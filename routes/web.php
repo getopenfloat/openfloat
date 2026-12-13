@@ -129,6 +129,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/trades/{side}', [AccountActivityController::class, 'trades'])->whereIn('side', ['purchases', 'sales'])->name('trades');
             Route::get('/credit', [CreditController::class, 'index'])->name('credit');
             Route::post('/credit', [CreditController::class, 'store'])->name('credit.store');
+            Route::get('/credit/statement', [CreditController::class, 'statement'])->name('credit.statement');
         });
     });
 });

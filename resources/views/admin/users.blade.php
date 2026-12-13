@@ -2,9 +2,10 @@
 
 @extends('layouts.admin')
 
-@section('title', 'Administration - OpenFloat')
+@section('title', 'Users | Administration')
 
 @section('content')
+    <h1 class="sr-only">Users</h1>
     <a class="btn btn-primary btn-sm mb-4" href="{{ route('admin.users.create') }}">Create user</a>
 
     <x-admin.filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()" data-admin-filters>
