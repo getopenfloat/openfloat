@@ -1723,7 +1723,7 @@ paths:
     patch:
       operationId: R510
       summary: 'R510: Edit user account action'
-      description: "Update a non-closed user's display name or email and record the moderation reason. Invited accounts cannot change their email address (cancel the invitation and create a new one instead). Accepts a form or a JSON body. Access: ADM."
+      description: "Update a non-closed user's display name and record the moderation reason. Requests containing an email field are rejected. Accepts a form or a JSON body. Access: ADM."
       tags:
         - 'M05: Administration'
       requestBody:
@@ -1747,7 +1747,7 @@ paths:
                   description: 'Account updated. Redirect to the account.'
                   value: '/admin/users/{id}'
                 302Error:
-                  description: 'Invalid data or email already taken. Redirect to the edit form with errors.'
+                  description: 'Invalid data. Redirect to the edit form with errors.'
                   value: '/admin/users/{id}/edit'
   /admin/users/{user}/edit:
     get:
@@ -2216,14 +2216,12 @@ components:
         display_name:
           type: string
           maxLength: 250
-        email:
-          type: string
-          format: email
-          maxLength: 250
         reason:
           type: string
           minLength: 1
           description: Reason recorded with the moderation action.
       required:
+        - display_name
         - reason
-      description: At least one of display_name or email is required.
+      not:
+        required: [email]

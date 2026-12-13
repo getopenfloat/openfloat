@@ -8,13 +8,11 @@ use App\Http\Controllers\Controller;
 use App\Models\ModerationAction;
 use App\Models\SellerRating;
 use App\Models\User;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -49,14 +47,11 @@ class InspectUserController extends Controller
         $adminId = $request->user('admin')->id;
 
         $input = $request->isJson() ? $request->json()->all() : $request->request->all();
-        if (is_string($input['email'] ?? null)) {
-            $input['email'] = strtolower(trim($input['email']));
-        }
 
         try {
             $data = Validator::make($input, [
-                'display_name' => ['required_without:email', 'filled', 'string', 'max:250'],
-                'email' => ['required_without:display_name', 'filled', 'email', 'max:250', Rule::unique('user_account')->ignore($user)],
+                'display_name' => ['required', 'string', 'max:250'],
+                'email' => ['missing'],
                 'reason' => ['required', 'string'],
             ])->validate();
 
@@ -67,19 +62,12 @@ class InspectUserController extends Controller
                     throw ValidationException::withMessages(['account' => 'Closed accounts cannot be edited.']);
                 }
 
-                $account->fill(Arr::only($data, ['display_name', 'email']));
-                if ($account->state === AccountState::Invited && $account->isDirty('email')) {
-                    throw ValidationException::withMessages(['email' => 'Cancel this invitation and send a new one to change the email address.']);
-                }
-
+                $account->display_name = $data['display_name'];
                 if ($account->isDirty()) {
                     $account->save();
                     $this->recordAction($account, $adminId, ActionKind::EditUser, $data['reason']);
                 }
             });
-        } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['email' => 'The email has already been taken.'])
-                ->redirectTo(route('admin.users.edit', $params));
         } catch (ValidationException $exception) {
             $route = isset($exception->errors()['account']) ? 'admin.users.show' : 'admin.users.edit';
 

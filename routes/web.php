@@ -12,10 +12,12 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\PasswordRecoverController;
 use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\CreditController;
+use App\Http\Controllers\DesignSystemController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LandingController;
@@ -59,6 +61,11 @@ Route::controller(PasswordSetupController::class)->middleware('guest')->group(fu
     Route::post('/password/setup/{token}', 'store')->middleware('throttle:10,1')->name('password.setup.store');
 });
 
+Route::controller(PasswordRecoverController::class)->middleware('guest')->group(function () {
+    Route::get('/forgot-password', 'showRequestForm')->name('password.request');
+    Route::post('/forgot-password', 'sendResetLinkEmail')->middleware('throttle:10,1,password-recovery')->name('password.email');
+});
+
 // M02: Marketplace and public content.
 Route::get('/market', MarketController::class)->name('market');
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
@@ -73,6 +80,7 @@ Route::prefix('fragments')->group(function () {
 Route::get('/', LandingController::class)->name('landing');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/contact', 'pages.contact')->name('contact');
+Route::get('/design-system', DesignSystemController::class)->name('design-system');
 Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
 

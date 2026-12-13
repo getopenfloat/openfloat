@@ -10,9 +10,8 @@ function withInventoryPage(href) {
 }
 
 function initializeEditForm(form) {
-    if (!form?.dataset.savedValues) return;
+    if (!form) return;
 
-    const savedValues = JSON.parse(form.dataset.savedValues);
     form.addEventListener('submit', ({ submitter }) => {
         form.action = withInventoryPage(form.action);
         if (submitter?.hasAttribute('formaction')) {
@@ -23,18 +22,6 @@ function initializeEditForm(form) {
     const cancelLink = form.querySelector('[data-admin-edit-cancel]');
     cancelLink?.addEventListener('click', () => {
         cancelLink.href = withInventoryPage(cancelLink.href);
-    });
-
-    form.addEventListener('formdata', ({ formData }) => {
-        if (formData.get('_method') !== 'PATCH') return;
-
-        // Avoid overwriting account fields that the administrator did not edit.
-        for (const name of ['display_name', 'email']) {
-            if (formData.get(name) === savedValues[name]) formData.delete(name);
-        }
-        if (!formData.has('display_name') && !formData.has('email')) {
-            formData.set('display_name', savedValues.display_name);
-        }
     });
 }
 

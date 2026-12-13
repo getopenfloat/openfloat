@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Services\InviteUser;
+use App\Services\SendInviteUser;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +19,7 @@ class CreateUserController extends Controller
         return view('admin.create-user');
     }
 
-    public function store(Request $request, InviteUser $invite): RedirectResponse
+    public function store(Request $request, SendInviteUser $invite): RedirectResponse
     {
         $input = $request->only('email', 'display_name');
         if (is_string($input['email'] ?? null)) {
@@ -57,7 +57,7 @@ class CreateUserController extends Controller
             ->withSuccess('User created. Password setup email sent.');
     }
 
-    public function reinvite(Request $request, User $user, InviteUser $invite): RedirectResponse
+    public function reinvite(Request $request, User $user, SendInviteUser $invite): RedirectResponse
     {
         $response = to_route('admin.users.show', $user);
 
