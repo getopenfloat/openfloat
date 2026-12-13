@@ -25,9 +25,10 @@
             class="card text-foreground backdrop:bg-background/75 m-auto w-[calc(100%-2rem)] max-w-md p-6 shadow-lg">
             <form method="POST" action="{{ route('price-alerts.store') }}">
                 @csrf
-                <h2 class="text-lg font-semibold" id="price-alert-title">Price alert</h2>
-                <p class="text-foreground-muted mb-4 mt-1 text-sm">Get a notification when
-                    <strong class="text-foreground">{{ $alertItem->name }}</strong> is on sale at your price.
+                <h2 class="text-lg font-semibold" id="price-alert-title">Price alert for this skin</h2>
+                <p class="text-foreground-muted mb-4 mt-1 text-sm">Get a notification when any
+                    <strong class="text-foreground">{{ $alertItem->name }}</strong> listing matching your filters is on
+                    sale at your price, not just this one.
                     @if ($listing->isOpen())
                         It's now <x-credit :amount="$listing->leadingBid?->amount ?? $listing->price" /> here.
                     @endif
