@@ -16,7 +16,7 @@
                             href="{{ route('profile.show', $trade->buyer) }}">{{ $trade->buyer->display_name }}</a>
                     </span>
                     <span class="text-foreground-muted text-xs">
-                        <time
+                        <time data-local-time
                             datetime="{{ $trade->created_at->toIso8601String() }}">{{ $trade->created_at->format('d M Y, H:i') }}</time>
                         @if ($trade->listing_id === $listing->id)
                             &middot; this listing
