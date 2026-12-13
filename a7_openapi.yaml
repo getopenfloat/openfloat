@@ -1496,6 +1496,24 @@ paths:
         '403':
           description: 'Forbidden. The account is not active.'
 
+  /me/credit/statement:
+    get:
+      operationId: R416
+      summary: 'R416: Download credit statement'
+      description: 'Return every credit movement of the signed-in user as a PDF statement, oldest first, with totals per movement type and the balance after each movement (UI18). Access: USR.'
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. The credit statement as a PDF file.'
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+
   # M05: Administration
 
   /admin/login:

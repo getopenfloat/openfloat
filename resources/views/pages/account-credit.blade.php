@@ -1,5 +1,3 @@
-@use('App\Enums\MovementKind')
-
 @extends('layouts.account')
 
 @section('title', 'Credit | OpenFloat')
@@ -35,6 +33,11 @@
         @endcan
     </div>
 
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold">History</h2>
+        <a class="btn" href="{{ route('account.credit.statement') }}" target="_blank">Download statement (PDF)</a>
+    </div>
+
     <div class="card overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-border text-foreground-muted border-b">
@@ -54,11 +57,7 @@
                                 datetime="{{ $movement->created_at->toIso8601String() }}">{{ $movement->created_at->format('j M Y, H:i') }}</time>
                         </td>
                         <td class="px-4 py-3">
-                            {{ match ($movement->kind) {
-                                MovementKind::TopUp => 'Top-up',
-                                MovementKind::PurchaseDebit => 'Purchase',
-                                MovementKind::PurchaseCredit => 'Sale',
-                            } }}
+                            {{ $movement->kind->label() }}
                         </td>
                         <td class="px-4 py-3">
                             @if ($listing)
@@ -72,7 +71,8 @@
                             'px-4 py-3 text-right font-semibold tabular-nums',
                             'text-destructive' => $movement->amount < 0,
                             'text-success' => $movement->amount > 0,
-                        ])>{{ $movement->amount > 0 ? '+' : '' }}{{ $movement->amount }}</td>
+                        ])>{{ $movement->amount > 0 ? '+' : '' }}{{ $movement->amount }}
+                        </td>
                     </tr>
                 @empty
                     <tr>
