@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\AccountState;
+use App\Enums\ListingKind;
+use App\Enums\ListingState;
 use App\Support\Format;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -166,6 +169,19 @@ class User extends Authenticatable
     public function followedAuctions(): BelongsToMany
     {
         return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class);
+    }
+
+    // Live auctions I own, follow or bid on that end in the next 24 hours (US34).
+    public function endingSoon(): Builder
+    {
+        return Listing::query()
+            ->where('kind', ListingKind::Auction)
+            ->where('listing.state', ListingState::Active)
+            ->whereBetween('deadline', [now(), now()->addDay()])
+            ->where(fn (Builder $query) => $query
+                ->whereRelation('seller', 'user_account.id', $this->id)
+                ->orWhereRelation('bids', 'bidder_id', $this->id)
+                ->orWhereRelation('followers', 'user_account.id', $this->id));
     }
 
     private ?array $followedIds = null;

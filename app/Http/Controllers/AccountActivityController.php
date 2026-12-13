@@ -34,8 +34,7 @@ class AccountActivityController extends Controller
             'drafts' => $listings('draft')->count(),
             // Someone else now leads.
             'outbid' => $bidding()->whereDoesntHave('leadingBid', fn ($query) => $query->where('bidder_id', $user->id))->count(),
-            'ending' => $user->followedAuctions()->where('listing.state', 'active')
-                ->whereBetween('deadline', [now(), now()->addDay()])->count(),
+            'ending' => $user->endingSoon()->count(),
             // Only recent-ish unrated purchases though
             'unrated' => $this->tradesOf($user->id, 'purchases')->whereDoesntHave('rating')
                 ->where('created_at', '>', now()->subDays(30))->count(),

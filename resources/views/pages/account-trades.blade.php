@@ -38,7 +38,8 @@
                             <span class="text-foreground font-medium">{{ $other->display_name }}</span>
                         @endif
                         ·
-                        <time datetime="{{ $trade->created_at->toIso8601String() }}"
+                        <time data-local-time="date" data-local-title="{{ $trade->created_at->toIso8601String() }}"
+                            datetime="{{ $trade->created_at->toIso8601String() }}"
                             title="{{ $trade->created_at->format('j M Y, H:i') }} {{ config('app.timezone') }}">{{ $trade->created_at->format('j M Y') }}</time>
                     </p>
                     @if ($trade->rating?->redacted_at)

@@ -32,16 +32,39 @@ export function initializeMarketFilters() {
                 await response.text(),
                 'text/html',
             );
-            market.querySelector('[data-market-items]').innerHTML =
-                fetchedPage.querySelector('[data-market-items]').innerHTML;
+            const liveItems = market.querySelector('[data-market-items]');
+            const freshItems = fetchedPage.querySelector('[data-market-items]');
+            liveItems.innerHTML = freshItems.innerHTML;
+            // Update counts in place that the search box keeps focus.
+            const counts = new Map(
+                [...document.querySelectorAll('[data-facet-count]')].map(
+                    (el) => [el.dataset.facetCount, el],
+                ),
+            );
+            fetchedPage
+                .querySelectorAll('[data-facet-count]')
+                .forEach((fresh) => {
+                    const current = counts.get(fresh.dataset.facetCount);
+                    if (!current) return;
+                    current.textContent = fresh.textContent;
+                    if (fresh.tagName === 'OPTION')
+                        current.disabled = fresh.disabled;
+                    const freshBox = fresh.closest('label, a');
+                    const currentBox = current.closest('label, a');
+                    if (freshBox && currentBox)
+                        currentBox.classList.toggle(
+                            'opacity-50',
+                            freshBox.classList.contains('opacity-50'),
+                        );
+                });
             market.querySelector(
                 '[data-market-scroll-trigger]',
             ).dataset.nextUrl = fetchedPage.querySelector(
                 '[data-market-scroll-trigger]',
             ).dataset.nextUrl;
-            market
-                .querySelector('[data-market-items]')
-                .dispatchEvent(new Event('market:loaded', { bubbles: true }));
+            liveItems.dispatchEvent(
+                new Event('market:loaded', { bubbles: true }),
+            );
         } catch (error) {
             if (error.name !== 'AbortError')
                 console.error('Could not update listings', error);

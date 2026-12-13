@@ -84,7 +84,8 @@
                                                 class="text-foreground-muted text-xs max-sm:hidden">+{{ $credit['reserved'] }}</span>
                                         @endif
                                     </button>
-                                    <div class="absolute right-0 top-full z-50 hidden w-72 pt-2 group-hover:block">
+                                    <div
+                                        class="absolute right-0 top-full z-50 hidden w-72 pt-2 group-focus-within:block group-hover:block">
                                         <div
                                             class="border-border bg-card divide-border divide-y rounded-lg border text-sm shadow-lg">
                                             <div class="flex flex-col gap-2 p-4">

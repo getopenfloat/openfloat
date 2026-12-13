@@ -52,35 +52,7 @@ class MarketController extends Controller
         }
         [$sortColumn, $sortDirection] = self::SORTS[$sort];
 
-        // Search rank into a plain column, so we can sort by it
-        $market = Listing::activeForMarket()
-            ->when($fulltext, fn (Builder $builder) => $builder->selectRaw(
-                "(SELECT ts_rank(search_document, websearch_to_tsquery('simple', ?)) FROM listing_search WHERE listing_id = listing.id) AS relevance",
-                [$query]
-            ));
-
-        $listings = Listing::query()->fromSub($market, 'listing')->select('listing.*')
-            ->when($fulltext, fn (Builder $builder) => $builder
-                ->whereHas('search', fn (Builder $search) => $search->whereRaw("search_document @@ websearch_to_tsquery('simple', ?)", [$query])))
-            ->when($exact, fn (Builder $builder) => $builder
-                ->whereHas('snapshot', fn (Builder $snapshot) => $snapshot->whereRaw('lower(observed_name) = lower(?)', [$query])))
-            ->when($filters['kind'] ?? null, fn (Builder $builder, string $kind) => $builder->where('kind', $kind))
-            ->when($filters['min_price'] ?? null, fn (Builder $builder, $price) => $builder->where('current_price', '>=', $price))
-            ->when($filters['max_price'] ?? null, fn (Builder $builder, $price) => $builder->where('current_price', '<=', $price))
-            ->whereHas('snapshot.instance', fn (Builder $instance) => $instance
-                ->when($filters['min_float'] ?? null, fn (Builder $builder, $float) => $builder->where('float_value', '>=', $float))
-                ->when($filters['max_float'] ?? null, fn (Builder $builder, $float) => $builder->where('float_value', '<=', $float))
-                ->when(isset($filters['pattern_seed']), fn (Builder $builder) => $builder->where('pattern_seed', $filters['pattern_seed']))
-                ->when($filters['edition'] ?? null, fn (Builder $builder, array $editions) => $builder
-                    ->whereHas('variant', fn (Builder $variant) => $variant->whereIn('edition', $editions)))
-                ->whereHas('variant.item', fn (Builder $item) => $item
-                    ->when($filters['rarity'] ?? null, fn (Builder $builder, string $rarity) => $builder
-                        ->whereHas('rarity', fn (Builder $query) => $query->where('name', $rarity)))
-                    ->when($filters['collection'] ?? null, fn (Builder $builder, string $collection) => $builder
-                        ->whereHas('collection', fn (Builder $builder) => $builder->where('name', $collection)))
-                    // weapon/rifles/ak47 means we're searching for ak47
-                    ->when($filters['category'] ?? null, fn (Builder $builder, string $path) => $builder
-                        ->whereRaw('EXISTS (SELECT 1 FROM get_category_ancestors(item.category_id) a WHERE a.code = ?)', [Str::afterLast($path, '/')]))))
+        $listings = $this->filteredListings($filters, $query, $fulltext, $exact)
             ->with([
                 'leadingBid',
                 ...Listing::ITEM_RELATIONS,
@@ -111,7 +83,65 @@ class MarketController extends Controller
             'collections' => Collection::orderBy('name')->pluck('name'),
             // Some rarity names repeat across item types, with the same colour.
             'rarities' => Rarity::orderBy('name')->get()->unique('name'),
+            'facetCounts' => $this->facetCounts($filters, $query, $fulltext, $exact),
         ]);
+    }
+
+    private function filteredListings(array $filters, string $query, bool $fulltext, bool $exact, ?string $skipFacet = null): Builder
+    {
+        // $skipFacet skips one facet, so its counts aren't zeroed by its own selection.
+        // Search rank into a plain column, so we can sort by it
+        $market = Listing::activeForMarket()
+            ->when($fulltext, fn (Builder $builder) => $builder->selectRaw(
+                "(SELECT ts_rank(search_document, websearch_to_tsquery('simple', ?)) FROM listing_search WHERE listing_id = listing.id) AS relevance",
+                [$query]
+            ));
+
+        return Listing::query()->fromSub($market, 'listing')->select('listing.*')
+            ->when($fulltext, fn (Builder $builder) => $builder
+                ->whereHas('search', fn (Builder $search) => $search->whereRaw("search_document @@ websearch_to_tsquery('simple', ?)", [$query])))
+            ->when($exact, fn (Builder $builder) => $builder
+                ->whereHas('snapshot', fn (Builder $snapshot) => $snapshot->whereRaw('lower(observed_name) = lower(?)', [$query])))
+            ->when($skipFacet !== 'kind' ? ($filters['kind'] ?? null) : null, fn (Builder $builder, string $kind) => $builder->where('kind', $kind))
+            ->when($filters['min_price'] ?? null, fn (Builder $builder, $price) => $builder->where('current_price', '>=', $price))
+            ->when($filters['max_price'] ?? null, fn (Builder $builder, $price) => $builder->where('current_price', '<=', $price))
+            ->whereHas('snapshot.instance', fn (Builder $instance) => $instance
+                ->when($filters['min_float'] ?? null, fn (Builder $builder, $float) => $builder->where('float_value', '>=', $float))
+                ->when($filters['max_float'] ?? null, fn (Builder $builder, $float) => $builder->where('float_value', '<=', $float))
+                ->when(isset($filters['pattern_seed']), fn (Builder $builder) => $builder->where('pattern_seed', $filters['pattern_seed']))
+                ->when($skipFacet !== 'edition' ? ($filters['edition'] ?? null) : null, fn (Builder $builder, array $editions) => $builder
+                    ->whereHas('variant', fn (Builder $variant) => $variant->whereIn('edition', $editions)))
+                ->whereHas('variant.item', fn (Builder $item) => $item
+                    ->when($skipFacet !== 'rarity' ? ($filters['rarity'] ?? null) : null, fn (Builder $builder, string $rarity) => $builder
+                        ->whereHas('rarity', fn (Builder $query) => $query->where('name', $rarity)))
+                    ->when($skipFacet !== 'collection' ? ($filters['collection'] ?? null) : null, fn (Builder $builder, string $collection) => $builder
+                        ->whereHas('collection', fn (Builder $builder) => $builder->where('name', $collection)))
+                    // weapon/rifles/ak47 means we're searching for ak47
+                    ->when($skipFacet !== 'category' ? ($filters['category'] ?? null) : null, fn (Builder $builder, string $path) => $builder
+                        ->whereRaw('EXISTS (SELECT 1 FROM get_category_ancestors(item.category_id) a WHERE a.code = ?)', [Str::afterLast($path, '/')]))));
+    }
+
+    // Each facet counted without its own filter.
+    private function facetCounts(array $filters, string $query, bool $fulltext, bool $exact): array
+    {
+        $joined = fn (?string $skipFacet) => $this->filteredListings($filters, $query, $fulltext, $exact, $skipFacet)
+            ->join('item_snapshot as snap', 'snap.id', '=', 'listing.snapshot_id')
+            ->join('item_instance as inst', 'inst.id', '=', 'snap.instance_id')
+            ->join('item_variant as var', 'var.id', '=', 'inst.variant_id')
+            ->join('item', 'item.id', '=', 'var.item_id');
+
+        $countBy = fn (Builder $query, string $column) => $query
+            ->select(["$column as facet"])->selectRaw('count(*) as aggregate')
+            ->groupBy($column)->pluck('aggregate', 'facet');
+
+        return [
+            'kind' => $countBy($this->filteredListings($filters, $query, $fulltext, $exact, skipFacet: 'kind'), 'kind'),
+            'categoryTotal' => $this->filteredListings($filters, $query, $fulltext, $exact, skipFacet: 'category')->count(),
+            'edition' => $countBy($joined('edition'), 'var.edition'),
+            'rarity' => $countBy($joined('rarity')->join('rarity', 'rarity.id', '=', 'item.rarity_id'), 'rarity.name'),
+            'collection' => $countBy($joined('collection')->join('collection', 'collection.id', '=', 'item.collection_id'), 'collection.name'),
+            'category' => $countBy($joined('category')->joinLateral('SELECT * FROM get_category_ancestors(item.category_id)', 'anc'), 'anc.code'),
+        ];
     }
 
     /** Category tree into [path => node] nodes, e.g. weapon/rifles, with their children. */

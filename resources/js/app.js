@@ -16,6 +16,7 @@ import { initializeAdminEdit } from './admin-edit';
 import { initializeMarketFilters } from './market-filters';
 import { initializeFormConfirm } from './form-confirm';
 import { initializePriceCharts } from './price-chart';
+import { initializeTimezoneInputs, updateLocalTimes } from './local-time';
 
 initializeRemotePopovers();
 initializeMarketScroll();
@@ -25,3 +26,5 @@ initializeAdminEdit();
 initializeMarketFilters();
 initializeFormConfirm();
 initializePriceCharts();
+updateLocalTimes();
+initializeTimezoneInputs();

@@ -8,7 +8,7 @@
     };
 @endphp
 
-<div {{ $attributes->class(['alert', $variant]) }}>
+<div {{ $attributes->class(['alert', $variant]) }} role="{{ $type === 'error' ? 'alert' : 'status' }}">
     @if ($type === 'success')
         <x-icons.check-circle class="h-6 w-6 shrink-0" />
     @elseif ($type === 'error')

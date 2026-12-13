@@ -29,9 +29,9 @@ class HomeController extends Controller
             'userCountTrend' => $this->weeklyUserCountTrend($now, $totalUsers),
             'pendingReports' => ListingReport::with('listing')
                 ->where('state', ReportState::Open)
-                ->oldest('created_at')->orderBy('id')->limit(5)->get(),
+                ->oldest('created_at')->limit(5)->get(),
             'recentActions' => ModerationAction::with(['administrator', 'user', 'listing'])
-                ->latest('created_at')->orderByDesc('id')->limit(5)->get(),
+                ->latest('created_at')->limit(5)->get(),
         ]);
     }
 

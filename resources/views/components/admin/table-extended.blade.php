@@ -2,8 +2,8 @@
 
 @php
     $pageLinks = [
-        'Previous page' => [$paginator->previousPageUrl(), '‹'],
-        'Next page' => [$paginator->nextPageUrl(), '›'],
+        'Previous page' => [$paginator->previousPageUrl(), 'left'],
+        'Next page' => [$paginator->nextPageUrl(), 'right'],
     ];
 @endphp
 
@@ -14,13 +14,15 @@
         <div class="ml-auto flex items-center gap-2" data-table-pagination>
             <span class="text-foreground-muted text-sm">{{ $paginator->currentPage() }} /
                 {{ $paginator->lastPage() }}</span>
-            @foreach ($pageLinks as $label => [$url, $arrow])
+            @foreach ($pageLinks as $label => [$url, $direction])
                 @if ($url)
-                    <a class="btn btn-square rounded-full" href="{{ $url }}"
-                        aria-label="{{ $label }}">{{ $arrow }}</a>
+                    <a class="btn btn-square rounded-full" href="{{ $url }}" aria-label="{{ $label }}">
+                        <x-icons.chevron :direction="$direction" class="size-4" />
+                    </a>
                 @else
-                    <button class="btn btn-square rounded-full" type="button" aria-label="{{ $label }}"
-                        disabled>{{ $arrow }}</button>
+                    <button class="btn btn-square rounded-full" type="button" aria-label="{{ $label }}" disabled>
+                        <x-icons.chevron :direction="$direction" class="size-4" />
+                    </button>
                 @endif
             @endforeach
         </div>

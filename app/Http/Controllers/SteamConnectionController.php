@@ -6,10 +6,13 @@ use App\Models\SteamConnection;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
+
+use function Illuminate\Support\defer;
 
 // Link a Steam account to the signed-in user for inventory imports.
 class SteamConnectionController extends Controller
@@ -57,7 +60,10 @@ class SteamConnectionController extends Controller
             $request->user()->steamConnection()->create(['steam_identity' => $steamId]);
         }
 
-        return redirect()->route('inventory')->with('success', 'Steam account connected. Your inventory will likely sync within the next hour.');
+        $userId = $request->user()->id;
+        defer(fn () => Artisan::call('steam:sync', ['user' => $userId]));
+
+        return redirect()->route('inventory')->with('success', 'Steam account connected. Your items should show up in a minute or two.');
     }
 
     public function destroy(Request $request): RedirectResponse

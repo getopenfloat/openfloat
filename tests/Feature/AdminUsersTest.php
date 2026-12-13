@@ -116,7 +116,7 @@ class AdminUsersTest extends TestCase
             ->assertUnauthorized();
     }
 
-    public function test_admin_can_edit_account_fields_and_record_a_reason(): void
+    public function test_admin_can_edit_the_display_name_and_record_a_reason(): void
     {
         $this->withoutVite();
         $this->signInAsAdministrator();
@@ -135,20 +135,18 @@ class AdminUsersTest extends TestCase
                 ->assertOk()
                 ->assertViewIs('admin.inspect-user')
                 ->assertSee('data-admin-edit-form', false)
-                ->assertSee('ada@example.com');
+                ->assertSeeText('ada@example.com')
+                ->assertDontSee('name="email"', false);
 
             $this->get($editUrl, self::FRAGMENT_HEADERS)
                 ->assertOk()
                 ->assertViewIs('admin.partials.user-edit-form')
                 ->assertSee($updateUrl)
+                ->assertDontSee('name="email"', false)
                 ->assertSee('name="_method" value="PATCH"', false)
                 ->assertDontSee('data-admin-edit-panel', false);
 
             $this->post($updateUrl, ['_method' => 'PATCH', 'display_name' => 'Ada Updated', 'reason' => 'Corrected name'])
-                ->assertRedirect($inspectUrl)
-                ->assertSessionHas('success');
-
-            $this->post($updateUrl, ['_method' => 'PATCH', 'email' => ' ADA.UPDATED@EXAMPLE.COM ', 'reason' => 'Corrected email'])
                 ->assertRedirect($inspectUrl)
                 ->assertSessionHas('success');
 
@@ -157,17 +155,38 @@ class AdminUsersTest extends TestCase
             $this->assertDatabaseHas('user_account', [
                 'id' => 1,
                 'display_name' => 'Ada Updated',
-                'email' => 'ada.updated@example.com',
+                'email' => 'ada@example.com',
             ]);
 
-            foreach (['Corrected name', 'Corrected email'] as $reason) {
-                $this->assertDatabaseHas('moderation_action', [
-                    'administrator_id' => auth('admin')->id(),
-                    'user_id' => 1,
-                    'kind' => 'edit_user',
-                    'reason' => $reason,
-                ]);
-            }
+            $this->assertDatabaseHas('moderation_action', [
+                'administrator_id' => auth('admin')->id(),
+                'user_id' => 1,
+                'kind' => 'edit_user',
+                'reason' => 'Corrected name',
+            ]);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_admin_cannot_change_email_through_form_or_json_edits(): void
+    {
+        $this->signInAsAdministrator();
+        $url = route('admin.users.update', 1);
+        $data = ['email' => 'changed@example.com', 'reason' => 'Change address'];
+
+        DB::beginTransaction();
+        try {
+            $this->post($url, ['_method' => 'PATCH', ...$data])
+                ->assertRedirect(route('admin.users.edit', 1))
+                ->assertSessionHasErrors(['display_name', 'email']);
+
+            $this->patchJson($url, ['display_name' => 'Changed', ...$data])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('email');
+
+            $this->assertDatabaseHas('user_account', ['id' => 1, 'display_name' => 'Ada', 'email' => 'ada@example.com']);
+            $this->assertDatabaseMissing('moderation_action', ['user_id' => 1, 'kind' => 'edit_user']);
         } finally {
             DB::rollBack();
         }
@@ -181,19 +200,20 @@ class AdminUsersTest extends TestCase
         $url = route('admin.users.update', $params);
         $editUrl = route('admin.users.edit', $params);
 
-        $this->post($url, ['_method' => 'PATCH', 'email' => 'bruno@example.com'])
+        $this->post($url, ['_method' => 'PATCH', 'display_name' => 'Ada Updated'])
             ->assertRedirect($editUrl)
-            ->assertSessionHasErrors(['email', 'reason'])
-            ->assertSessionHasInput('email', 'bruno@example.com');
+            ->assertSessionHasErrors('reason')
+            ->assertSessionHasInput('display_name', 'Ada Updated');
 
         $this->get($editUrl)
-            ->assertSee('value="bruno@example.com"', false)
-            ->assertSee('id="email-error"', false)
+            ->assertSee('value="Ada Updated"', false)
+            ->assertSeeText('ada@example.com')
             ->assertSee('id="reason-error"', false);
 
         $this->patchJson($url, ['reason' => 'No fields supplied'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['display_name', 'email']);
+            ->assertJsonValidationErrors('display_name')
+            ->assertJsonMissingValidationErrors('email');
     }
 
     public function test_closed_accounts_cannot_be_edited(): void
@@ -236,7 +256,8 @@ class AdminUsersTest extends TestCase
 
             $this->patchJson(route('admin.users.update', 1), ['target_state' => 'closed', 'reason' => 'Wrong endpoint'])
                 ->assertUnprocessable()
-                ->assertJsonValidationErrors(['display_name', 'email']);
+                ->assertJsonValidationErrors('display_name')
+                ->assertJsonMissingValidationErrors('email');
             $this->assertDatabaseHas('user_account', ['id' => 1, 'state' => 'active']);
 
             $this->postJson(route('admin.users.block', 1), ['reason' => ' '])

@@ -583,7 +583,7 @@ paths:
     get:
       operationId: R322
       summary: 'R322: Complete Steam account connection'
-      description: 'Handle the Steam OpenID callback, link the verified Steam account to the signed-in user for background inventory sync and redirect to the inventory (UI10). Access: USR.'
+      description: 'Handle the Steam OpenID callback, link the verified Steam account to the signed-in user and redirect to the inventory (UI10), then run a first inventory sync in the background. Access: USR.'
       tags:
         - 'M03: Trading'
       responses:
@@ -866,6 +866,51 @@ paths:
                 302Error:
                   description: 'Bid rejected, for example too low, not enough credit or auction ended.'
                   value: '/listings/{id}'
+  /listings/{listing}/automatic-bid:
+    patch:
+      operationId: R324
+      summary: 'R324: Set automatic bid limit action'
+      description: 'Set, change or turn off a private maximum bid on an active auction (US54). OpenFloat then bids for the user up to that limit. The limit must reach the next valid bid and fit the available credit; with disable it is removed and accepted bids stay. Access: USR.'
+      tags:
+        - 'M03: Trading'
+      parameters:
+        - $ref: '#/components/parameters/listingId'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                maximum_amount:
+                  type: number
+                  minimum: 0.01
+                  maximum: 9999999999.99
+                  description: Required unless disable is set.
+                disable:
+                  type: boolean
+                  description: Turn automatic bidding off.
+      responses:
+        '302':
+          description: 'Redirect to the listing with the result.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Limit saved, or automatic bidding turned off.'
+                  value: '/listings/{id}'
+                302Error:
+                  description: 'Limit rejected, for example below the next valid bid, not enough credit or auction ended.'
+                  value: '/listings/{id}'
+                302SignIn:
+                  description: 'Not signed in. Redirect to sign in.'
+                  value: '/login'
+        '403':
+          description: "Forbidden. The account is not active, or the listing is the user's own (BR.103)."
+        '404':
+          $ref: '#/components/responses/NotFound'
   /listings/{listing}/purchase:
     post:
       operationId: R314
@@ -1570,6 +1615,24 @@ paths:
         '403':
           description: 'Forbidden. The account is not active.'
 
+  /me/credit/statement:
+    get:
+      operationId: R416
+      summary: 'R416: Download credit statement'
+      description: 'Return every credit movement of the signed-in user as a PDF statement, oldest first, with totals per movement type and the balance after each movement (UI18). Access: USR.'
+      tags:
+        - 'M04: User Account'
+      responses:
+        '200':
+          description: 'Ok. The credit statement as a PDF file.'
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '302':
+          $ref: '#/components/responses/SignInRedirect'
+
   # M05: Administration
 
   /admin/login:
@@ -1779,7 +1842,7 @@ paths:
     patch:
       operationId: R510
       summary: 'R510: Edit user account action'
-      description: "Update a non-closed user's display name or email and record the moderation reason. Invited accounts cannot change their email address (cancel the invitation and create a new one instead). Accepts a form or a JSON body. Access: ADM."
+      description: "Update a non-closed user's display name and record the moderation reason. Requests containing an email field are rejected. Accepts a form or a JSON body. Access: ADM."
       tags:
         - 'M05: Administration'
       requestBody:
@@ -1803,7 +1866,7 @@ paths:
                   description: 'Account updated. Redirect to the account.'
                   value: '/admin/users/{id}'
                 302Error:
-                  description: 'Invalid data or email already taken. Redirect to the edit form with errors.'
+                  description: 'Invalid data. Redirect to the edit form with errors.'
                   value: '/admin/users/{id}/edit'
   /admin/users/{user}/edit:
     get:
@@ -2257,7 +2320,11 @@ components:
         deadline:
           type: string
           example: '2026-12-01T18:00'
-          description: Auction end, local time in YYYY-MM-DDTHH:MM format, in the future. Required for auctions and ignored for fixed-price listings.
+          description: Auction end, local time in YYYY-MM-DDTHH:MM format (see deadline_timezone), in the future. Required for auctions and ignored for fixed-price listings.
+        deadline_timezone:
+          type: string
+          example: 'Europe/Lisbon'
+          description: Timezone name the deadline wall time is expressed in. Must be a valid timezone name; if omitted, the server timezone (UTC) is assumed.
       required:
         - kind
         - title
@@ -2268,14 +2335,12 @@ components:
         display_name:
           type: string
           maxLength: 250
-        email:
-          type: string
-          format: email
-          maxLength: 250
         reason:
           type: string
           minLength: 1
           description: Reason recorded with the moderation action.
       required:
+        - display_name
         - reason
-      description: At least one of display_name or email is required.
+      not:
+        required: [email]
