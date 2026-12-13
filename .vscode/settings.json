@@ -4,6 +4,8 @@
     "prettier.requireConfig": true,
     "headwind.runOnSave": false,
     "intelephense.format.enable": false,
+    "Laravel.phpEnvironment": "local",
+    "Laravel.phpCommand": ["php"],
     "[php]": {
         "editor.defaultFormatter": "open-southeners.laravel-pint"
     },

@@ -1,6 +1,8 @@
 // We should just use HTMX for this...
 
 // Adapted from https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
+import { updateLocalTimes } from './local-time';
+
 const initialized = new WeakSet();
 
 export function initializeRemotePopovers() {
@@ -38,6 +40,7 @@ export function initializeRemotePopovers() {
                 const response = await fetch(url);
                 if (!response.ok) throw new Error();
                 content.innerHTML = await response.text();
+                updateLocalTimes();
             } catch {
                 loaded = false;
                 content.textContent =

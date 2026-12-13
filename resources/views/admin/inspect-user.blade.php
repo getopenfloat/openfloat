@@ -5,6 +5,7 @@
 @section('title', $user->display_name . ' | Administration')
 
 @section('content')
+    <h1 class="sr-only">{{ $user->display_name }}</h1>
     <div class="flex flex-wrap gap-2">
         <a class="btn btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
         @if (!$editing && $user->state !== AccountState::Closed)

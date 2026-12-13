@@ -14,7 +14,8 @@
     <p id="{{ $id }}-description" class="text-foreground-muted mt-2 text-sm">{{ $slot }}</p>
     @if ($reason)
         <label for="{{ $id }}-reason" class="mt-4 block text-sm font-medium">{{ $reasonLabel }}</label>
-        <textarea id="{{ $id }}-reason" name="reason" class="input mt-1 w-full" rows="2" required></textarea>
+        <textarea id="{{ $id }}-reason" name="reason" class="input mt-1 w-full" rows="2" maxlength="1000"
+            required></textarea>
     @endif
     <div class="mt-5 flex flex-wrap justify-end gap-2">
         <button class="btn" type="button" data-close-dialog autofocus>Cancel</button>

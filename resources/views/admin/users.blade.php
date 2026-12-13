@@ -2,9 +2,10 @@
 
 @extends('layouts.admin')
 
-@section('title', 'Administration - OpenFloat')
+@section('title', 'Users | Administration')
 
 @section('content')
+    <h1 class="sr-only">Users</h1>
     <a class="btn btn-primary btn-sm mb-4" href="{{ route('admin.users.create') }}">Create user</a>
 
     <x-admin.filter-bar label="Filter users" :action="route('admin.users')" :messages="$errors->all()" data-admin-filters>
@@ -25,6 +26,9 @@
             :value="old('created_from', $filters['created_from'] ?? '')" />
 
         <x-admin.filter-field id="users-created-to" label="Created to" type="date" name="created_to" :value="old('created_to', $filters['created_to'] ?? '')" />
+
+        <input type="hidden" name="created_timezone" data-timezone-input
+            data-timezone-labels="users-created-from,users-created-to" value="{{ config('app.timezone') }}">
     </x-admin.filter-bar>
 
     <div class="mt-6" data-admin-results aria-live="polite">

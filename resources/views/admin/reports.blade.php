@@ -4,6 +4,7 @@
 @section('title', 'Reports | Administration')
 
 @section('content')
+    <h1 class="sr-only">Reports</h1>
     <x-admin.filter-bar label="Filter reports" :action="route('admin.reports')" :messages="$errors->all()" data-admin-filters>
         <x-admin.filter-field id="reports-query" label="Search" name="query" placeholder="Listing or reporter" maxlength="250"
             :value="$listParams['query'] ?? ''" />

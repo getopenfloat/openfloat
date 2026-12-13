@@ -22,9 +22,9 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-card text-foreground-muted sticky top-0 text-xs">
                     <tr>
-                        <th class="pb-2 font-medium">Sold</th>
-                        <th class="pb-2 font-medium">Price</th>
-                        <th class="pb-2 text-right font-medium">Float</th>
+                        <th class="pb-2 font-medium" scope="col">Sold</th>
+                        <th class="pb-2 font-medium" scope="col">Price</th>
+                        <th class="pb-2 text-right font-medium" scope="col">Float</th>
                     </tr>
                 </thead>
                 <tbody class="divide-border divide-y">
@@ -32,6 +32,7 @@
                         <tr>
                             <td class="py-2">
                                 <a class="hover:underline" href="{{ route('listings.show', $sale->listing) }}"
+                                    data-local-title="{{ $sale->created_at->toIso8601String() }}"
                                     title="{{ $sale->created_at->format('d M Y, H:i') }}">{{ $sale->created_at->diffForHumans() }}</a>
                             </td>
                             <td class="py-2 font-semibold"><x-credit :amount="$sale->amount" /></td>
