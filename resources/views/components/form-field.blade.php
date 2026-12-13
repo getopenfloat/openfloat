@@ -5,7 +5,8 @@
     <div class="relative">
         <input {{ $attributes->class(['input w-full', 'border-destructive' => $errors->has($name)]) }}
             id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
-            value="{{ is_scalar($value) ? $value : '' }}">
+            value="{{ is_scalar($value) ? $value : '' }}"
+            @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror>
         {{ $slot }}
     </div>
     @error($name)

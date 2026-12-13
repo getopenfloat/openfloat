@@ -1,39 +1,44 @@
-@use('App\Enums\MovementKind')
-
-@extends('layouts.app')
+@extends('layouts.account')
 
 @section('title', 'Credit | OpenFloat')
 
-@section('content')
-    <h1 class="mb-3 text-3xl font-bold">Credit</h1>
-    <p class="text-foreground-muted mb-6">Your balance and every credit movement. Movements can't be edited or deleted.</p>
+@section('settings')
 
-    <div class="mb-8 grid gap-4 md:grid-cols-[1fr_1fr_1fr_1.4fr]">
-        <div class="border-border bg-card rounded-xl border p-4">
-            <p class="text-foreground-muted text-sm">Total balance</p>
-            <x-credit class="text-2xl font-semibold" :amount="$credit['total']" />
-        </div>
-        <div class="border-border bg-card rounded-xl border p-4">
-            <p class="text-foreground-muted text-sm">Available</p>
-            <x-credit class="text-2xl font-semibold" :amount="$credit['available']" />
-        </div>
-        <div class="border-border bg-card rounded-xl border p-4">
-            <p class="text-foreground-muted text-sm">On hold (leading bids)</p>
-            <x-credit class="text-2xl font-semibold" :amount="$credit['reserved']" />
-        </div>
+    <div class="mb-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <dl class="grid gap-4 sm:grid-cols-3">
+            @foreach ([['Total balance', 'total'], ['Available', 'available'], ['On hold (leading bids)', 'reserved']] as [$label, $key])
+                <div class="card p-4">
+                    <dt class="text-foreground-muted text-sm">{{ $label }}</dt>
+                    <dd><x-credit class="text-2xl font-semibold" :amount="$credit[$key]" /></dd>
+                </div>
+            @endforeach
+        </dl>
 
         @can('activeAccount', App\Models\User::class)
-            <form class="border-border bg-card flex flex-col gap-3 rounded-xl border p-4" method="POST"
-                action="{{ route('account.credit.store') }}">
+            <form class="card flex flex-col gap-2 p-4" method="POST" action="{{ route('account.credit.store') }}">
                 @csrf
-                <x-form-field name="amount" label="Top up (test credit, no real payment)" type="number" :value="old('amount')"
-                    min="0.01" max="10000" step="0.01" required />
-                <button class="btn btn-primary" type="submit">Add credit</button>
+                <label class="text-sm font-medium" for="amount">Top up (test credit, no real payment)</label>
+                <div class="flex gap-2">
+                    <input @class([
+                        'input min-w-0 flex-1',
+                        'border-destructive' => $errors->has('amount'),
+                    ]) id="amount" name="amount" type="number" value="{{ old('amount') }}"
+                        min="0.01" max="10000" step="0.01" required>
+                    <button class="btn btn-primary shrink-0" type="submit">Add credit</button>
+                </div>
+                @error('amount')
+                    <x-alert type="error" id="amount-error" class="p-2 text-sm">{{ $message }}</x-alert>
+                @enderror
             </form>
         @endcan
     </div>
 
-    <div class="border-border bg-card overflow-x-auto rounded-xl border">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold">History</h2>
+        <a class="btn" href="{{ route('account.credit.statement') }}" target="_blank">Download statement (PDF)</a>
+    </div>
+
+    <div class="card overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-border text-foreground-muted border-b">
                 <tr>
@@ -48,15 +53,11 @@
                     @php($listing = $movement->purchase?->listing)
                     <tr>
                         <td class="whitespace-nowrap px-4 py-3">
-                            <time
+                            <time data-local-time
                                 datetime="{{ $movement->created_at->toIso8601String() }}">{{ $movement->created_at->format('j M Y, H:i') }}</time>
                         </td>
                         <td class="px-4 py-3">
-                            {{ match ($movement->kind) {
-                                MovementKind::TopUp => 'Top-up',
-                                MovementKind::PurchaseDebit => 'Purchase',
-                                MovementKind::PurchaseCredit => 'Sale',
-                            } }}
+                            {{ $movement->kind->label() }}
                         </td>
                         <td class="px-4 py-3">
                             @if ($listing)
@@ -70,7 +71,8 @@
                             'px-4 py-3 text-right font-semibold tabular-nums',
                             'text-destructive' => $movement->amount < 0,
                             'text-success' => $movement->amount > 0,
-                        ])>{{ $movement->amount > 0 ? '+' : '' }}{{ $movement->amount }}</td>
+                        ])>{{ $movement->amount > 0 ? '+' : '' }}{{ $movement->amount }}
+                        </td>
                     </tr>
                 @empty
                     <tr>

@@ -1,80 +1,72 @@
 @extends('layouts.app')
 
-@section('title', 'Trades | OpenFloat')
+@section('title', 'My trades | OpenFloat')
 
 @section('content')
     @php
-        // One view for both sides of a purchase: /me/trades/purchases and /me/trades/sales.
+        // This is the view for /me/trades/purchases as well as /me/trades/sales btw
         $bought = $side === 'purchases';
     @endphp
 
     @include('partials.trades-tabs')
 
-    <p class="text-foreground-muted mb-6">
+    @if ($trades->isEmpty())
         @if ($bought)
-            Items you bought and auctions you won. Your history stays here if you resell an item. You can rate the seller
-            once for each purchase.
+            <x-empty-state title="You have no purchases" image="empty-trades">
+                <x-slot:actions><a class="btn btn-primary" href="{{ route('market') }}">Browse market</a></x-slot:actions>
+            </x-empty-state>
         @else
-            Items you sold and auctions you closed with a winner. The credit was added to your balance when each sale
-            settled.
+            <x-empty-state title="You have not sold anything yet" image="empty-trades">
+                <x-slot:actions><a class="btn btn-primary" href="{{ route('inventory') }}">Open inventory</a></x-slot:actions>
+            </x-empty-state>
         @endif
-    </p>
-    <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        @forelse ($trades as $trade)
-            @php
-                // The other person in the trade.
-                $other = $bought ? $trade->listing->seller : $trade->buyer;
-            @endphp
-            <x-item-display :instance="$trade->listing->snapshot->instance" :snapshot="$trade->listing->snapshot">
-                <x-slot:actions>
-                    <p class="text-foreground-muted text-sm">
+    @else
+        <x-item-rows>
+            @foreach ($trades as $trade)
+                @php($other = $bought ? $trade->listing->seller : $trade->buyer)
+                <x-item-row :variant="$trade->listing->snapshot->instance->variant" :name="$trade->listing->snapshot->observed_name" :href="route('listings.show', $trade->listing)">
+                    <p class="truncate">
                         @if ($bought)
-                            {{ $trade->winning_bid_id ? 'Auction won' : 'Item bought' }}
+                            {{ $trade->winning_bid_id ? 'Auction won' : 'Bought' }} from
                         @else
-                            {{ $trade->winning_bid_id ? 'Auction sold' : 'Sold at fixed price' }}
+                            {{ $trade->winning_bid_id ? 'Auction sold' : 'Sold' }} to
                         @endif
+                        @if ($other->isActive())
+                            <a class="text-foreground relative font-medium hover:underline"
+                                href="{{ route('profile.show', $other) }}">{{ $other->display_name }}</a>
+                        @else
+                            <span class="text-foreground font-medium">{{ $other->display_name }}</span>
+                        @endif
+                        ·
+                        <time data-local-time="date" data-local-title="{{ $trade->created_at->toIso8601String() }}"
+                            datetime="{{ $trade->created_at->toIso8601String() }}"
+                            title="{{ $trade->created_at->format('j M Y, H:i') }} {{ config('app.timezone') }}">{{ $trade->created_at->format('j M Y') }}</time>
                     </p>
-                    <x-credit class="text-lg font-semibold" :amount="$trade->amount" />
-                </x-slot:actions>
-                <p class="text-sm">{{ $bought ? 'Seller' : 'Buyer' }}:
-                    @if ($other->isActive())
-                        <a class="font-medium hover:underline"
-                            href="{{ route('profile.show', $other) }}">{{ $other->display_name }}</a>
-                    @else
-                        <span class="font-medium">{{ $other->display_name }}</span>
+                    @if ($trade->rating?->redacted_at)
+                        <p class="mt-1">Comment removed.</p>
+                    @elseif ($trade->rating?->comment)
+                        <p class="text-foreground mt-1 line-clamp-2 break-words">“{{ $trade->rating->comment }}”</p>
                     @endif
-                </p>
-                <time class="text-foreground-muted text-sm" datetime="{{ $trade->created_at->toIso8601String() }}">
-                    {{ $trade->created_at->format('j M Y, H:i') }} {{ config('app.timezone') }}
-                </time>
-                @if ($trade->rating)
-                    <p class="text-sm">{{ $bought ? 'Your rating' : 'Rating received' }}: {{ $trade->rating->score }}/5
-                    </p>
-                    @if ($trade->rating->redacted_at)
-                        <p class="text-foreground-muted text-sm">Comment removed.</p>
-                    @elseif ($trade->rating->comment)
-                        <p class="whitespace-pre-line break-words text-sm">{{ $trade->rating->comment }}</p>
-                    @endif
-                @elseif ($bought && auth()->user()->can('rate', $trade))
-                    <a class="btn btn-primary btn-sm" href="{{ route('purchases.rate', $trade) }}">Rate seller</a>
-                @elseif (!$bought)
-                    <p class="text-foreground-muted text-sm">Not rated yet</p>
-                @endif
-            </x-item-display>
-        @empty
-            <div class="border-border bg-card col-span-full rounded-xl border p-6">
-                @if ($bought)
-                    <h2 class="mb-2 text-lg font-semibold">You have no purchases</h2>
-                    <p class="text-foreground-muted mb-4">Completed purchases and settled auction wins will appear here.</p>
-                    <a class="btn btn-primary" href="{{ route('market') }}">Browse market</a>
-                @else
-                    <h2 class="mb-2 text-lg font-semibold">You have not sold anything yet</h2>
-                    <p class="text-foreground-muted mb-4">Create a listing from your inventory to start selling.</p>
-                    <a class="btn btn-primary" href="{{ route('inventory') }}">Open inventory</a>
-                @endif
-            </div>
-        @endforelse
-    </div>
+                    <x-slot:aside>
+                        <x-credit class="text-base font-semibold" :amount="$trade->amount" />
+                        @if ($trade->rating)
+                            <span class="flex items-center gap-1"
+                                title="{{ $bought ? 'Your rating' : 'Rating received' }}">
+                                <x-icons.star class="size-3.5" />
+                                <span class="font-semibold">{{ $trade->rating->score }}</span><span
+                                    class="text-foreground-muted">/5</span>
+                            </span>
+                        @elseif ($bought && auth()->user()->can('rate', $trade))
+                            <a class="text-primary relative font-semibold hover:underline"
+                                href="{{ route('purchases.rate', $trade) }}">Rate seller</a>
+                        @elseif (!$bought)
+                            <span class="text-foreground-muted">Not rated yet</span>
+                        @endif
+                    </x-slot:aside>
+                </x-item-row>
+            @endforeach
+        </x-item-rows>
+    @endif
 
     <div class="mt-6">{{ $trades->links() }}</div>
 @endsection

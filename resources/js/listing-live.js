@@ -1,5 +1,6 @@
 import { updateCountdowns } from './auction-countdown';
 import { initializePriceCharts } from './price-chart';
+import { updateLocalTimes } from './local-time';
 import { initializeRemotePopovers } from './remote-popover';
 
 // Keeps the listing cards on the page up to date through the server-sent listing feed.
@@ -86,6 +87,7 @@ export function initializeLiveListings() {
                 initializeRemotePopovers();
                 initializePriceCharts();
                 updateCountdowns();
+                updateLocalTimes();
                 const remaining =
                     container.querySelectorAll('[data-live-card]').length;
                 if (empty) empty.hidden = remaining > 0;

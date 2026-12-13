@@ -33,8 +33,7 @@ class AccountActivityController extends Controller
             'drafts' => $listings('draft')->count(),
             // Someone else now leads.
             'outbid' => $bidding()->whereDoesntHave('leadingBid', fn ($query) => $query->where('bidder_id', $user->id))->count(),
-            'ending' => $user->followedAuctions()->where('listing.state', 'active')
-                ->whereBetween('deadline', [now(), now()->addDay()])->count(),
+            'ending' => $user->endingSoon()->count(),
             // Only recent-ish unrated purchases though
             'unrated' => $this->tradesOf($user->id, 'purchases')->whereDoesntHave('rating')
                 ->where('created_at', '>', now()->subDays(30))->count(),
@@ -43,24 +42,29 @@ class AccountActivityController extends Controller
         return view('pages.my-area', ['counts' => $counts, 'todo' => $todo]);
     }
 
-    // One card per auction I bid on (not one per bid), latest activity first.
+    // One row per auction I bid on, not per bid. ?view=ended shows the finished ones.
     public function bids(Request $request): View
     {
         $userId = $request->user()->id;
         $mine = fn ($query) => $query->where('bidder_id', $userId);
+        $ended = $request->query('view') === 'ended';
 
         $listings = Listing::query()
             ->whereHas('bids', $mine)
+            ->where('listing.state', $ended ? '!=' : '=', 'active')
             ->with(['leadingBid', 'purchase', ...Listing::ITEM_RELATIONS])
             ->withCount('bids')
             ->withMax(['bids as my_top_bid' => $mine], 'amount')
             ->withMax(['bids as my_last_bid_at' => $mine], 'placed_at')
-            ->orderByDesc('my_last_bid_at')->orderByDesc('listing.id')
-            ->paginate(12);
+            ->when($ended,
+                fn ($query) => $query->orderByDesc('my_last_bid_at'),
+                fn ($query) => $query->orderBy('deadline'))
+            ->orderByDesc('listing.id')
+            ->paginate(12)->withQueryString();
 
         abort_if($listings->currentPage() > $listings->lastPage(), 404);
 
-        return view('pages.account-bids', compact('listings'));
+        return view('pages.account-bids', compact('listings', 'ended'));
     }
 
     // Every purchase I was part of. $side is 'purchases' (I was the buyer) or 'sales' (I was the seller);

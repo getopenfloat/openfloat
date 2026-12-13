@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ListingKind;
-use App\Enums\ListingState;
 use App\Models\Listing;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,19 +16,7 @@ class FollowController extends Controller
         $user = $request->user();
         $endingSoon = $request->query('view') === 'ending-soon';
 
-        if ($endingSoon) {
-            $now = now();
-            $query = Listing::query()
-                ->where('kind', ListingKind::Auction)
-                ->where('state', ListingState::Active)
-                ->where('deadline', '>', $now)
-                ->where('deadline', '<=', $now->copy()->addHours(24))
-                ->where(fn (Builder $query) => $query
-                    ->whereRelation('seller', 'user_account.id', $user->id)
-                    ->orWhereRelation('bids', 'bidder_id', $user->id));
-        } else {
-            $query = $user->followedAuctions();
-        }
+        $query = $endingSoon ? $user->endingSoon() : $user->followedAuctions();
 
         $listings = $query
             ->whereNull('listing.deleted_at')

@@ -18,13 +18,13 @@
 
 @if ($canTrade && $isWinning)
     <p class="bg-primary/10 text-primary rounded-lg px-3 py-2 text-sm font-semibold">
-        You are the highest bidder! Currently, <x-credit :amount="$leading->amount" /> of your credit is being held.
+        You're the highest bidder. <x-credit :amount="$leading->amount" /> is on hold.
     </p>
 @endif
 
 @if ($canTrade && $isAuction && !$isWinning)
     <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.bid', $listing) }}"
-        data-confirm="Place this bid on {{ $listing->snapshot->observed_name }}? Your bid is held from your credit until you are outbid or the auction ends.">
+        data-confirm="Place this bid on {{ $listing->snapshot->observed_name }}? The amount stays on hold until you're outbid or the auction ends.">
         @csrf
         <label class="text-sm font-medium" for="bid-amount">Your bid</label>
         <div class="flex gap-2">
@@ -51,7 +51,7 @@
         @endif
         <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="auth()->user()->credit()['available']" /></p>
         <div class="flex flex-wrap gap-2">
-            <button class="btn btn-secondary btn-sm" type="submit" data-listing-action>Save bid limit</button>
+            <button class="btn btn-sm" type="submit" data-listing-action>Save bid limit</button>
             @if ($bidLimit !== null)
                 <button class="btn btn-ghost btn-sm" type="submit" name="disable" value="1" formnovalidate
                     data-listing-action>Turn off</button>

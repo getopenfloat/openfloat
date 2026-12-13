@@ -20,6 +20,7 @@
 @endphp
 
 @section('content')
+    <h1 class="sr-only">Listings</h1>
     <x-admin.filter-bar label="Filter listings" :action="route('admin.listings')" :messages="$errors->all()" data-admin-filters>
         <x-admin.filter-field id="query" label="Search" name="query" placeholder="Listing title or ID" maxlength="250"
             :value="old('query', $filters['query'] ?? '')" />

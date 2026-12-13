@@ -5,8 +5,9 @@
 @section('title', $user->display_name . ' | Administration')
 
 @section('content')
+    <h1 class="sr-only">{{ $user->display_name }}</h1>
     <div class="flex flex-wrap gap-2">
-        <a class="btn btn-secondary btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
+        <a class="btn btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
         @if (!$editing && $user->state !== AccountState::Closed)
             <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $params) }}" data-admin-edit-link>
                 Manage User
@@ -15,7 +16,7 @@
         @if (!$editing && $user->hasExpiredInvitation())
             <form method="POST" action="{{ route('admin.users.reinvite', $user) }}">
                 @csrf
-                <button class="btn btn-secondary btn-sm" type="submit">Re-invite user</button>
+                <button class="btn btn-sm" type="submit">Re-invite user</button>
             </form>
         @endif
     </div>

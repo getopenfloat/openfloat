@@ -1,4 +1,5 @@
 // Keeps the bell and its dropdown in sync with the signed-in user's notifications.
+import { updateLocalTimes } from './local-time';
 const trigger = document.querySelector('[data-notifications]');
 const dropdown = trigger?.closest('[data-dropdown]');
 
@@ -54,6 +55,7 @@ if (dropdown) {
                 )
                     current.innerHTML = updated.innerHTML;
             }
+            updateLocalTimes();
         };
     }
 

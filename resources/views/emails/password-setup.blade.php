@@ -5,7 +5,7 @@
     Your OpenFloat account is ready. Set a password to sign in and start exploring the marketplace.
 
     <x-slot:note>
-        One use only. Your setup link expires after one hour. If you weren’t expecting this invitation, you can ignore
+        One use only. Your setup link expires after one hour. If you weren't expecting this invitation, you can ignore
         this email.
     </x-slot:note>
 </x-email.layout>

@@ -10,7 +10,7 @@
     if ($snapshot->tradable === false) {
         $tradeStatus = 'Not tradable';
     } elseif ($snapshot->tradable_after?->isFuture()) {
-        $tradeStatus = 'Tradable after ' . $snapshot->tradable_after->format('d M Y');
+        $tradeStatus = $snapshot->tradable_after->format('d M Y, H:i');
     }
 
     $properties = array_filter(
@@ -32,26 +32,8 @@
     );
 @endphp
 
-<section class="border-border bg-card rounded-xl border p-4">
-    <p class="text-foreground-muted text-xs">Sold by</p>
-    <a class="block truncate font-semibold hover:underline"
-        href="{{ route('profile.show', $listing->seller) }}">{{ $listing->seller->display_name }}</a>
-    <p class="text-foreground-muted text-xs">Member since {{ $listing->seller->created_at->format('M Y') }}</p>
-</section>
-
-@if (filled($listing->description) || filled($itemDescription))
-    <section class="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 text-sm">
-        @if (filled($listing->description))
-            <p class="whitespace-pre-line break-words">{{ $listing->description }}</p>
-        @endif
-        @if (filled($itemDescription))
-            <p class="text-foreground-muted whitespace-pre-line break-words">{{ $itemDescription }}</p>
-        @endif
-    </section>
-@endif
-
 <x-panel title="Properties">
-    <dl class="flex flex-col gap-2 text-sm">
+    <dl class="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
         @foreach ($properties as $label => $value)
             <div class="flex justify-between gap-4">
                 <dt class="text-foreground-muted shrink-0">{{ $label }}</dt>
@@ -60,10 +42,29 @@
                         @if (!$loop->first)
                             <x-icons.chevron direction="right" class="size-3.5 opacity-60" />
                         @endif
-                        <span class="min-w-0 truncate" title="{{ $part }}">{{ $part }}</span>
+                        @if ($label === 'Trade status' && $snapshot->tradable !== false && $snapshot->tradable_after?->isFuture())
+                            <span class="min-w-0 truncate" title="Tradable after {{ $part }}">Tradable after
+                                <time data-local-time
+                                    datetime="{{ $snapshot->tradable_after->toIso8601String() }}">{{ $part }}</time></span>
+                        @else
+                            <span class="min-w-0 truncate" title="{{ $part }}">{{ $part }}</span>
+                        @endif
                     @endforeach
                 </dd>
             </div>
         @endforeach
     </dl>
 </x-panel>
+
+@if (filled($listing->description) || filled($itemDescription))
+    <x-panel title="About this item">
+        <div class="flex flex-col gap-3 text-sm">
+            @if (filled($listing->description))
+                <p class="whitespace-pre-line break-words">{{ $listing->description }}</p>
+            @endif
+            @if (filled($itemDescription))
+                <p class="text-foreground-muted whitespace-pre-line break-words">{{ $itemDescription }}</p>
+            @endif
+        </div>
+    </x-panel>
+@endif

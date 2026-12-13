@@ -12,31 +12,36 @@
     $categoryName = $category->name === 'Other' ? $category->parent?->name ?? $category->name : $category->name;
     $subtitle =
         $instance->exterior()?->label() ?? trim(($item->rarity?->name ?? '') . ' ' . Str::singular($categoryName));
+
+    // Items without a "|" (cases, keys...) show their category on the top line instead.
+    $parts = explode(' | ', $name, 2);
+    $top = isset($parts[1]) ? $parts[0] : Str::singular($categoryName);
+    $finish = $parts[1] ?? $parts[0];
 @endphp
 
 <div class="flex items-start justify-between gap-3">
     <div class="min-w-0">
         @if ($detailed)
-            <h1 class="text-2xl font-bold"><x-item.name :name="$name" :color="$color" /></h1>
+            <h1 class="text-3xl font-bold">
+                <span class="text-foreground-muted block truncate text-base font-normal">{{ $top }}</span>
+                <span
+                    @if ($color) class="rarity-color" style="--rarity-color: {{ $color }};" @endif>{{ $finish }}</span>
+            </h1>
         @else
-            <h2 class="truncate text-lg font-bold">
-                @if ($href)
-                    <a class="hover:underline" href="{{ $href }}"><x-item.name :name="$name"
-                            :color="$color" /></a>
-                @else
-                    <x-item.name :name="$name" :color="$color" />
-                @endif
+            <p class="text-foreground-muted truncate">{{ $top }}</p>
+            <h2 class="truncate text-lg font-bold" title="{{ $name }}">
+                <a @class(['rarity-color' => $color, 'hover:underline' => $href]) @if ($href) href="{{ $href }}" @endif
+                    @if ($color) style="--rarity-color: {{ $color }};" @endif>{{ $finish }}</a>
             </h2>
         @endif
-        <p>
+        <p class="truncate">
             @if ($variant->edition !== SpecialVariant::Normal)
-                <span
-                    @if ($variant->edition === SpecialVariant::StatTrak) class="text-orange-700 tooltip dark:text-orange-400" data-tip="This skin tracks its kills" @endif>{{ $variant->edition->label() }}</span>
+                <span class="{{ $variant->edition->color() }} mr-1 font-medium">{{ $variant->edition->label() }}</span>
             @endif
             <span class="text-foreground-muted">{{ $subtitle }}</span>
         </p>
         @if ($detailed && $title && $title !== $name)
-            <p class="text-foreground-muted mt-1 break-words">“{{ $title }}”</p>
+            <p class="text-foreground-muted mt-2 break-words">“{{ $title }}”</p>
         @endif
     </div>
     {{ $slot }}

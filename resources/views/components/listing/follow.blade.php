@@ -6,7 +6,7 @@
 @endphp
 
 @if ($canFollow)
-    <form @class(['absolute right-0 top-0' => !$detailed]) method="POST" action="{{ route('listings.follow', $listing) }}" data-follow-form>
+    <form @class(['absolute right-1 top-1' => !$detailed]) method="POST" action="{{ route('listings.follow', $listing) }}" data-follow-form>
         @csrf
         <button class="btn btn-ghost btn-xs gap-1" type="submit" data-listing-action
             aria-label="{{ $following ? 'Unfollow auction' : 'Follow auction' }}"

@@ -18,7 +18,7 @@ class UsersController extends Controller
 {
     public function __invoke(Request $request): Response|RedirectResponse
     {
-        $input = $request->only(['query', 'state', 'created_from', 'created_to']);
+        $input = $request->only(['query', 'state', 'created_from', 'created_to', 'created_timezone']);
 
         $validator = Validator::make($input, [
             'query' => ['nullable', 'string', 'max:250'],
@@ -29,6 +29,7 @@ class UsersController extends Controller
                 'date_format:Y-m-d',
                 Rule::when($request->filled('created_from'), 'after_or_equal:created_from'),
             ],
+            'created_timezone' => ['nullable', 'timezone'],
         ], [], ['created_from' => 'start date', 'created_to' => 'end date']);
 
         if ($validator->fails()) {
@@ -48,6 +49,7 @@ class UsersController extends Controller
         $state = $filters['state'] ?? null;
         $createdFrom = $filters['created_from'] ?? null;
         $createdTo = $filters['created_to'] ?? null;
+        $timezone = $filters['created_timezone'] ?? config('app.timezone');
 
         $query = User::query();
 
@@ -69,13 +71,13 @@ class UsersController extends Controller
         }
 
         if ($createdFrom !== null) {
-            $start = CarbonImmutable::parse($createdFrom);
+            $start = CarbonImmutable::parse($createdFrom, $timezone);
             $query->where('created_at', '>=', $start->toIso8601String());
         }
 
         if ($createdTo !== null) {
             // Include the entire end date by stopping at the start of the following day.
-            $end = CarbonImmutable::parse($createdTo)->addDay();
+            $end = CarbonImmutable::parse($createdTo, $timezone)->addDay();
             $query->where('created_at', '<', $end->toIso8601String());
         }
 

@@ -32,6 +32,8 @@ storage/framework/**
 storage/app/public/*
 !storage/app/public/.gitignore
 storage/logs/*
+storage/fonts/*
+!storage/fonts/.gitignore
 bootstrap/cache/*.php
 public/storage
 

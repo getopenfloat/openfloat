@@ -42,9 +42,9 @@ class AccountTest extends TestCase
     {
         $this->actingAs($this->ada());
 
-        $this->get('/me/trades/bids')->assertOk()->assertSee('Trades')->assertSee('Every auction you bid on');
-        $this->get('/me/trades/purchases')->assertOk()->assertSeeInOrder(['Trades', 'Purchases', 'Sales', 'My bids', 'Statistics', 'Items you bought']);
-        $this->get('/me/trades/sales')->assertOk()->assertSee('Trades')->assertSee('Items you sold');
+        $this->get('/me/trades/bids')->assertOk()->assertSee('Trades')->assertSeeInOrder(['Open', 'Ended']);
+        $this->get('/me/trades/purchases')->assertOk()->assertSeeInOrder(['Trades', 'Purchases', 'Sales', 'My bids', 'Statistics']);
+        $this->get('/me/trades/sales')->assertOk()->assertSee('Trades');
         $this->get('/me/trades/stats')->assertOk()->assertSeeInOrder(['As a seller', 'Average rating', 'As a buyer', 'Credit spent']);
         $this->get('/me/credit')->assertOk()->assertSee('Total balance');
         $this->get('/me/profile')->assertOk()->assertSee('Change password')->assertSee('Current password');
@@ -65,8 +65,8 @@ class AccountTest extends TestCase
         $buyer = User::findOrFail($purchase->buyer_id);
         $seller = User::findOrFail(DB::table('listing_owner')->where('listing_id', $purchase->listing_id)->value('seller_id'));
 
-        $this->actingAs($buyer)->get('/me/trades/purchases')->assertOk()->assertSee('Seller:')->assertSee($seller->display_name);
-        $this->actingAs($seller)->get('/me/trades/sales')->assertOk()->assertSee('Buyer:')->assertSee($buyer->display_name);
+        $this->actingAs($buyer)->get('/me/trades/purchases')->assertOk()->assertSee('from')->assertSee($seller->display_name);
+        $this->actingAs($seller)->get('/me/trades/sales')->assertOk()->assertSee('to')->assertSee($buyer->display_name);
     }
 
     public function test_top_up_adds_a_credit_movement(): void
