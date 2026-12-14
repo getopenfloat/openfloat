@@ -967,17 +967,6 @@ FROM (VALUES
 JOIN item i ON i.catalogue_code = a.code
 JOIN item_variant v ON v.item_id = i.id AND v.edition = 'normal';
 
--- Two drafts Rodrigo Dias is still working on, made from those Steam items.
-SELECT create_listing_draft(1, (
-  SELECT s.instance_id FROM item_snapshot s JOIN item_instance i ON i.id = s.instance_id
-  WHERE i.user_id = 1 AND s.sealed_at IS NULL AND s.observed_name = 'AWP | Asiimov (Field-Tested)'),
-  'fixed_price', 'AWP Asiimov FT, FaZe Holo and NiKo Foil', 139, NULL,
-  'FaZe Clan Holo and NiKo Foil from Atlanta 2017, two NiP Katowice 2014.');
-SELECT create_listing_draft(1, (
-  SELECT s.instance_id FROM item_snapshot s JOIN item_instance i ON i.id = s.instance_id
-  WHERE i.user_id = 1 AND s.sealed_at IS NULL AND s.observed_name = 'AK-47 | Bloodsport (Minimal Wear)'),
-  'auction', 'Bloodsport MW with Hot Hands', 55, clock_timestamp() + interval '7 days');
-
 -- Rodrigo Dias resells the Redline Slavik sold him (purchase 1) to Pedro Meireles, who lists it
 -- again, so that listing shows an item history with two earlier sales.
 DO $$
@@ -995,5 +984,16 @@ BEGIN
   PERFORM publish_listing(4, created);
 END
 $$;
+
+-- Two drafts Rodrigo Dias is still working on, made from those Steam items.
+SELECT create_listing_draft(1, (
+  SELECT s.instance_id FROM item_snapshot s JOIN item_instance i ON i.id = s.instance_id
+  WHERE i.user_id = 1 AND s.sealed_at IS NULL AND s.observed_name = 'AWP | Asiimov (Field-Tested)'),
+  'fixed_price', 'AWP Asiimov FT, FaZe Holo and NiKo Foil', 139, NULL,
+  'FaZe Clan Holo and NiKo Foil from Atlanta 2017, two NiP Katowice 2014.');
+SELECT create_listing_draft(1, (
+  SELECT s.instance_id FROM item_snapshot s JOIN item_instance i ON i.id = s.instance_id
+  WHERE i.user_id = 1 AND s.sealed_at IS NULL AND s.observed_name = 'AK-47 | Bloodsport (Minimal Wear)'),
+  'auction', 'Bloodsport MW with Hot Hands', 55, clock_timestamp() + interval '7 days');
 
 ANALYZE;
