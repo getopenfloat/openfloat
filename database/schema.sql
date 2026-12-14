@@ -1053,11 +1053,6 @@ CREATE INDEX bidder_history_idx ON bid (bidder_id, placed_at DESC);
 CREATE INDEX credit_history_idx ON credit_movement (user_id, created_at DESC);
 
 CREATE INDEX listing_search_idx ON listing_search USING gin (search_document);
-
--- The trigger looks alerts up by item; the alerts page lists them by user.
-CREATE INDEX price_alert_item_idx ON price_alert (item_id);
-
-CREATE INDEX price_alert_user_idx ON price_alert (user_id, created_at DESC);
 -- Functions Laravel calls for the A6 transactions. Laravel passes the logged-in
 -- user's id and sets the isolation level from the card.
 SET search_path TO lbaw2621, public;
