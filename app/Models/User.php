@@ -81,7 +81,7 @@ class User extends Authenticatable
 
     public function hasProfilePicture(): bool
     {
-        return str_starts_with($this->picture ?? '', '/storage/profile-pictures/');
+        return $this->picture !== null;
     }
 
     public function isActive(): bool
