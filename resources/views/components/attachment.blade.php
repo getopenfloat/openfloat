@@ -2,7 +2,7 @@
 
 @php
     $attachmentItem = $attachment->variant->item;
-    $attachmentImage = $attachment->variant->image ?: $attachmentItem->image;
+    $attachmentImage = \App\Support\Thumbnail::url($attachment->variant->image ?: $attachmentItem->image);
     $opacity = 1 - ($attachment->wear ?? 0);
 @endphp
 

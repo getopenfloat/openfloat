@@ -11,8 +11,8 @@
                     <a class="absolute inset-0 rounded-lg" href="{{ route('listings.show', $other) }}"
                         aria-label="{{ $other->displayTitle() }}, {{ $other->current_price }} credits"></a>
                     <img class="bg-secondary/50 size-14 shrink-0 rounded-md object-contain p-1"
-                        src="{{ $otherInstance->variant->image ?: $otherInstance->variant->item->image }}" alt=""
-                        width="56" height="56" loading="lazy">
+                        src="{{ \App\Support\Thumbnail::url($otherInstance->variant->image ?: $otherInstance->variant->item->image) }}"
+                        alt="" width="56" height="56" loading="lazy">
                     <div class="min-w-0 flex-1">
                         <p class="text-foreground-muted">
                             @if ($other->isAuction())

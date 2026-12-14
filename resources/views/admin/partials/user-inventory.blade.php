@@ -21,8 +21,8 @@
             <x-admin.table-compact.cell>
                 <div class="flex items-center gap-3">
                     @if ($image)
-                        <img class="size-12 shrink-0 object-contain" src="{{ $image }}" alt="" loading="lazy"
-                            width="48" height="48">
+                        <img class="size-12 shrink-0 object-contain" src="{{ \App\Support\Thumbnail::url($image) }}"
+                            alt="" loading="lazy" width="48" height="48">
                     @endif
                     <div class="wrap-anywhere min-w-0">
                         <div class="font-medium">{{ $name }}</div>

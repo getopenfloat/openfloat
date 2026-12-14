@@ -1,7 +1,7 @@
 @props(['item', 'variant' => null, 'caption' => null])
 
 @php
-    $image = $variant?->image ?: $item->image;
+    $image = \App\Support\Thumbnail::url($variant?->image ?: $item->image);
 @endphp
 
 <a {{ $attributes->class('flex min-w-0 flex-col items-center gap-1 text-center text-xs hover:opacity-80') }}

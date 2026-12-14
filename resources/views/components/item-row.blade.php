@@ -3,7 +3,8 @@
 
 <li {{ $attributes->class(['card relative flex items-center gap-4 p-3 text-sm']) }}>
     <img class="bg-secondary/50 size-14 shrink-0 rounded-lg object-contain p-1"
-        src="{{ $variant->image ?: $variant->item->image }}" alt="" width="56" height="56" loading="lazy">
+        src="{{ \App\Support\Thumbnail::url($variant->image ?: $variant->item->image) }}" alt="" width="56"
+        height="56" loading="lazy">
     <div class="min-w-0 flex-1">
         @if ($href)
             <a class="block truncate text-base font-semibold before:absolute before:inset-0 before:rounded-xl"
