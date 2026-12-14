@@ -1,5 +1,6 @@
 import { initializeRemotePopovers } from './remote-popover';
 import './theme';
+import './registration';
 import './confirm-dialog';
 import './navbar';
 import './follow';

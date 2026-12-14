@@ -124,7 +124,7 @@ paths:
     post:
       operationId: R105
       summary: 'R105: Register action'
-      description: 'Create a user account with an email, display name and password, then sign the user in. Access: PUB (signed-out visitors only).'
+      description: 'Validate registration details and email a signed verification link. Cache the pending registration until confirmation. Access: PUB (signed-out visitors only).'
       tags:
         - 'M01: Authentication'
       requestBody:
@@ -162,11 +162,84 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Account created and signed in. Redirect to the home page.'
-                  value: '/'
+                  description: 'Link sent. Redirect to email verification.'
+                  value: '/verify-email'
                 302Error:
-                  description: 'Invalid data or email already taken. Redirect to the form with errors.'
+                  description: 'Invalid registration, address on cooldown or email delivery failed.'
                   value: '/register'
+        '429':
+          description: Too many registration or resend requests.
+
+  /verify-email:
+    get:
+      operationId: R108
+      summary: 'R108: Email verification notice'
+      description: 'Show the destination address and resend option in the original browser session. Access: PUB.'
+      tags:
+        - 'M01: Authentication'
+      responses:
+        '200':
+          description: Show the email verification notice.
+        '302':
+          description: Redirect guests without a pending registration to /register.
+
+  /verify-email/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-zA-Z0-9]{64}$'
+      - name: expires
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: signature
+        in: query
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: R111
+      summary: 'R111: Review registration'
+      description: 'Open the signed email link on any device without consuming it. The link expires after ten minutes. Access: PUB (signed-out visitors only).'
+      tags:
+        - 'M01: Authentication'
+      responses:
+        '200':
+          description: Show the confirmation form.
+        '410':
+          description: Show a link warning with a way back to email verification or registration.
+        '429':
+          description: Too many verification requests.
+    post:
+      operationId: R109
+      summary: 'R109: Confirm registration'
+      description: 'Consume the signed link, create the account and sign in on this device. Access: PUB (signed-out visitors only).'
+      tags:
+        - 'M01: Authentication'
+      responses:
+        '302':
+          description: Redirect to / on success or /register for an unavailable address.
+        '410':
+          description: Show a link warning with a way back to email verification or registration.
+        '429':
+          description: Too many verification requests.
+
+  /verify-email/resend:
+    post:
+      operationId: R110
+      summary: 'R110: Resend verification link'
+      description: 'Send a replacement to the pending registration address. Allow one send per address per minute. A delivery failure preserves the previous link. Access: PUB.'
+      tags:
+        - 'M01: Authentication'
+      responses:
+        '302':
+          description: Redirect to /verify-email with the result or /register if the session has no pending registration.
+        '429':
+          description: Too many registration or resend requests.
 
   /password/setup/{token}:
     parameters:

@@ -7,6 +7,11 @@ return [
 
     'password_setup_expiry_seconds' => 3600,
 
+    'registration_link' => [
+        'expiry_seconds' => 600,
+        'resend_cooldown_seconds' => 60,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
