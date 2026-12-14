@@ -1,9 +1,7 @@
-document.querySelectorAll('[data-password-toggle]').forEach((button) => {
-    const input = document.getElementById(button.getAttribute('aria-controls'));
-    button.hidden = false;
-    button.addEventListener('click', () => {
-        const reveal = input.type === 'password';
-        input.type = reveal ? 'text' : 'password';
-        button.setAttribute('aria-pressed', String(reveal));
+document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+    const input = document.getElementById(toggle.dataset.passwordToggle);
+    toggle.closest('label').hidden = false;
+    toggle.addEventListener('change', () => {
+        input.type = toggle.checked ? 'text' : 'password';
     });
 });
