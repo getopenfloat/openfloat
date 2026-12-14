@@ -16,9 +16,14 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisterController extends Controller
 {
-    public function showRegistrationForm(): View
+    public function showRegistrationForm(Request $request, RegistrationLinks $links): View
     {
-        return view('auth.register');
+        $pending = $links->pending($request->session()->get('registration_token'));
+
+        return view('auth.register', [
+            'displayName' => $pending['display_name'] ?? null,
+            'email' => $pending['email'] ?? null,
+        ]);
     }
 
     public function register(Request $request, RegistrationLinks $links): RedirectResponse
