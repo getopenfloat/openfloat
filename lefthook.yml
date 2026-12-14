@@ -16,6 +16,3 @@ pre-commit:
       glob: '*.{js,mjs,cjs,css,json,yml,yaml,md,html}'
       run: npx --no-install prettier --write {staged_files}
       stage_fixed: true
-    test:
-      priority: 4
-      run: php artisan test

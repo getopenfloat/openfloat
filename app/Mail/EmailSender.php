@@ -11,7 +11,7 @@ class EmailSender
     public function send(string $recipient, Mailable $message): void
     {
         $transport = config('mail.mailers.'.config('mail.default').'.transport');
-        if ($transport === 'log' || ($transport === 'array' && ! app()->environment('testing'))) {
+        if (in_array($transport, ['log', 'array'], true)) {
             throw new TransportException('Email delivery requires a mail transport that sends messages.');
         }
 
