@@ -1,11 +1,10 @@
+import { bindWearFilter } from './wear-filter';
+
 // Updates the results as filters change!
 export function initializeMarketFilters() {
     const form = document.querySelector('[data-market-filters]');
     if (!form) return;
     const market = document.querySelector('[data-market-scroll]');
-    const slider = form.querySelector('[data-wear-slider]');
-    const [minRange, maxRange] = slider.querySelectorAll('[data-wear-range]');
-    const { min_float: minFloat, max_float: maxFloat } = form.elements;
 
     // Sync the panel open to whether we have a sidebar
     const panel = form.querySelector('[data-filters-panel]');
@@ -78,46 +77,15 @@ export function initializeMarketFilters() {
         timer = setTimeout(update, 350);
     }
 
-    // The slider, number inputs and presets stay in sync
-    // The number inputs are the source of truth
-    function showWear() {
-        const min = minFloat.value === '' ? 0 : Number(minFloat.value);
-        const max = maxFloat.value === '' ? 1 : Number(maxFloat.value);
-        minRange.value = min;
-        maxRange.value = max;
-        slider.style.setProperty('--min', min);
-        slider.style.setProperty('--max', max);
-        form.querySelectorAll('[data-wear-preset]').forEach((preset) =>
-            preset.setAttribute(
-                'aria-pressed',
-                String(
-                    Number(preset.dataset.min) === min &&
-                        Number(preset.dataset.max) === max,
-                ),
-            ),
-        );
-    }
-
-    function setWear(min, max) {
-        minFloat.value = min;
-        maxFloat.value = max;
-        showWear();
-    }
+    // The slider, number inputs and presets stay in sync (wear-filter.js, shared with
+    // the price alert form). Dragging waits a bit, a preset or reset searches at once.
+    bindWearFilter(form.querySelector('[data-wear-section]'), (change) =>
+        change === 'slide' ? updateSoon() : update(),
+    );
 
     document.addEventListener('input', (event) => {
         if (event.target.form !== form) return;
-        const range = event.target.dataset.wearRange;
-        if (range) {
-            // Wear sliders
-            const min = Math.min(minRange.value, maxRange.value);
-            const max = Math.max(minRange.value, maxRange.value);
-            setWear(min > 0 ? min : '', max < 1 ? max : '');
-        } else if (event.target === minFloat || event.target === maxFloat) {
-            // Wear inputs
-            showWear();
-        }
         if (
-            range ||
             event.target.matches('input[type=search], input[type=number]') // Not great code, maybe do some other way later, be more specific?
         )
             updateSoon();
@@ -145,17 +113,5 @@ export function initializeMarketFilters() {
         else url.searchParams.delete('category');
         url.searchParams.delete('page');
         window.location.assign(url);
-    });
-
-    form.addEventListener('click', (event) => {
-        const preset = event.target.closest('[data-wear-preset]');
-        if (preset) {
-            const on = preset.getAttribute('aria-pressed') === 'true';
-            setWear(on ? '' : preset.dataset.min, on ? '' : preset.dataset.max);
-            update();
-        } else if (event.target.closest('[data-wear-reset]')) {
-            setWear('', '');
-            update();
-        }
     });
 }

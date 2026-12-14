@@ -83,7 +83,7 @@
                     </section>
 
                     {{-- Wear selection section --}}
-                    <section class="filter-section" role="group">
+                    <section class="filter-section" role="group" data-wear-section>
                         <div class="mb-3 flex items-center justify-between">
                             <h2 class="text-sm font-semibold" id="wear-heading">Wear</h2>
                             <button class="btn btn-ghost btn-xs" type="button" data-wear-reset>Reset</button>
@@ -102,14 +102,14 @@
                         {{-- The actual float inputs (what really gets submitted - the rest just follows) --}}
                         <div class="mt-3 grid grid-cols-2 gap-2">
                             <label class="text-foreground-muted text-xs">Minimum
-                                <input class="input mt-1 w-full text-base" id="min_float" name="min_float" type="number"
-                                    min="0" max="1" step="0.01" inputmode="decimal" placeholder="0.00"
-                                    value="{{ $minFloat }}">
+                                <input class="input mt-1 w-full text-base" id="min_float" name="min_float"
+                                    data-wear-input="min" type="number" min="0" max="1" step="0.01"
+                                    inputmode="decimal" placeholder="0.00" value="{{ $minFloat }}">
                             </label>
                             <label class="text-foreground-muted text-xs">Maximum
-                                <input class="input mt-1 w-full text-base" id="max_float" name="max_float" type="number"
-                                    min="0" max="1" step="0.01" inputmode="decimal" placeholder="1.00"
-                                    value="{{ $maxFloat }}">
+                                <input class="input mt-1 w-full text-base" id="max_float" name="max_float"
+                                    data-wear-input="max" type="number" min="0" max="1" step="0.01"
+                                    inputmode="decimal" placeholder="1.00" value="{{ $maxFloat }}">
                             </label>
                         </div>
                         {{-- Exterior buttons --}}

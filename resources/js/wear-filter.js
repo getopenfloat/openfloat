@@ -1,6 +1,8 @@
-// The float slider of the price alert form, like the market's but without searching.
-// The number inputs are what gets submitted; the slider and exterior buttons follow them.
-function initializeWearFilter(box) {
+// The float slider used by the market filters and the price alert form.
+// The number inputs ([data-wear-input]) are what gets submitted: the slider and the
+// exterior buttons just follow them. onChange('slide') runs while a thumb is dragged,
+// onChange('pick') when an exterior button or the reset button is clicked.
+export function bindWearFilter(box, onChange = () => {}) {
     const slider = box.querySelector('[data-wear-slider]');
     const [minRange, maxRange] = box.querySelectorAll('[data-wear-range]');
     const minFloat = box.querySelector('[data-wear-input="min"]');
@@ -35,6 +37,7 @@ function initializeWearFilter(box) {
             const min = Math.min(minRange.value, maxRange.value);
             const max = Math.max(minRange.value, maxRange.value);
             setWear(min > 0 ? min : '', max < 1 ? max : '');
+            onChange('slide');
         } else if (event.target.dataset.wearInput) {
             showWear();
         }
@@ -45,16 +48,19 @@ function initializeWearFilter(box) {
         if (preset) {
             const on = preset.getAttribute('aria-pressed') === 'true';
             setWear(on ? '' : preset.dataset.min, on ? '' : preset.dataset.max);
+            onChange('pick');
         } else if (event.target.closest('[data-wear-reset]')) {
             setWear('', '');
+            onChange('pick');
         }
     });
 
     showWear();
 }
 
+// The price alert forms: nothing to do on change, the form is submitted by hand.
 export function initializeWearFilters() {
     document
         .querySelectorAll('[data-wear-filter]')
-        .forEach(initializeWearFilter);
+        .forEach((box) => bindWearFilter(box));
 }
