@@ -53,7 +53,11 @@ Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
 
 Route::controller(RegisterController::class)->middleware('guest')->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register')->middleware('throttle:10,1');
+    Route::post('/register', 'register')->middleware('throttle:10,1,registration-send')->block(30);
+    Route::get('/verify-email', 'showVerificationForm')->name('verification.notice');
+    Route::match(['get', 'post'], '/verify-email/{token}', 'verify')->where('token', '[a-zA-Z0-9]{64}')
+        ->middleware('throttle:10,1,registration-verify')->name('verification.verify');
+    Route::post('/verify-email/resend', 'resend')->middleware('throttle:10,1,registration-send')->block(30)->name('verification.resend');
 });
 
 Route::controller(PasswordSetupController::class)->middleware('guest')->group(function () {
