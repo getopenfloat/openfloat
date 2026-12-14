@@ -978,4 +978,22 @@ SELECT create_listing_draft(1, (
   WHERE i.user_id = 1 AND s.sealed_at IS NULL AND s.observed_name = 'AK-47 | Bloodsport (Minimal Wear)'),
   'auction', 'Bloodsport MW with Hot Hands', 55, clock_timestamp() + interval '7 days');
 
+-- Rodrigo Dias resells the Redline Slavik sold him (purchase 1) to Pedro Meireles, who lists it
+-- again, so that listing shows an item history with two earlier sales.
+DO $$
+DECLARE created bigint; copy bigint;
+BEGIN
+  SELECT g.instance_id INTO copy FROM item_instance c, get_item_purchases(ARRAY[c.id]) g
+  WHERE c.user_id = 1 AND c.available AND g.purchase_id = 1;
+  created := create_listing_draft(1, copy, 'fixed_price', 'Redline, bought from Slavik', 38);
+  PERFORM publish_listing(1, created);
+  PERFORM buy_listing(4, created, 38);
+  SELECT c.id INTO copy FROM item_instance c
+  WHERE c.user_id = 4 AND c.available AND same_item(c, (SELECT i FROM item_instance i WHERE i.id = copy));
+  created := create_listing_draft(4, copy, 'fixed_price', 'Redline with two previous owners', 45, NULL,
+    'Bought from Rodrigo Dias, who bought it from Slavik. See the item history.');
+  PERFORM publish_listing(4, created);
+END
+$$;
+
 ANALYZE;

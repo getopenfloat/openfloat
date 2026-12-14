@@ -54,15 +54,34 @@ class ItemInstance extends Model
         return $this->belongsTo(ItemVariant::class, 'variant_id');
     }
 
-    /** The purchase that gave the current owner this copy, if they bought it here. */
-    public function acquiredPurchase(): BelongsTo
+    /**
+     * Sets acquiredPurchase on each item: the purchase that gave its owner the item,
+     * or null if they didn't buy it here (get_item_purchases in schema.sql).
+     * One query for the whole page instead of one per item.
+     */
+    public static function loadAcquiredPurchases(iterable $instances): void
     {
-        return $this->belongsTo(Purchase::class, 'acquired_purchase_id');
+        $instances = collect($instances);
+        if ($instances->isEmpty()) {
+            return;
+        }
+
+        $rows = DB::select(
+            'SELECT instance_id, purchase_id FROM get_item_purchases(?::bigint[])',
+            ['{'.$instances->pluck('id')->implode(',').'}']
+        );
+        $purchaseIds = array_column($rows, 'purchase_id', 'instance_id');
+        $purchases = Purchase::with('listing.seller')->findMany($purchaseIds)->keyBy('id');
+
+        foreach ($instances as $instance) {
+            $id = $purchaseIds[$instance->id] ?? null;
+            $instance->setRelation('acquiredPurchase', $id ? $purchases[$id] : null);
+        }
     }
 
     /**
-     * Every sale of this item on OpenFloat, newest first: its own sale and the
-     * sales of the copies it came from (get_item_trades in schema.sql).
+     * Every sale of this item on OpenFloat, newest first, matched by variant, float
+     * and pattern across every owner's copy (get_item_trades in schema.sql).
      */
     public function trades(): Collection
     {
