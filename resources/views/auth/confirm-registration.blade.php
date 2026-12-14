@@ -1,16 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', 'Confirm registration - OpenFloat')
+@section('heading', 'Confirm registration')
 
 @section('content')
-    <form method="POST" action="{{ request()->getRequestUri() }}">
+    <p>Create an OpenFloat account for <strong class="break-all">{{ $email }}</strong>
+        as <strong class="break-all">{{ $displayName }}</strong>?</p>
+    <p class="text-foreground-muted mt-3">Only continue if you started this registration and chose the password.</p>
+    <form method="POST" action="{{ request()->getRequestUri() }}" class="mt-6">
         @csrf
-        <x-form-fieldset legend="Confirm registration">
-            <p class="text-sm">Create an OpenFloat account for <strong class="break-all">{{ $email }}</strong>
-                as <strong class="break-all">{{ $displayName }}</strong>?</p>
-            <p class="text-foreground-muted text-sm">Only continue if you started this registration and chose the password.
-            </p>
-            <button type="submit" class="btn btn-primary">Verify and create account</button>
-        </x-form-fieldset>
+        <button type="submit" class="btn btn-primary w-full">Verify and create account</button>
     </form>
 @endsection

@@ -1,20 +1,20 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', 'Check your email - OpenFloat')
+@section('heading', 'Check your email')
 
 @section('content')
-    <x-form-fieldset legend="Check your email">
-        <p class="text-sm">We sent a verification link to <strong class="break-all">{{ $email }}</strong>.</p>
-        <p class="text-foreground-muted text-sm">Open the latest link within
-            {{ config('auth.registration_link.expiry_seconds') / 60 }} minutes to confirm your registration.</p>
-        @error('email')
-            <x-alert type="error">{{ $message }}</x-alert>
-        @enderror
-        <form method="POST" action="{{ route('verification.resend') }}" data-send-link
-            data-resend-after="{{ $resendAfter }}">
-            @csrf
-            <button type="submit" class="btn btn-secondary w-full">Resend link</button>
-        </form>
-        <a class="py-2 text-center hover:underline" href="{{ route('register') }}">Change registration details</a>
-    </x-form-fieldset>
+    <p>We sent a verification link to <strong class="break-all">{{ $email }}</strong>.</p>
+    <p class="text-foreground-muted mt-3">Open the latest link within
+        {{ config('auth.registration_link.expiry_seconds') / 60 }} minutes to confirm your registration.</p>
+    @error('email')
+        <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
+    @enderror
+    <form method="POST" action="{{ route('verification.resend') }}" class="mt-6" data-send-link
+        data-resend-after="{{ $resendAfter }}">
+        @csrf
+        <button type="submit" class="btn btn-primary w-full">Resend link</button>
+    </form>
+    <a class="text-primary mt-3 block text-center text-sm font-semibold hover:underline"
+        href="{{ route('register') }}">Change registration details</a>
 @endsection

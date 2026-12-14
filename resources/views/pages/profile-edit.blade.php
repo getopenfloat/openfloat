@@ -91,7 +91,6 @@
             </form>
         </x-panel>
 
-        @php($deleteError = $errors->deleteAccount->first('current_password'))
         <x-panel class="border-destructive scroll-mt-24" id="delete-account" title="Delete account"
             description='Stops your listings and leading bids, removes your personal details and forfeits your credit. Past trades stay under "Deleted user".'>
             <form method="POST" action="{{ route('profile.destroy') }}">
@@ -99,16 +98,8 @@
                 @method('DELETE')
 
                 <div class="flex flex-col gap-6">
-                    <div class="flex flex-col gap-2">
-                        <label class="text-sm font-medium" for="delete_current_password">Current password</label>
-                        <input @class(['input w-full', 'border-destructive' => $deleteError]) id="delete_current_password" name="current_password"
-                            type="password" autocomplete="current-password" required
-                            @if ($deleteError) aria-invalid="true" aria-describedby="delete_current_password-error" @endif>
-                        @if ($deleteError)
-                            <x-alert type="error" id="delete_current_password-error"
-                                class="p-2 text-sm">{{ $deleteError }}</x-alert>
-                        @endif
-                    </div>
+                    <x-form-field id="delete_current_password" name="current_password" label="Current password"
+                        type="password" autocomplete="current-password" :errors="$errors->deleteAccount" required />
 
                     <div>
                         <button class="btn btn-destructive" type="button" data-open-dialog="delete-account-dialog"
