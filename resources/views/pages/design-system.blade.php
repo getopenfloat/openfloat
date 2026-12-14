@@ -16,6 +16,7 @@
             'Typography',
             'Buttons',
             'Forms',
+            'Authentication',
             'Feedback',
             'Overlays',
             'Marketplace',
@@ -99,7 +100,7 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="text-foreground-muted text-sm">Geist · Regular 400 · Medium 500 · Semibold 600 · Bold 700</p>
+                <p class="text-foreground-muted text-sm">Barlow · Regular 400 · Medium 500 · Semibold 600 · Bold 700</p>
             </section>
 
             <section id="buttons">
@@ -108,8 +109,8 @@
                     @foreach (['Default', 'Disabled'] as $state)
                         <div class="flex flex-wrap items-center gap-3">
                             <span class="text-foreground-muted w-full text-sm sm:w-20">{{ $state }}</span>
-                            @foreach (['Primary' => 'btn-primary', 'Secondary' => 'btn-secondary', 'Destructive' => 'btn-destructive', 'Ghost' => 'btn-ghost'] as $label => $variant)
-                                <button class="btn {{ $variant }}" type="button"
+                            @foreach (['Primary' => 'btn-primary', 'Secondary' => '', 'Destructive' => 'btn-destructive', 'Ghost' => 'btn-ghost'] as $label => $variant)
+                                <button @class(['btn', $variant]) type="button"
                                     @disabled($state === 'Disabled')>{{ $label }}</button>
                             @endforeach
                         </div>
@@ -120,7 +121,7 @@
                             listing</button>
                         <button class="btn btn-sm" type="button">Small</button>
                         <button class="btn btn-xs" type="button">Extra small</button>
-                        <button class="btn btn-square btn-secondary" type="button" aria-label="Favourite"><x-icons.heart
+                        <button class="btn btn-square" type="button" aria-label="Favourite"><x-icons.heart
                                 class="size-4" /></button>
                     </div>
                 </div>
@@ -131,8 +132,7 @@
                 <div class="grid items-start gap-6 md:grid-cols-2">
                     <div class="space-y-4">
                         <x-form-field name="demo_name" label="Display name" placeholder="Your public name" />
-                        <x-form-field name="demo_email" label="Email" type="email" value="ada@" :errors="$fieldErrors"
-                            aria-invalid="true" aria-describedby="demo_email-error" />
+                        <x-form-field name="demo_email" label="Email" type="email" value="ada@" :errors="$fieldErrors" />
                         <x-form-field name="demo_disabled" label="Disabled" value="OpenFloat" disabled />
                         <x-admin.filter-field id="demo_state" label="Account state" type="select">
                             @foreach (AccountState::cases() as $state)
@@ -153,6 +153,27 @@
                         <x-listing-fields :listing="$listing" />
                         <button class="btn btn-primary mt-4" type="button" data-open-dialog="demo-confirm">Preview</button>
                     </x-form-fieldset>
+                </div>
+            </section>
+
+            <section id="authentication">
+                <h2>Authentication</h2>
+                <div class="card grid items-center gap-6 p-5 md:grid-cols-2">
+                    <div class="space-y-4">
+                        <a class="block w-fit" href="{{ route('landing') }}" aria-label="OpenFloat home">
+                            <x-logo />
+                        </a>
+                        <div class="flex flex-wrap gap-x-5 gap-y-2">
+                            <a class="text-primary text-sm font-semibold hover:underline" href="{{ route('login') }}">Sign
+                                in</a>
+                            <a class="text-primary text-sm font-semibold hover:underline"
+                                href="{{ route('register') }}">Register</a>
+                            <a class="text-primary text-sm font-semibold hover:underline"
+                                href="{{ route('password.request') }}">Forgot password?</a>
+                        </div>
+                    </div>
+                    <x-form-field name="demo_password" label="Sample password" type="password" value="OpenFloat demo"
+                        autocomplete="off" readonly />
                 </div>
             </section>
 
@@ -181,8 +202,8 @@
                         This is a preview. Confirming closes the dialog without publishing anything.
                     </x-confirm-dialog>
                     <x-dropdown id="demo-dropdown" class="absolute left-0 z-10 w-36">
-                        <x-slot:trigger class="btn-secondary">Jump to <x-icons.chevron class="size-4" /></x-slot:trigger>
-                        @foreach (['Colours', 'Forms', 'Icons'] as $target)
+                        <x-slot:trigger>Jump to <x-icons.chevron class="size-4" /></x-slot:trigger>
+                        @foreach (['Colours', 'Forms', 'Authentication', 'Icons'] as $target)
                             <a class="hover:bg-secondary block rounded-lg px-4 py-2 text-sm"
                                 href="#{{ strtolower($target) }}">{{ $target }}</a>
                         @endforeach
