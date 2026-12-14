@@ -1,25 +1,31 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', 'Sign in to OpenFloat')
+@section('heading', 'Sign in')
+@section('description', 'Manage your listings, bids, and purchases.')
 
 @section('content')
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-4">
         @csrf
-        <x-form-fieldset legend="Sign in">
-            <x-form-field name="email" label="Email" type="email" :value="old('email')" placeholder="you@example.com"
-                autocomplete="email" required autofocus maxlength="250" inputmode="email" />
-            <x-form-field name="password" label="Password" type="password" placeholder="Your password"
-                autocomplete="current-password" required />
-            <a class="self-end py-2 text-sm hover:underline" href="{{ route('password.request') }}">Forgot password?</a>
+        <x-form-field name="email" label="Email" type="email" :value="old('email')" placeholder="you@example.com"
+            autocomplete="email" required autofocus maxlength="250" inputmode="email" />
+        <x-form-field name="password" label="Password" type="password" placeholder="Enter your password"
+            autocomplete="current-password" required />
 
-            <label class="mt-4 flex items-center gap-2">
-                <input class="accent-primary h-4 w-4" type="checkbox" name="remember" value="1"
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <label class="flex items-center gap-2">
+                <input class="accent-primary size-4.5" type="checkbox" name="remember" value="1"
                     @checked(old('remember'))>
                 Remember me
             </label>
+            <a class="text-primary text-sm font-semibold hover:underline" href="{{ route('password.request') }}">Forgot
+                password?</a>
+        </div>
 
-            <button class="btn btn-primary mt-4" type="submit">Sign in</button>
-            <a class="py-2 text-center hover:underline" href="{{ route('register') }}">I don't have an account</a>
-        </x-form-fieldset>
+        <button class="btn btn-primary mt-2" type="submit">Sign in</button>
     </form>
+    <p class="text-foreground-muted mt-3 text-center text-sm">
+        Don't have an account? <a class="text-primary text-sm font-semibold hover:underline"
+            href="{{ route('register') }}">Register</a>
+    </p>
 @endsection

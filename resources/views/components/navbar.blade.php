@@ -30,14 +30,11 @@
 <header class="border-border bg-card border-b">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-6 py-4">
         <a href="{{ route($home) }}" aria-label="OpenFloat home">
-            <img class="h-8 w-auto dark:hidden" src="{{ asset('images/logo-full.png') }}" alt="" width="384"
-                height="95">
-            <img class="hidden h-8 w-auto dark:block" src="{{ asset('images/logo-full-dark.svg') }}" alt=""
-                width="384" height="95">
+            <x-logo />
         </a>
 
-        <button class="group/toggle btn btn-ghost btn-sm btn-square ml-auto lg:hidden" type="button"
-            aria-expanded="false" aria-controls="navbar-menu" aria-label="Open menu" data-navbar-toggle>
+        <button class="group/toggle btn btn-ghost btn-sm btn-square ml-auto lg:hidden" type="button" aria-expanded="false"
+            aria-controls="navbar-menu" aria-label="Open menu" data-navbar-toggle>
             <x-icons.menu class="h-5 w-5 group-aria-expanded/toggle:hidden" />
             <x-icons.close class="hidden h-5 w-5 group-aria-expanded/toggle:block" />
         </button>

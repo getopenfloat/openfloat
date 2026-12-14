@@ -39,13 +39,15 @@
             : ['market' => 'Market', 'skin-guide' => 'Skin guide']" />
     @show
 
-    <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
-        @if (session('success'))
-            <x-alert type="success" class="mb-8">{{ session('success') }}</x-alert>
-        @endif
+    @section('main')
+        <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
+            @if (session('success'))
+                <x-alert type="success" class="mb-8">{{ session('success') }}</x-alert>
+            @endif
 
-        @yield('content')
-    </main>
+            @yield('content')
+        </main>
+    @show
 
     <x-confirm-dialog id="form-confirm" title="Are you sure?" />
 
@@ -53,11 +55,8 @@
         <footer class="border-border bg-card border-t text-sm">
             <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
                 <div class="sm:col-span-2 lg:col-span-1">
-                    <a class="inline-block" href="{{ route('landing') }}">
-                        <img class="h-8 w-auto dark:hidden" src="{{ asset('images/logo-full.png') }}" alt="OpenFloat logo"
-                            width="384" height="95">
-                        <img class="hidden h-8 w-auto dark:block" src="{{ asset('images/logo-full-dark.svg') }}"
-                            alt="OpenFloat logo dark" width="384" height="95">
+                    <a class="inline-block" href="{{ route('landing') }}" aria-label="OpenFloat home">
+                        <x-logo />
                     </a>
                     <p class="text-foreground-muted mt-4 max-w-xs">Buy, sell and auction Counter-Strike 2
                         items.</p>
