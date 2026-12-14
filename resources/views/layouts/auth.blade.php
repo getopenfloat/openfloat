@@ -27,7 +27,7 @@
                     <x-alert type="success" class="mb-4">{{ session('success') }}</x-alert>
                 @endif
                 <div
-                    class="[&_.input]:h-13.5 [&_.input]:bg-background [&_.btn-primary]:min-h-13.5 [&_.btn-primary]:font-bold [&_.input]:pl-4">
+                    class="[&_.input]:h-13.5 [&_.input]:bg-background [&_.btn-primary]:min-h-13.5 [&_.btn-primary]:text-base [&_.btn-primary]:font-bold [&_.input]:pl-4">
                     @yield('content')
                 </div>
             </section>
