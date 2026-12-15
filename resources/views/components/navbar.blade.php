@@ -72,7 +72,6 @@
                                     <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
                                 </form>
                             @else
-                                @php($credit = auth()->user()->credit())
                                 <div class="group relative">
                                     <button class="btn btn-ghost btn-sm gap-1.5 tabular-nums" type="button">
                                         <x-credit class="font-semibold" :amount="$credit['available']" />

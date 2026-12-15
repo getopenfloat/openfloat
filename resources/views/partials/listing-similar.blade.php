@@ -1,7 +1,5 @@
 @use('App\Support\Format')
 
-@php($similar = $listing->similar())
-
 @if ($similar->isNotEmpty())
     <x-panel title="Similar listings">
         <ul class="divide-border flex flex-col divide-y">

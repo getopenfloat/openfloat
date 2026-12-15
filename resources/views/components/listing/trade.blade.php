@@ -1,7 +1,7 @@
 @use('Illuminate\Support\Facades\Gate')
 @use('App\Support\Format')
 
-@props(['listing'])
+@props(['listing', 'availableCredit' => null, 'bidLimit' => null])
 
 @php
     $isAuction = $listing->isAuction();
@@ -32,12 +32,11 @@
                 min="{{ $minimumBid }}" value="{{ $minimumBid }}" required>
             <button class="btn btn-primary" type="submit" data-listing-action>Place bid</button>
         </div>
-        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="auth()->user()->credit()['available']" /></p>
+        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
     </form>
 @endif
 
 @if ($canTrade && $isAuction)
-    @php($bidLimit = $listing->automaticBidLimit(auth()->id()))
     <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.automatic-bid', $listing) }}">
         @csrf
         @method('PATCH')
@@ -49,7 +48,7 @@
             <p class="text-xs">Your limit: <x-credit :amount="$bidLimit" /> ·
                 {{ $isWinning ? 'you lead at ' . $leading->amount : 'you are not leading' }}</p>
         @endif
-        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="auth()->user()->credit()['available']" /></p>
+        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
         <div class="flex flex-wrap gap-2">
             <button class="btn btn-sm" type="submit" data-listing-action>Save bid limit</button>
             @if ($bidLimit !== null)
@@ -66,6 +65,6 @@
         @csrf
         <input name="price" type="hidden" value="{{ $listing->price }}">
         <button class="btn btn-primary w-full" type="submit" data-listing-action>Buy now</button>
-        <p class="text-foreground-muted mt-2 text-xs">Available to you <x-credit :amount="auth()->user()->credit()['available']" /></p>
+        <p class="text-foreground-muted mt-2 text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
     </form>
 @endif

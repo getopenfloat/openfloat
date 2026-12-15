@@ -22,6 +22,8 @@ class User extends Authenticatable
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps = false;
 
+    private ?array $creditCache = null;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -143,6 +145,9 @@ class User extends Authenticatable
 
     public function credit(): array
     {
+        if ($this->creditCache !== null) {
+            return $this->creditCache;
+        }
         $balance = (float) $this->creditMovements()->sum('amount');
         $holds = DB::table('credit_reservation as r')
             ->join('listing as l', 'l.id', '=', 'r.listing_id')
@@ -152,13 +157,19 @@ class User extends Authenticatable
             ->get(['r.listing_id', 's.observed_name as name', 'r.amount']);
         $reserved = (float) $holds->sum('amount');
 
-        return [
+        return $this->creditCache = [
             'total' => Format::credit($balance),
             'available' => Format::credit($balance - $reserved),
             'reserved' => Format::credit($reserved),
             'available_share' => $balance > 0 ? round(($balance - $reserved) / $balance * 100, 1) : 100,
             'holds' => $holds,
         ];
+    }
+
+    // The live feed keeps one user for a whole minute, so it reloads the credit before each card it sends.
+    public function forgetCredit(): void
+    {
+        $this->creditCache = null;
     }
 
     public function creditMovements(): HasMany

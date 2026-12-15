@@ -1,22 +1,7 @@
 @use('App\Enums\NotificationKind')
 
+{{-- $events, $unreadCount and $snoozedUntil come from a view composer in AppServiceProvider. --}}
 @php
-    $visibleEvents = auth()
-        ->user()
-        ->events()
-        // Withdrawing an auction stops it and then deletes it; only show the "deleted" one.
-        ->where(
-            fn($query) => $query
-                ->where('event.kind', '!=', NotificationKind::Stopped)
-                ->orWhereHas('listing', fn($listing) => $listing->whereNull('deleted_at')),
-        );
-    $events = (clone $visibleEvents)
-        ->with(['listing.snapshot', 'listing.purchase.buyer', 'purchase.buyer', 'purchase.listing.snapshot'])
-        ->orderByDesc('event.id')
-        ->limit(8)
-        ->get();
-    $unreadCount = (clone $visibleEvents)->wherePivotNull('read_at')->count();
-    $snoozedUntil = auth()->user()->notificationSettings()->first()?->snoozed_until;
     $snoozed = $snoozedUntil?->isFuture() ?? false;
     // "Until I turn them back on" is stored as a date far in the future.
     $turnedOff = $snoozed && $snoozedUntil->isAfter(now()->addYear());

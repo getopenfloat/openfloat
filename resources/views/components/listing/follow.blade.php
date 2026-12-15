@@ -2,7 +2,8 @@
 
 @php
     $canFollow = $listing->isAuction() && $listing->isOpen() && $listing->deadline->isFuture();
-    $following = $canFollow && (auth()->user()?->follows($listing) ?? false);
+    // $following comes from a view composer in AppServiceProvider.
+    $following = $canFollow && $following;
 @endphp
 
 @if ($canFollow)

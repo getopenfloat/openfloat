@@ -167,6 +167,7 @@ class InspectUserController extends Controller
         $averageRating = SellerRating::query()
             ->whereRelation('purchase.listing.seller', 'user_account.id', $user->id)
             ->avg('score');
+        $user->loadCount(['listings', 'listings as active_listings_count' => fn ($query) => $query->where('state', 'active')]);
 
         return view('admin.inspect-user', compact('user', 'instances', 'listParams', 'params', 'editing', 'averageRating'));
     }

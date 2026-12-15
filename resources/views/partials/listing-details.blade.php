@@ -19,7 +19,7 @@
 
                 @if ($listing->isOpen())
                     <x-listing.price :listing="$listing" detailed />
-                    <x-listing.actions :listing="$listing" />
+                    <x-listing.actions :listing="$listing" :available-credit="$availableCredit" :bid-limit="$bidLimit" />
                 @else
                     <x-listing.status :listing="$listing" detailed role="status" />
                 @endif

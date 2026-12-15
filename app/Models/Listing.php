@@ -33,6 +33,7 @@ class Listing extends Model
         'leadingBid',
         'purchase.buyer',
         ...self::ITEM_RELATIONS,
+        'snapshot.instance.variant.item.category.parent.parent',
         'snapshot.instance.variant.item.collection',
         'snapshot.instance.variant.item.enclosedSticker.rarity',
         'snapshot.instance.variant.item.contents.item.rarity',

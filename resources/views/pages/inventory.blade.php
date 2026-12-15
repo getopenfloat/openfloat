@@ -12,9 +12,6 @@
         <x-alert type="error" class="mb-6">{{ $message }}</x-alert>
     @enderror
 
-    @php
-        $steam = auth()->user()->steamConnection;
-    @endphp
     <section class="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
             <h2 class="font-semibold">Steam</h2>

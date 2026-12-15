@@ -1,7 +1,6 @@
 @use('Illuminate\Support\Str')
 
 @php
-    $sales = $listing->recentSales();
     $points = $sales
         ->reverse()
         ->map(fn($sale) => ['t' => $sale->created_at->toIso8601String(), 'price' => (float) $sale->amount])
