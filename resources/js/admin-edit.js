@@ -12,6 +12,7 @@ function withInventoryPage(href) {
 function initializeEditForm(form) {
     if (!form) return;
 
+    // A submit button with formaction (such as a separate action) overrides form.action, so fix both
     form.addEventListener('submit', ({ submitter }) => {
         form.action = withInventoryPage(form.action);
         if (submitter?.hasAttribute('formaction')) {

@@ -19,6 +19,7 @@ if (draftForm) {
         hourCycle: 'h23',
     });
     const pad = (number) => String(number).padStart(2, '0');
+    // datetime-local inputs want local "YYYY-MM-DDTHH:MM", toISOString would give UTC
     const localInputValue = (date) =>
         `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 

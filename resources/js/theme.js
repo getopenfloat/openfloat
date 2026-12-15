@@ -6,6 +6,6 @@ themeToggle.forEach((button) =>
         page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
         try {
             localStorage.setItem('openfloat-theme', page.dataset.theme);
-        } catch {}
+        } catch {} // Storage can be blocked (private mode), the toggle still works for this page
     }),
 );

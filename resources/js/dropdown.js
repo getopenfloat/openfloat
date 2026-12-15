@@ -22,6 +22,7 @@ function setActiveDropdown(dropdown) {
 document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
     const trigger = dropdown.querySelector('[data-dropdown-trigger]');
 
+    // Hover only for real mice, a touch tap also fires pointerenter and would fight the click
     dropdown.addEventListener('pointerenter', (event) => {
         if (event.pointerType === 'mouse') setActiveDropdown(dropdown);
     });

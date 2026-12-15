@@ -29,11 +29,6 @@
                         href="{{ route('market', ['category' => $category->code]) }}">{{ $category->name }}</a>
                 @endforeach
             </div>
-            {{-- <div class="mt-5 flex flex-wrap gap-3">
-                <a class="btn btn-primary" href="{{ route('market') }}">Browse market</a>
-                <a class="btn" href="{{ route('skin-guide') }}">How skins
-                    work</a>
-            </div> --}}
         </div>
         <div class="flex flex-col items-center px-6 py-10">
             @if ($featuredListing)

@@ -107,6 +107,8 @@ class ListingController extends Controller
             ->withSuccess('Listing withdrawn. The item is still in your inventory.');
     }
 
+    // The user's own active listings. Ids are looked up through this instead of route model binding,
+    // so someone else's listing is a 404 and does not reveal that it exists.
     private function ownedActiveListings(Request $request): HasManyThrough
     {
         Gate::authorize('activeAccount', User::class);
