@@ -602,6 +602,8 @@ paths:
                 302Error:
                   description: 'Unknown variant. Redirect back with errors.'
                   value: '/me/inventory/new'
+        '403':
+          description: 'Forbidden. The account is not active.'
   /me/inventory/new:
     get:
       operationId: R302
@@ -622,6 +624,8 @@ paths:
           description: 'Ok. Show the matching catalogue items.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '403':
+          description: 'Forbidden. The account is not active.'
 
   /me/inventory/steam:
     get:
@@ -694,6 +698,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing editor.'
+        '403':
+          description: 'Forbidden. The account is not active.'
     post:
       operationId: R305
       summary: 'R305: Create listing draft action'
@@ -720,6 +726,8 @@ paths:
                 302Error:
                   description: 'Invalid data, or the item became unavailable. Redirect back with errors.'
                   value: '/me/inventory/{instance}/listing-draft'
+        '403':
+          description: 'Forbidden. The account is not active.'
   /me/listing-drafts/{listing}/edit:
     get:
       operationId: R306
@@ -732,6 +740,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the draft editor.'
+        '403':
+          description: 'Forbidden. The account is not active.'
   /me/listing-drafts/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
@@ -771,6 +781,8 @@ paths:
                 302Error:
                   description: 'Invalid data, or the item is no longer available. Redirect back with errors.'
                   value: '/me/listing-drafts/{id}/edit'
+        '403':
+          description: 'Forbidden. The account is not active.'
     delete:
       operationId: R308
       summary: 'R308: Delete listing draft action'
@@ -836,6 +848,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing editor.'
+        '403':
+          description: 'Forbidden. The account is not active.'
   /me/listings/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
@@ -879,6 +893,8 @@ paths:
                 302Error:
                   description: 'Invalid data, or the listing received a bid or purchase. Redirect back with errors.'
                   value: '/me/listings/{id}/edit'
+        '403':
+          description: 'Forbidden. The account is not active.'
     delete:
       operationId: R312
       summary: 'R312: Withdraw listing action'
@@ -939,6 +955,8 @@ paths:
                 302Error:
                   description: 'Bid rejected, for example too low, not enough credit or auction ended.'
                   value: '/listings/{id}'
+        '403':
+          description: "Forbidden. The account is not active, or the listing is the user's own (BR.103)."
   /listings/{listing}/automatic-bid:
     patch:
       operationId: R324
@@ -1021,6 +1039,8 @@ paths:
                 302Error:
                   description: 'Purchase rejected, for example not enough credit, price changed or already sold.'
                   value: '/listings/{id}'
+        '403':
+          description: "Forbidden. The account is not active, or the listing is the user's own (BR.103)."
   /me/trades/{side}:
     get:
       operationId: R315
@@ -1055,6 +1075,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the rating form.'
+        '403':
+          description: 'Forbidden. The account is not active.'
     post:
       operationId: R317
       summary: 'R317: Rate seller action'
@@ -1090,6 +1112,8 @@ paths:
                 302Error:
                   description: 'Invalid score. Redirect back with errors.'
                   value: '/me/trades/purchases/{id}/rating'
+        '403':
+          description: 'Forbidden. The account is not active.'
   /me/watchlist:
     get:
       operationId: R318
@@ -1126,7 +1150,7 @@ paths:
     post:
       operationId: R326
       summary: 'R326: Create price alert action'
-      description: 'Save a price alert for an item. The user is notified when a matching listing is published or its price drops to max_price or less. Empty filters match any value. At most 25 alerts per user. Access: USR (active account).'
+      description: 'Save a price alert for an item. The user is notified when a matching listing is published or its price drops to max_price or less. Empty filters match any value. At most 25 alerts per user. Access: USR.'
       tags:
         - 'M03: Trading'
       requestBody:
@@ -1188,7 +1212,7 @@ paths:
     get:
       operationId: R325
       summary: 'R325: New price alert form'
-      description: 'Without item, search the catalogue by name to choose the item. With item, show the alert form for it. Access: USR (active account).'
+      description: 'Without item, search the catalogue by name to choose the item. With item, show the alert form for it. Access: USR.'
       tags:
         - 'M03: Trading'
       parameters:
@@ -1338,6 +1362,8 @@ paths:
           description: 'Ok. Show the profile editor.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '403':
+          description: 'Forbidden. The account is not active.'
     patch:
       operationId: R403
       summary: 'R403: Edit profile action'
@@ -1380,6 +1406,8 @@ paths:
                 302Guest:
                   description: 'Not signed in. Redirect to the login form.'
                   value: '/login'
+        '403':
+          description: 'Forbidden. The account is not active.'
     delete:
       operationId: R406
       summary: 'R406: Delete account action'
