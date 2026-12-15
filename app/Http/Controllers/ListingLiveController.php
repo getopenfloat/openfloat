@@ -74,6 +74,7 @@ class ListingLiveController extends Controller
     private function sendCards(array $ids, bool $linked): void
     {
         auth()->user()?->forgetFollows();
+        auth()->user()?->forgetCredit();
 
         $listings = Listing::query()
             ->whereKey($ids)
@@ -88,7 +89,8 @@ class ListingLiveController extends Controller
         $cards = [];
         foreach ($ids as $id) {
             $listing = $listings->get($id);
-            $cards[$id] = $listing ? view($view, compact('listing', 'linked'))->render() : null;
+            $details = $listing && ! $linked ? ListingController::detailsData($listing) : [];
+            $cards[$id] = $listing ? view($view, [...compact('listing', 'linked'), ...$details])->render() : null;
         }
         echo 'data: '.json_encode($cards, JSON_FORCE_OBJECT)."\n\n";
         $this->flush();

@@ -1,6 +1,6 @@
 @php
     $seller = $listing->seller;
-    $rating = $seller->sellerRating();
+    $rating = $sellerRating;
 @endphp
 
 <div class="border-border flex items-start justify-between gap-4 border-t pt-4">

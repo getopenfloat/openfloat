@@ -3,7 +3,6 @@
 @php
     $item = $listing->snapshot->instance->variant->item;
     $collection = $item->collection;
-    $sameCollection = $collection?->items()->whereKeyNot($item->id)->with('rarity')->orderBy('name')->get();
 @endphp
 
 <div class="grid items-start gap-5 lg:grid-cols-2">

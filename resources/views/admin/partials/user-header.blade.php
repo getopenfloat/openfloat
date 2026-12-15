@@ -9,10 +9,10 @@
                 <x-admin.state-pill :state="$user->state" />
                 <span class="text-foreground/70 text-sm">User since: {{ $user->created_at->format('F Y') }}</span>
                 <span class="text-foreground-muted text-sm">·</span>
-                <span class="text-foreground/70 text-sm">Listings: {{ $user->listings()->count() }}</span>
+                <span class="text-foreground/70 text-sm">Listings: {{ $user->listings_count }}</span>
                 <span class="text-foreground-muted text-sm">·</span>
                 <span class="text-foreground/70 text-sm">Active Listings:
-                    {{ $user->listings()->where('state', 'active')->count() }}</span>
+                    {{ $user->active_listings_count }}</span>
                 <span class="text-foreground-muted text-sm">·</span>
                 <span class="text-foreground/70 text-sm">
                     <x-icons.star class="inline-block size-4 -translate-y-0.5" />

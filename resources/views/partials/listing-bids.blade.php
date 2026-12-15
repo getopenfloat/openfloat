@@ -1,6 +1,6 @@
 <x-panel title="Bid history ({{ $listing->bids_count }})">
     <ol class="divide-border divide-y text-sm">
-        @forelse ($listing->topBids() as $bid)
+        @forelse ($topBids as $bid)
             <li class="flex items-center justify-between gap-4 py-2">
                 <span class="flex min-w-0 flex-col">
                     <a class="truncate font-medium hover:underline"

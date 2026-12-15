@@ -53,7 +53,25 @@ class ListingController extends Controller
 
         $listing->load(Listing::DETAIL_RELATIONS)->loadCount(['bids', 'followers']);
 
-        return view('pages.listing', compact('listing'));
+        return view('pages.listing', ['listing' => $listing, ...self::detailsData($listing)]);
+    }
+
+    public static function detailsData(Listing $listing): array
+    {
+        $user = auth()->user();
+        $item = $listing->snapshot->instance->variant->item;
+        // Credit and bid limit are only shown in the trade forms.
+        $canTrade = $user && $listing->isOpen() && ! $listing->isOwnedBy($user->id);
+
+        return [
+            'sales' => $listing->recentSales(),
+            'similar' => $listing->similar(),
+            'sellerRating' => $listing->seller->sellerRating(),
+            'topBids' => $listing->isAuction() ? $listing->topBids() : collect(),
+            'sameCollection' => $item->collection?->items()->whereKeyNot($item->id)->with('rarity')->orderBy('name')->get(),
+            'availableCredit' => $canTrade ? $user->credit()['available'] : null,
+            'bidLimit' => $canTrade && $listing->isAuction() ? $listing->automaticBidLimit($user->id) : null,
+        ];
     }
 
     public function edit(Request $request, int $listing): View

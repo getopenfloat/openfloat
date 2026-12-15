@@ -32,7 +32,8 @@ class InventoryController extends Controller
 
         // "Bought from X" on items bought here.
         ItemInstance::loadAcquiredPurchases($instances->items());
+        $steam = $request->user()->steamConnection;
 
-        return view('pages.inventory', compact('instances', 'search'));
+        return view('pages.inventory', compact('instances', 'search', 'steam'));
     }
 }
