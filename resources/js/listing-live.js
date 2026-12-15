@@ -8,7 +8,7 @@ export function initializeLiveListings() {
     // Should only exist one data-live-listings but for resilience
     document.querySelectorAll('[data-live-listings]').forEach((container) => {
         let source;
-        const empty = container.querySelector('[data-live-empty]');
+        const focusable = 'a[href], button, input, select, textarea';
 
         function stop() {
             source?.close();
@@ -32,9 +32,8 @@ export function initializeLiveListings() {
             source = new EventSource(url);
             source.onmessage = ({ data }) => {
                 for (const [id, html] of Object.entries(JSON.parse(data))) {
-                    const card = container.querySelector(
-                        `[data-live-card][data-listing-id="${id}"]`,
-                    );
+                    const cardSelector = `[data-live-card][data-listing-id="${id}"]`;
+                    const card = container.querySelector(cardSelector);
                     if (!card) continue;
                     // Was the listing removed?
                     if (html === null) card.remove();
@@ -55,13 +54,14 @@ export function initializeLiveListings() {
                                     typed.set(input.id, input.value);
                             },
                         );
-                        const focusedId = card.contains(document.activeElement)
-                            ? document.activeElement.id
+                        const focused = card.contains(document.activeElement)
+                            ? document.activeElement
                             : null;
+                        const focusedIndex = [
+                            ...card.querySelectorAll(focusable),
+                        ].indexOf(focused);
                         card.outerHTML = html;
-                        const fresh = container.querySelector(
-                            `[data-live-card][data-listing-id="${id}"]`,
-                        );
+                        const fresh = container.querySelector(cardSelector);
                         typed.forEach((value, inputId) => {
                             const replacement = fresh?.querySelector(
                                 `#${inputId}`,
@@ -78,10 +78,15 @@ export function initializeLiveListings() {
                                 error.cloneNode(true),
                             );
                         });
-                        if (focusedId)
-                            fresh
-                                ?.querySelector(`#${focusedId}`)
-                                ?.focus({ preventScroll: true });
+                        if (focused) {
+                            const target =
+                                (focused.id &&
+                                    fresh?.querySelector(`#${focused.id}`)) ||
+                                fresh?.querySelectorAll(focusable)[
+                                    focusedIndex
+                                ];
+                            target?.focus({ preventScroll: true });
+                        }
                     }
                 }
                 initializeRemotePopovers();
@@ -90,6 +95,8 @@ export function initializeLiveListings() {
                 updateLocalTimes();
                 const remaining =
                     container.querySelectorAll('[data-live-card]').length;
+                // Looked up each time, the market filters replace the empty message along with the cards
+                const empty = container.querySelector('[data-live-empty]');
                 if (empty) empty.hidden = remaining > 0;
                 if (remaining === 0) stop();
             };
