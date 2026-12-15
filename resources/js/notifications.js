@@ -59,6 +59,7 @@ if (dropdown) {
         };
     }
 
+    // Opening the dropdown marks everything as read. keepalive lets the request finish if the user navigates away.
     async function markRead() {
         if (!trigger.hasAttribute('data-has-unread')) return;
         const openedVersion = version;

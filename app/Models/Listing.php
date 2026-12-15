@@ -40,6 +40,7 @@ class Listing extends Model
         'snapshot.instance.variant.item.containers.rarity',
     ];
 
+    // Auctions past their deadline still read 'active' until the scheduler closes them, so the deadline is checked here too.
     public static function activeForMarket(): Builder
     {
         return static::query()

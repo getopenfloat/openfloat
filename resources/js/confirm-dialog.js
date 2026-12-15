@@ -23,6 +23,8 @@ export async function confirmAction(message, confirmLabel = 'Confirm') {
     return dialog.returnValue === 'accepted';
 }
 
+// Pressing Enter in a field submits with the form's first submit button, which can be the confirm
+// button inside a closed dialog. Block that, so the confirmation cannot be skipped.
 document.addEventListener('submit', (event) => {
     const dialog = event.submitter?.closest('dialog');
     if (dialog && !dialog.open) event.preventDefault();

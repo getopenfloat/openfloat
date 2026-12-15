@@ -1,6 +1,7 @@
 import { confirmAction } from './confirm-dialog';
 
 document.querySelectorAll('[data-unsaved-form]').forEach((form) => {
+    // Textareas submit \r\n line endings, so compare with \n only
     const normalize = (value) => String(value ?? '').replace(/\r\n/g, '\n');
 
     form.querySelectorAll('[data-confirm-discard]').forEach((link) => {

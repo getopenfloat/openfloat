@@ -149,6 +149,7 @@ class ListingDraftController extends Controller
         $instance->load(['variant.item.rarity', 'variant.item.category.parent']);
         $snapshot = $draft?->snapshot ?? $instance->currentSnapshot;
         $snapshot->load('attachments.variant.item.category');
+        // Exterior comes from the float, so it is computed in SQL. IS NOT DISTINCT FROM also matches items with no float.
         $referencePrice = Listing::activeForMarket()->where('kind', ListingKind::FixedPrice)
             ->whereHas('snapshot.instance', fn ($query) => $query->where('variant_id', $instance->variant_id)
                 ->whereRaw('get_exterior_from_float(float_value) IS NOT DISTINCT FROM ?', [$instance->exterior()?->value]))
