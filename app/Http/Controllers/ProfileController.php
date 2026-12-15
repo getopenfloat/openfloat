@@ -73,7 +73,8 @@ class ProfileController extends Controller
             // Own error bag, so a wrong password here doesn't also show up in the "Change password" form.
             $request->validateWithBag('deleteAccount', [
                 'current_password' => ['required', 'string', 'current_password'],
-            ]);
+                'confirm' => ['accepted'],
+            ], ['confirm.accepted' => 'Tick the box to confirm you want to delete your account.']);
         } catch (ValidationException $e) {
             throw $e->redirectTo(route('profile.edit').'#delete-account');
         }

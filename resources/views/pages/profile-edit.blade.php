@@ -101,16 +101,20 @@
                     <x-form-field id="delete_current_password" name="current_password" label="Current password"
                         type="password" autocomplete="current-password" :errors="$errors->deleteAccount" required />
 
+                    <div class="flex flex-col gap-2">
+                        <label class="flex items-start gap-2 text-sm">
+                            <input class="mt-0.5" type="checkbox" name="confirm" value="1" required>
+                            I understand that I will be signed out, cannot sign in again and that this cannot be undone.
+                        </label>
+                        @error('confirm', 'deleteAccount')
+                            <x-alert type="error" class="p-2 text-sm">{{ $message }}</x-alert>
+                        @enderror
+                    </div>
+
                     <div>
-                        <button class="btn btn-destructive" type="button" data-open-dialog="delete-account-dialog"
-                            data-validate-field="current_password">Delete account</button>
+                        <button class="btn btn-destructive" type="submit">Delete account</button>
                     </div>
                 </div>
-
-                <x-confirm-dialog id="delete-account-dialog" title="Delete your account?" confirm="Delete my account"
-                    :action="route('profile.destroy')">
-                    You'll be signed out and won't be able to sign in again. This can't be undone.
-                </x-confirm-dialog>
             </form>
         </x-panel>
     </div>
