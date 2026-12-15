@@ -3,7 +3,7 @@
 
 <div {{ $attributes->class('card flex flex-col items-center px-6 py-10 text-center') }}>
     @if ($image)
-        <img class="mb-4 w-32" src="{{ asset('images/mascot/' . $image . '.webp') }}" width="512" height="512"
+        <img class="mb-4 w-32" src="{{ asset('images/mascot/' . $image . '.webp') }}" width="256" height="256"
             alt="" loading="lazy">
     @endif
     <h2 class="text-lg font-semibold">{{ $title }}</h2>

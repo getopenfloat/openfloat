@@ -6,7 +6,7 @@
 
 @section('image')
     <img class="mb-6 w-full max-w-xl dark:hidden" src="{{ asset('images/404/light.webp') }}" alt="404" width="1152"
-        height="768">
+        height="768" loading="lazy">
     <img class="mb-6 hidden w-full max-w-xl dark:block" src="{{ asset('images/404/dark.webp') }}" alt="404" width="1152"
-        height="768">
+        height="768" loading="lazy">
 @endsection
