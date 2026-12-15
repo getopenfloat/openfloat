@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ItemInstance;
 use App\Support\Format;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,6 +26,9 @@ class InventoryController extends Controller
             ->paginate(24)->withQueryString();
 
         abort_if($instances->currentPage() > $instances->lastPage(), 404);
+
+        // "Bought from X" on items bought here.
+        ItemInstance::loadAcquiredPurchases($instances->items());
 
         return view('pages.inventory', compact('instances', 'search'));
     }

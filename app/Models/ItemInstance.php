@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Enums\Exterior;
 use App\Enums\ItemOrigin;
 use App\Enums\ListingState;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Facades\DB;
 
 class ItemInstance extends Model
 {
@@ -50,6 +52,44 @@ class ItemInstance extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ItemVariant::class, 'variant_id');
+    }
+
+    /**
+     * Sets acquiredPurchase on each item: the purchase that gave its owner the item,
+     * or null if they didn't buy it here (get_item_purchases in schema.sql).
+     * One query for the whole page instead of one per item.
+     */
+    public static function loadAcquiredPurchases(iterable $instances): void
+    {
+        $instances = collect($instances);
+        if ($instances->isEmpty()) {
+            return;
+        }
+
+        $rows = DB::select(
+            'SELECT instance_id, purchase_id FROM get_item_purchases(?::bigint[])',
+            ['{'.$instances->pluck('id')->implode(',').'}']
+        );
+        $purchaseIds = array_column($rows, 'purchase_id', 'instance_id');
+        $purchases = Purchase::with('listing.seller')->findMany($purchaseIds)->keyBy('id');
+
+        foreach ($instances as $instance) {
+            $id = $purchaseIds[$instance->id] ?? null;
+            $instance->setRelation('acquiredPurchase', $id ? $purchases[$id] : null);
+        }
+    }
+
+    /**
+     * Every sale of this item on OpenFloat, newest first, matched by variant, float
+     * and pattern across every owner's copy (get_item_trades in schema.sql).
+     */
+    public function trades(): Collection
+    {
+        $ids = array_column(DB::select('SELECT purchase_id FROM get_item_trades(?)', [$this->id]), 'purchase_id');
+
+        $purchases = Purchase::with(['buyer', 'listing.seller'])->findMany($ids)->keyBy('id');
+
+        return new Collection(array_map(fn ($id) => $purchases[$id], $ids));
     }
 
     public function snapshots(): HasMany

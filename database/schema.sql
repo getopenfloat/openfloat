@@ -250,6 +250,46 @@ CREATE FUNCTION get_category_ancestors (target bigint)
   SELECT id, code, name, depth FROM ancestors
 $$;
 
+-- A purchase gives the buyer a copy of the item with the same variant, float and pattern, so
+-- those three find the same item in every owner's inventory. Items without a float (stickers,
+-- cases...) are all alike, so for them only that one copy counts.
+CREATE FUNCTION same_item (a item_instance, b item_instance) RETURNS boolean
+  LANGUAGE sql IMMUTABLE
+  AS $$
+  SELECT a.id = b.id OR (a.float_value IS NOT NULL AND a.variant_id = b.variant_id
+    AND a.float_value = b.float_value AND a.pattern_seed IS NOT DISTINCT FROM b.pattern_seed)
+$$;
+
+-- Every sale of one item on OpenFloat, newest first.
+CREATE FUNCTION get_item_trades (target bigint)
+  RETURNS TABLE (purchase_id bigint)
+  LANGUAGE sql STABLE
+  AS $$
+  SELECT p.id
+  FROM item_instance t
+    JOIN item_instance i ON same_item (t, i)
+    JOIN item_snapshot s ON s.instance_id = i.id
+    JOIN listing l ON l.snapshot_id = s.id
+    JOIN purchase p ON p.listing_id = l.id
+  WHERE t.id = target
+  ORDER BY p.created_at DESC, p.id DESC
+$$;
+
+-- For each of these items, the latest purchase that gave its owner the item (if any).
+CREATE FUNCTION get_item_purchases (targets bigint[])
+  RETURNS TABLE (instance_id bigint, purchase_id bigint)
+  LANGUAGE sql STABLE
+  AS $$
+  SELECT DISTINCT ON (t.id) t.id, p.id
+  FROM item_instance t
+    JOIN item_instance i ON same_item (t, i)
+    JOIN item_snapshot s ON s.instance_id = i.id
+    JOIN listing l ON l.snapshot_id = s.id
+    JOIN purchase p ON p.listing_id = l.id AND p.buyer_id = t.user_id
+  WHERE t.id = ANY (targets)
+  ORDER BY t.id, p.created_at DESC, p.id DESC
+$$;
+
 -- Is the account active? Also locks it so it can't get blocked/closed mid-trade.
 CREATE FUNCTION require_active_account (actor bigint) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN

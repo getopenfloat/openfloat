@@ -83,6 +83,13 @@
                 @endphp
                 <x-item-row :variant="$instance->variant" :name="$snapshot?->observed_name ?? $instance->variant->item->name" :href="$url">
                     <p class="truncate">{{ implode(' · ', $details) }}</p>
+                    @if ($bought = $instance->acquiredPurchase)
+                        <p class="truncate">Bought from {{ $bought->listing->seller->display_name }} for
+                            {{ $bought->amount }} credits ·
+                            <a class="relative hover:underline" href="{{ route('listings.show', $bought->listing) }}">item
+                                history</a>
+                        </p>
+                    @endif
                     <x-slot:aside>
                         @if ($listing?->state === ListingState::Active)
                             @if ($listing->price !== null)
