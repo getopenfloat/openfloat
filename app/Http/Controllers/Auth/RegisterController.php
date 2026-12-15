@@ -142,6 +142,8 @@ class RegisterController extends Controller
         Auth::loginUsingId($created->id);
         $request->session()->regenerate();
 
-        return to_route('landing')->withSuccess('You have successfully registered & logged in!');
+        return redirect()
+            ->intended(route('market'))
+            ->withSuccess('You have successfully registered & logged in!');
     }
 }

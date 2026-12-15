@@ -15,12 +15,12 @@ class LoginController extends Controller
      * Show the login form.
      *
      * If the user is already authenticated, redirect them
-     * to their public profile instead of showing the form.
+     * to the market instead of showing the form.
      */
     public function showLoginForm(Request $request)
     {
         if (Auth::check()) {
-            return redirect()->route('profile.show', Auth::user());
+            return redirect()->route('market');
         }
 
         // Coming from "Sign in to bid"? Go back to that listing after signing in.
@@ -42,7 +42,7 @@ class LoginController extends Controller
     public function authenticate(Request $request): RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('profile.show', Auth::user());
+            return redirect()->route('market');
         }
 
         if (is_string($request->email)) {
@@ -60,7 +60,7 @@ class LoginController extends Controller
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
 
-            return redirect()->intended(route('profile.show', Auth::user()));
+            return redirect()->intended(route('market'));
         }
 
         // Authentication failed: return back with an error message.

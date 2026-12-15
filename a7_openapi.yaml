@@ -42,12 +42,12 @@ paths:
         '200':
           description: 'Ok. Show the login form (UI06).'
         '302':
-          description: 'Already signed in. Redirect to the user profile.'
+          description: 'Already signed in. Redirect to the market.'
           headers:
             Location:
               schema:
                 type: string
-              example: '/profile/{id}'
+              example: '/market'
     post:
       operationId: R102
       summary: 'R102: Login action'
@@ -82,8 +82,8 @@ paths:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to the intended page, or to the user profile.'
-                  value: '/profile/{id}'
+                  description: 'Successful authentication. Redirect to the intended page, or to the market.'
+                  value: '/market'
                 302Error:
                   description: 'Failed authentication. Redirect to the login form.'
                   value: '/login'
@@ -222,7 +222,7 @@ paths:
         - 'M01: Authentication'
       responses:
         '302':
-          description: Redirect to / on success or /register for an unavailable address.
+          description: Redirect to the intended page or /market on success, or to /register for an unavailable address.
         '410':
           description: Show a link warning with a way back to email verification or registration.
         '429':
