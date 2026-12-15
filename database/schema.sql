@@ -319,7 +319,8 @@ LANGUAGE sql AS $$
 $$;
 
 -- Save the event and notify everyone in the auction (only once per event).
-CREATE FUNCTION notify_auction (target bigint, event_kind notification_kind, event_ref text) RETURNS void
+-- The actor (the bidder, or the seller withdrawing) is not told about their own action.
+CREATE FUNCTION notify_auction (target bigint, event_kind notification_kind, event_ref text, actor bigint DEFAULT NULL) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE event_id bigint;
 BEGIN
@@ -351,7 +352,7 @@ BEGIN
       ELSE TRUE
       END) recipients
     JOIN user_account u ON u.id = recipients.user_id
-  WHERE u.state <> 'closed'
+  WHERE u.state <> 'closed' AND u.id IS DISTINCT FROM actor
   ON CONFLICT DO NOTHING;
 END
 $$;
@@ -740,7 +741,8 @@ CREATE FUNCTION notify_listing_change () RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.kind = 'auction' THEN
     IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
-      PERFORM notify_auction (NEW.id, 'deleted', 'deleted:' || NEW.id);
+      PERFORM notify_auction (NEW.id, 'deleted', 'deleted:' || NEW.id,
+        (SELECT seller_id FROM listing_owner WHERE listing_id = NEW.id));
     ELSIF NEW.state <> OLD.state AND NEW.state IN ('ended', 'stopped') THEN
       PERFORM notify_auction (NEW.id, NEW.state::text::notification_kind, NEW.state || ':' || NEW.id);
     END IF;
@@ -800,7 +802,7 @@ BEGIN
   SET deadline = deadline + interval '30 minutes'
   WHERE id = NEW.listing_id
     AND deadline - NEW.placed_at <= interval '15 minutes';
-  PERFORM notify_auction (NEW.listing_id, 'new_bid', 'bid:' || NEW.id);
+  PERFORM notify_auction (NEW.listing_id, 'new_bid', 'bid:' || NEW.id, NEW.bidder_id);
   RETURN NEW;
 END
 $$;
