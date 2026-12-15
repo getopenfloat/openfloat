@@ -19,6 +19,33 @@
             This listing is no longer available.</p>
     </div>
 
+    @if (auth()->user()?->isActive() && $listing->snapshot->instance->user_id !== auth()->id())
+        @php($alertItem = $listing->snapshot->instance->variant->item->load('variants'))
+        <dialog id="price-alert" aria-labelledby="price-alert-title"
+            class="card text-foreground backdrop:bg-background/75 m-auto w-[calc(100%-2rem)] max-w-md p-6 shadow-lg">
+            <form method="POST" action="{{ route('price-alerts.store') }}">
+                @csrf
+                <h2 class="text-lg font-semibold" id="price-alert-title">Price alert for this skin</h2>
+                <p class="text-foreground-muted mb-4 mt-1 text-sm">Get a notification when any
+                    <strong class="text-foreground">{{ $alertItem->name }}</strong> listing matching your filters is on
+                    sale at your price, not just this one.
+                    @if ($listing->isOpen())
+                        It's now <x-credit :amount="$listing->leadingBid?->amount ?? $listing->price" /> here.
+                    @endif
+                </p>
+                @include('partials.price-alert-form', [
+                    'item' => $alertItem,
+                    'edition' => $listing->snapshot->instance->variant->edition,
+                    'idPrefix' => 'price-alert',
+                ])
+                <div class="mt-5 flex flex-wrap justify-end gap-2">
+                    <button class="btn" type="button" data-close-dialog>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save price alert</button>
+                </div>
+            </form>
+        </dialog>
+    @endif
+
     @can('report', $listing)
         <form method="POST" action="{{ route('listings.report', $listing) }}">
             @csrf

@@ -11,4 +11,5 @@ enum NotificationKind: string
     case Stopped = 'stopped';
     case Winner = 'winner';
     case Purchase = 'purchase';
+    case PriceAlert = 'price_alert';
 }

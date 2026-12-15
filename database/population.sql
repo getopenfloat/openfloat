@@ -996,4 +996,9 @@ SELECT create_listing_draft(1, (
   WHERE i.user_id = 1 AND s.sealed_at IS NULL AND s.observed_name = 'AK-47 | Bloodsport (Minimal Wear)'),
   'auction', 'Bloodsport MW with Hot Hands', 55, clock_timestamp() + interval '7 days');
 
+-- Pedro Meireles's price alert: any AWP | Asiimov at 140 credits or less. Publishing Rodrigo Dias's
+-- Asiimov draft above (139 credits) sends him a notification.
+SELECT create_price_alert(4, (SELECT id FROM item WHERE catalogue_code = 'skin-bb633c21fc25'),
+  NULL, NULL, 140, NULL, NULL, NULL);
+
 ANALYZE;

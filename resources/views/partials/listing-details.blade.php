@@ -40,6 +40,12 @@
                     </div>
                 @endcanany
 
+                {{-- Not on your own listings: alerts never match them. The dialog is in pages/listing.blade.php. --}}
+                @if (auth()->user()?->isActive() && $instance->user_id !== auth()->id())
+                    <button class="btn" type="button" data-open-dialog="price-alert">
+                        <x-icons.bell class="size-4" />Alert me about this skin</button>
+                @endif
+
                 @include('partials.listing-seller')
             </section>
 

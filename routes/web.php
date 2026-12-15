@@ -30,12 +30,14 @@ use App\Http\Controllers\MarketController;
 use App\Http\Controllers\NewItemController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PriceAlertController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SteamConnectionController;
 use Illuminate\Support\Facades\Route;
 
 Route::patterns([
+    'alert' => '[0-9]+',
     'instance' => '[0-9]+',
     'listing' => '[0-9]+',
     'purchase' => '[0-9]+',
@@ -123,6 +125,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/trades/purchases/{purchase}/rating', [PurchaseController::class, 'rate'])->name('purchases.rate');
         Route::post('/trades/purchases/{purchase}/rating', [PurchaseController::class, 'storeRating'])->name('purchases.rating.store');
         Route::get('/watchlist', [FollowController::class, 'index'])->name('following');
+        Route::get('/price-alerts', [PriceAlertController::class, 'index'])->name('price-alerts.index');
+        Route::get('/price-alerts/new', [PriceAlertController::class, 'create'])->name('price-alerts.create');
+        Route::post('/price-alerts', [PriceAlertController::class, 'store'])->name('price-alerts.store');
+        Route::delete('/price-alerts/{alert}', [PriceAlertController::class, 'destroy'])->name('price-alerts.destroy');
 
         // M04: Account settings.
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

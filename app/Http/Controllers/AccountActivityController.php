@@ -27,6 +27,7 @@ class AccountActivityController extends Controller
             'purchases' => $this->tradesOf($user->id, 'purchases')->count(),
             'sales' => $this->tradesOf($user->id, 'sales')->count(),
             'following' => $user->followedAuctions()->count(),
+            'alerts' => $user->priceAlerts()->count(),
         ];
 
         $todo = [
