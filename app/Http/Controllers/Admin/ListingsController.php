@@ -78,7 +78,7 @@ class ListingsController extends Controller
 
     public function show(Request $request, Listing $listing): View
     {
-        $listing->load(['seller', 'leadingBid', 'snapshot.instance.variant.item', 'moderationActions' => fn ($query) => $query->with('administrator')->latest('id')]);
+        $listing->load(['seller', 'leadingBid', 'purchase.rating', 'snapshot.instance.variant.item', 'moderationActions' => fn ($query) => $query->with('administrator')->latest('id')]);
 
         return view('admin.inspect-listing', ['listing' => $listing, 'filters' => $this->listParams($request)]);
     }
@@ -106,6 +106,30 @@ class ListingsController extends Controller
 
         return to_route('admin.listings.show', ['listing' => $listing, ...$this->listParams($request)])
             ->withSuccess('Listing description redacted.');
+    }
+
+    public function redactRating(Request $request, Listing $listing): Response|RedirectResponse
+    {
+        $reason = $request->post('reason');
+        if (! is_string($reason) || trim($reason) === '') {
+            return $this->fail($request, $listing, 'redact_rating', 'Enter a moderation reason.');
+        }
+
+        $changed = DB::affectingStatement("
+            with redacted as (
+                update seller_rating set comment = null, redacted_at = clock_timestamp()
+                where purchase_id = ? and comment is not null returning purchase_id
+            )
+            insert into moderation_action (administrator_id, kind, reason, listing_id)
+            select ?, 'redact_rating', ?, ? from redacted
+        ", [$listing->purchase?->id, $request->user('admin')->id, $reason, $listing->id]);
+
+        if (! $changed) {
+            return $this->fail($request, $listing, 'redact_rating', 'This listing has no rating comment to redact.');
+        }
+
+        return to_route('admin.listings.show', ['listing' => $listing, ...$this->listParams($request)])
+            ->withSuccess('Rating comment redacted.');
     }
 
     // TRAN09. Stop a listing from being sold. This is a destructive action that cannot be undone, so it requires a reason and an audit entry.

@@ -2191,6 +2191,25 @@ paths:
               schema:
                 type: string
               example: '/admin/listings/{id}'
+  /admin/listings/{listing}/redact-rating:
+    post:
+      operationId: R521
+      summary: 'R521: Redact rating comment action'
+      description: "Remove the comment of the seller rating left on this listing's purchase, keeping its score, and record the reason (US79). Access: ADM."
+      tags:
+        - 'M05: Administration'
+      parameters:
+        - $ref: '#/components/parameters/listingId'
+      requestBody:
+        $ref: '#/components/requestBodies/ModerationReason'
+      responses:
+        '302':
+          description: 'Redirect to the listing after redacting the comment, or with an error when the reason is missing or there is no rating comment to redact.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/admin/listings/{id}'
   /admin/reports:
     get:
       operationId: R518

@@ -177,6 +177,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/listings', [AdminListingsController::class, 'index'])->name('listings');
         Route::get('/listings/{listing}', [AdminListingsController::class, 'show'])->whereNumber('listing')->name('listings.show');
         Route::post('/listings/{listing}/redact', [AdminListingsController::class, 'redact'])->whereNumber('listing')->name('listings.redact');
+        Route::post('/listings/{listing}/redact-rating', [AdminListingsController::class, 'redactRating'])->whereNumber('listing')->name('listings.redact-rating');
         Route::post('/listings/{listing}/stop', [AdminListingsController::class, 'stop'])->whereNumber('listing')->name('listings.stop');
         Route::get('/reports', [AdminReportsController::class, 'index'])->name('reports');
         Route::get('/reports/{report}', [AdminReportsController::class, 'show'])->whereNumber('report')->name('reports.show');

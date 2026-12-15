@@ -20,13 +20,23 @@
                 </x-confirm-dialog>
             </form>
         @endif
+        @if ($listing->purchase?->rating?->comment)
+            <form method="POST" action="{{ route('admin.listings.redact-rating', $params) }}">
+                @csrf
+                <button class="btn btn-sm" type="button" data-open-dialog="redact-rating">Redact rating
+                    comment</button>
+                <x-confirm-dialog id="redact-rating" title="Redact rating comment?" confirm="Redact comment"
+                    :action="route('admin.listings.redact-rating', $params)" reason>
+                    This removes the buyer's comment from the rating. The score stays.
+                </x-confirm-dialog>
+            </form>
+        @endif
     </div>
-    @error('redact')
-        <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
-    @enderror
-    @error('stop')
-        <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
-    @enderror
+    @foreach (['redact', 'redact_rating', 'stop'] as $action)
+        @error($action)
+            <x-alert type="error" class="mt-4">{{ $message }}</x-alert>
+        @enderror
+    @endforeach
     <section class="card my-6 flex items-start gap-4 p-5">
         <div class="flex flex-1 flex-col gap-6">
             <header>
@@ -80,7 +90,9 @@
                             <x-icons.star class="inline-block size-4 -translate-y-0.5" />
                             {{ $rating->score }}/5
                         </span>
-                        @if ($rating->comment)
+                        @if ($rating->redacted_at)
+                            | <span class="text-foreground-muted">Comment removed.</span>
+                        @elseif ($rating->comment)
                             | <span class="text-foreground-muted break-words">{{ $rating->comment }}</span>
                         @endif
                     </dd>
