@@ -7,7 +7,7 @@
 
     <form class="mb-8 flex max-w-xl gap-3" method="GET" action="{{ route('inventory.new') }}" role="search">
         <label class="sr-only" for="query">Item name</label>
-        <input class="input flex-1" id="query" name="query" type="search" value="{{ $query }}"
+        <input class="input flex-1" id="query" name="query" type="search" maxlength="100" value="{{ $query }}"
             placeholder="e.g. AK-47 | Redline">
         <button class="btn btn-primary" type="submit">Search</button>
     </form>
