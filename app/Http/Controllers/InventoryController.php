@@ -11,7 +11,10 @@ class InventoryController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
 
         $instances = $request->user()->inventory()
             ->when($search !== '', fn ($query) => $query->whereRelation(

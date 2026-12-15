@@ -27,7 +27,10 @@ class ListingController extends Controller
             'draft' => [ListingState::Draft],
             'ended' => [ListingState::Ended, ListingState::Stopped],
         };
-        $search = trim((string) $request->query('search', ''));
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
 
         $listings = $request->user()->listings()->whereNull('listing.deleted_at')
             ->whereIn('listing.state', $states)

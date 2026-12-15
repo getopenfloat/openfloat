@@ -36,13 +36,15 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SteamConnectionController;
 use Illuminate\Support\Facades\Route;
 
+// Ids must fit a Postgres bigint.
 Route::patterns([
-    'alert' => '[0-9]+',
-    'instance' => '[0-9]+',
-    'listing' => '[0-9]+',
-    'purchase' => '[0-9]+',
-    'user' => '[0-9]+',
-    'variant' => '[0-9]+',
+    'alert' => '[1-9][0-9]{0,17}',
+    'instance' => '[1-9][0-9]{0,17}',
+    'listing' => '[1-9][0-9]{0,17}',
+    'purchase' => '[1-9][0-9]{0,17}',
+    'report' => '[1-9][0-9]{0,17}',
+    'user' => '[1-9][0-9]{0,17}',
+    'variant' => '[1-9][0-9]{0,17}',
 ]);
 
 // M01: Authentication.
@@ -166,22 +168,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', AdminUsersController::class)->name('users');
         Route::get('/users/create', [CreateUserController::class, 'create'])->name('users.create');
         Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
-        Route::post('/users/{user}/reinvite', [CreateUserController::class, 'reinvite'])->whereNumber('user')->name('users.reinvite');
-        Route::post('/users/{user}/cancel-invitation', [InspectUserController::class, 'cancelInvitation'])->whereNumber('user')->name('users.cancel-invitation');
-        Route::get('/users/{user}', [InspectUserController::class, 'show'])->whereNumber('user')->name('users.show');
-        Route::get('/users/{user}/edit', [InspectUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
-        Route::patch('/users/{user}', [InspectUserController::class, 'update'])->whereNumber('user')->name('users.update');
-        Route::post('/users/{user}/block', [InspectUserController::class, 'block'])->whereNumber('user')->name('users.block');
-        Route::post('/users/{user}/unblock', [InspectUserController::class, 'unblock'])->whereNumber('user')->name('users.unblock');
-        Route::post('/users/{user}/close', [InspectUserController::class, 'close'])->whereNumber('user')->name('users.close');
+        Route::post('/users/{user}/reinvite', [CreateUserController::class, 'reinvite'])->name('users.reinvite');
+        Route::post('/users/{user}/cancel-invitation', [InspectUserController::class, 'cancelInvitation'])->name('users.cancel-invitation');
+        Route::get('/users/{user}', [InspectUserController::class, 'show'])->name('users.show');
+        Route::get('/users/{user}/edit', [InspectUserController::class, 'edit'])->name('users.edit');
+        Route::patch('/users/{user}', [InspectUserController::class, 'update'])->name('users.update');
+        Route::post('/users/{user}/block', [InspectUserController::class, 'block'])->name('users.block');
+        Route::post('/users/{user}/unblock', [InspectUserController::class, 'unblock'])->name('users.unblock');
+        Route::post('/users/{user}/close', [InspectUserController::class, 'close'])->name('users.close');
         Route::get('/listings', [AdminListingsController::class, 'index'])->name('listings');
-        Route::get('/listings/{listing}', [AdminListingsController::class, 'show'])->whereNumber('listing')->name('listings.show');
-        Route::post('/listings/{listing}/redact', [AdminListingsController::class, 'redact'])->whereNumber('listing')->name('listings.redact');
-        Route::post('/listings/{listing}/redact-rating', [AdminListingsController::class, 'redactRating'])->whereNumber('listing')->name('listings.redact-rating');
-        Route::post('/listings/{listing}/stop', [AdminListingsController::class, 'stop'])->whereNumber('listing')->name('listings.stop');
+        Route::get('/listings/{listing}', [AdminListingsController::class, 'show'])->name('listings.show');
+        Route::post('/listings/{listing}/redact', [AdminListingsController::class, 'redact'])->name('listings.redact');
+        Route::post('/listings/{listing}/redact-rating', [AdminListingsController::class, 'redactRating'])->name('listings.redact-rating');
+        Route::post('/listings/{listing}/stop', [AdminListingsController::class, 'stop'])->name('listings.stop');
         Route::get('/reports', [AdminReportsController::class, 'index'])->name('reports');
-        Route::get('/reports/{report}', [AdminReportsController::class, 'show'])->whereNumber('report')->name('reports.show');
-        Route::post('/reports/{report}/review', [AdminReportsController::class, 'review'])->whereNumber('report')->name('reports.review');
+        Route::get('/reports/{report}', [AdminReportsController::class, 'show'])->name('reports.show');
+        Route::post('/reports/{report}/review', [AdminReportsController::class, 'review'])->name('reports.review');
         Route::post('/logout', [AdminLogoutController::class, 'logout'])->name('logout');
     });
 });

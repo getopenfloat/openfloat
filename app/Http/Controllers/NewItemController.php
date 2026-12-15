@@ -17,7 +17,10 @@ class NewItemController extends Controller
     {
         Gate::authorize('activeAccount', User::class);
 
-        $query = trim((string) $request->query('query', ''));
+        $filters = $request->validate([
+            'query' => ['nullable', 'string', 'max:100'],
+        ]);
+        $query = trim($filters['query'] ?? '');
 
         $variants = ItemVariant::query()
             ->select('item_variant.*')
