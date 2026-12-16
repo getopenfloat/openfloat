@@ -152,9 +152,9 @@
 
                     {{-- Collection + rarity section --}}
                     <div class="filter-section grid grid-cols-2 gap-2">
-                        <div>
+                        <div class="min-w-0">
                             <label class="filter-heading" for="collection">Collection</label>
-                            <select class="input w-full" id="collection" name="collection">
+                            <select class="input select-truncate w-full" id="collection" name="collection">
                                 <option value="">Any</option>
                                 @foreach ($collections as $collection)
                                     @php($collectionCount = $facetCounts['collection'][$collection] ?? 0)
@@ -165,9 +165,9 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <label class="filter-heading" for="rarity">Rarity</label>
-                            <select class="input w-full" id="rarity" name="rarity">
+                            <select class="input select-truncate w-full" id="rarity" name="rarity">
                                 <option value="">Any</option>
                                 @foreach ($rarities as $rarity)
                                     @php($rarityCount = $facetCounts['rarity'][$rarity->name] ?? 0)

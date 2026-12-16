@@ -238,14 +238,27 @@
         background-position: right 0.75rem center;
         background-size: 1rem;
     }
+    select.select-truncate {
+        @apply truncate;
+    }
     /* Our own option list, where the browser can do it. */
     @supports (appearance: base-select) and selector(::picker(select)) {
         select.input,
         select.input::picker(select) {
             appearance: base-select;
         }
-        select.input {
+        select.input:not(.select-truncate) {
             @apply bg-none pr-3;
+        }
+        select.select-truncate {
+            overflow: clip;
+            overflow-clip-margin: content-box;
+        }
+        select.select-truncate::picker-icon {
+            @apply hidden;
+        }
+        select.select-truncate option {
+            @apply whitespace-normal;
         }
         select.input::picker-icon {
             @apply ms-auto size-4 shrink-0 self-center bg-contain bg-no-repeat transition-[rotate] duration-150 motion-reduce:transition-none;
