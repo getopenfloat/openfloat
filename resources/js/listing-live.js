@@ -8,6 +8,7 @@ export function initializeLiveListings() {
     // Should only exist one data-live-listings but for resilience
     document.querySelectorAll('[data-live-listings]').forEach((container) => {
         let source;
+        const received = new Map();
         const focusable = 'a[href], button, input, select, textarea';
 
         function stop() {
@@ -31,7 +32,11 @@ export function initializeLiveListings() {
             // Event source reconnects on its own btw
             source = new EventSource(url);
             source.onmessage = ({ data }) => {
+                let changed = false;
                 for (const [id, html] of Object.entries(JSON.parse(data))) {
+                    if (received.get(id) === html) continue;
+                    received.set(id, html);
+                    changed = true;
                     const cardSelector = `[data-live-card][data-listing-id="${id}"]`;
                     const card = container.querySelector(cardSelector);
                     if (!card) continue;
@@ -89,6 +94,7 @@ export function initializeLiveListings() {
                         }
                     }
                 }
+                if (!changed) return;
                 initializeRemotePopovers();
                 initializePriceCharts();
                 updateCountdowns();
