@@ -3,35 +3,15 @@
 namespace App\Mcp\Tools;
 
 use App\Models\Listing;
-use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\JsonSchema\Types\Type;
-use Illuminate\Support\Facades\Gate;
-use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
-use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
-use Laravel\Mcp\Server\Tool;
 
 #[Name('get_listing')]
 #[Description('Retrieve a public OpenFloat listing by ID, including item condition, attachments, seller rating and auction details.')]
-class GetListing extends Tool
+class GetListing extends PublicListingTool
 {
-    /**
-     * Handle the tool request.
-     */
-    public function handle(Request $request): Response|ResponseFactory
+    protected function details(Listing $listing): array
     {
-        $data = $request->validate([
-            'listing_id' => ['required', 'integer', 'min:1'],
-        ]);
-
-        $listing = Listing::find($data['listing_id']);
-
-        if (! $listing || Gate::denies('view', $listing)) {
-            return Response::error('Listing not found or access denied.');
-        }
-
         $listing->load([...Listing::ITEM_RELATIONS, 'seller', 'leadingBid']);
         $rating = $listing->seller->sellerRating();
         $snapshot = $listing->snapshot;
@@ -48,7 +28,7 @@ class GetListing extends Tool
                 'slot' => $attachment->slot,
             ])->values()->all();
 
-        return Response::structured([
+        return [
             'id' => $listing->id,
             'title' => $listing->title,
             'description' => $listing->description,
@@ -75,21 +55,6 @@ class GetListing extends Tool
                 'highest_bid' => $listing->leadingBid?->amount,
                 'bid_count' => $listing->bids()->count(),
             ] : null,
-        ]);
-    }
-
-    /**
-     * Get the tool's input schema.
-     *
-     * @return array<string, Type>
-     */
-    public function schema(JsonSchema $schema): array
-    {
-        return [
-            'listing_id' => $schema->integer()
-                ->description('The unique identifier of the listing')
-                ->min(1)
-                ->required(),
         ];
     }
 }

@@ -5,7 +5,7 @@ namespace App\Mcp\Tools;
 use App\Enums\Exterior;
 use App\Enums\ListingKind;
 use App\Enums\SpecialVariant;
-use App\Models\Listing;
+use App\Mcp\ListingSummary;
 use App\Services\MarketSearch;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
@@ -41,16 +41,7 @@ class SearchListings extends Tool
             'total' => $results->total(),
             'page' => $results->currentPage(),
             'next_page' => $results->hasMorePages() ? $results->currentPage() + 1 : null,
-            'listings' => $results->getCollection()->map(fn (Listing $listing) => [
-                'id' => $listing->id,
-                'name' => $listing->snapshot->observed_name,
-                'kind' => $listing->kind->value,
-                'price' => $listing->current_price,
-                'float' => $listing->snapshot->instance->float_value,
-                'exterior' => $listing->snapshot->instance->exterior()?->label(),
-                'deadline' => $listing->deadline?->toIso8601String(),
-                'url' => route('listings.show', $listing),
-            ])->all(),
+            'listings' => $results->getCollection()->map(ListingSummary::fromListing(...))->all(),
         ]);
     }
 
