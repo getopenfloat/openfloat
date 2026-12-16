@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'daisyui/components/hover3d.css';
 @import 'daisyui/components/textrotate.css';
+@import 'daisyui/components/timeline.css';
 @config '../../tailwind.config.js';
 
 @font-face {
@@ -427,5 +428,51 @@
     }
     .dot {
         @apply inline-block size-2 rounded-full;
+    }
+}
+
+.dashboard-tabs {
+    @apply gap-0 overflow-visible;
+    .tab {
+        @apply mb-0 flex items-center justify-center gap-2 px-1 text-sm max-sm:min-w-0 max-sm:flex-1 sm:px-6 sm:text-base;
+    }
+    .tab[aria-current='page'] {
+        @apply text-primary;
+    }
+}
+
+.dashboard-reports {
+    tbody tr:hover {
+        @apply bg-secondary/50;
+    }
+    table {
+        @apply table-fixed;
+    }
+    th {
+        @apply bg-secondary/40 text-foreground-muted;
+    }
+    th:nth-child(3),
+    th:last-child {
+        @apply w-28;
+    }
+    @media (width < 40rem) {
+        thead {
+            @apply sr-only;
+        }
+        tr {
+            @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 px-4 py-4;
+        }
+        td {
+            @apply p-0;
+        }
+        td:nth-child(2) {
+            @apply col-span-2 row-start-2;
+        }
+        td:last-child {
+            @apply col-start-3 row-span-2 row-start-1;
+        }
+        td[colspan] {
+            @apply col-span-full;
+        }
     }
 }

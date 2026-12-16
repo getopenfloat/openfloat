@@ -1,34 +1,6 @@
-import {
-    CategoryScale,
-    Chart,
-    Filler,
-    LineController,
-    LineElement,
-    LinearScale,
-    PointElement,
-    Tooltip,
-} from 'chart.js';
-
-Chart.register(
-    CategoryScale,
-    Filler,
-    LineController,
-    LineElement,
-    LinearScale,
-    PointElement,
-    Tooltip,
-);
+import { Chart, colour } from './chart';
 
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
-
-function colour(name) {
-    const probe = document.createElement('span');
-    probe.style.color = `var(${name})`;
-    document.body.append(probe);
-    const value = getComputedStyle(probe).color;
-    probe.remove();
-    return value;
-}
 
 function draw(canvas) {
     Chart.getChart(canvas)?.destroy();
