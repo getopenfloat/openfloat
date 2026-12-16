@@ -179,7 +179,8 @@ class User extends Authenticatable
 
     public function followedAuctions(): BelongsToMany
     {
-        return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class);
+        return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class)
+            ->whereNull('listing.deleted_at');
     }
 
     // Live auctions I own, follow or bid on that end in the next 24 hours (US34).
@@ -188,6 +189,7 @@ class User extends Authenticatable
         return Listing::query()
             ->where('kind', ListingKind::Auction)
             ->where('listing.state', ListingState::Active)
+            ->whereNull('listing.deleted_at')
             ->whereBetween('deadline', [now(), now()->addDay()])
             ->where(fn (Builder $query) => $query
                 ->whereRelation('seller', 'user_account.id', $this->id)
