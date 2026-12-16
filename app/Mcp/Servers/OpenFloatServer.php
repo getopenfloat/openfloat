@@ -3,6 +3,7 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\GetListing;
+use App\Mcp\Tools\SearchListings;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -15,6 +16,7 @@ class OpenFloatServer extends Server
 {
     protected array $tools = [
         GetListing::class,
+        SearchListings::class,
     ];
 
     protected array $resources = [
