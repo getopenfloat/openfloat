@@ -12,6 +12,7 @@
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^12.0",
+        "laravel/mcp": "^1.4",
         "laravel/tinker": "^2.10.1",
         "socialiteproviders/steam": "^4.6",
         "vlydev/cs2-masked-inspect": "^1.1"
