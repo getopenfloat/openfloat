@@ -3,58 +3,50 @@
 @section('title', 'Administration - OpenFloat')
 
 @section('content')
-    {{-- statistics cards --}}
+    <div class="-mx-2 sm:mx-0">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-semibold sm:text-3xl">Welcome Back, <span
+                    class="text-primary">{{ Auth::user()->name }}</span>!</h1>
+        </div>
 
-    <h1 class="text-2xl font-semibold">Welcome Back, <span class="text-primary">{{ Auth::user()->name }}</span>!</h1>
-    <section class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4" aria-label="Marketplace statistics">
-        <x-admin.card label="Total users" :value="$totalUsers" :trend="$userCountTrend" />
-        <x-admin.card label="Total user balance" :value="$totalBalance" compact credit />
-        <x-admin.card label="Active listings" :value="$activeListings" />
-        <x-admin.card label="Pending reports" :value="$pendingReportsCount" />
-    </section>
+        <section class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Marketplace statistics">
+            <x-admin.card label="Total users" :value="$totalUsers" :trend="$userCountTrend" icon="user" />
+            <x-admin.card label="User balance" :value="$totalBalance" compact icon="credit" hint="Credits held" />
+            <x-admin.card label="Active listings" :value="$activeListings" icon="box" hint="On market now" />
+            <x-admin.card label="Pending reports" :value="$pendingReportsCount" icon="document" :highlight="$pendingReportsCount > 0" :hint="$pendingReports->isNotEmpty()
+                ? 'Oldest · ' . $pendingReports->first()->created_at->diffForHumans()
+                : 'All caught up'" />
+        </section>
 
-    <div class="mt-8 grid items-start gap-6 lg:grid-cols-2">
-        <x-admin.table-compact title="Pending Reports" :columns="['Listing', 'Reason', 'Reported']" empty="No reports are awaiting review.">
-            <x-slot:icon>
-                <x-icons.document class="size-5" />
-            </x-slot:icon>
-            <x-slot:action>
-                <a class="btn btn-ghost btn-sm" href="{{ route('admin.reports') }}">See all</a>
-            </x-slot:action>
+        <div class="my-5 flex flex-wrap items-center justify-between gap-4 sm:flex-nowrap">
+            <x-tabs label="Dashboard" class="dashboard-tabs w-full sm:flex-1" :tabs="[
+                ['Analytics', route('admin.home', ['days' => $days]), !$actions],
+                [
+                    'Action centre',
+                    route('admin.home', ['tab' => 'actions', 'days' => $days]),
+                    $actions,
+                    $pendingReportsCount,
+                ],
+            ]" />
+            @unless ($actions)
+                <form method="GET" action="{{ route('admin.home') }}"
+                    class="flex w-full items-center justify-between gap-2 sm:w-auto">
+                    <label class="text-foreground-muted text-sm sm:sr-only" for="dashboard-period">Date range</label>
+                    <select class="input" id="dashboard-period" name="days">
+                        @foreach ($periods as $period)
+                            <option value="{{ $period }}" @selected($days === $period)>Last {{ $period }} days
+                            </option>
+                        @endforeach
+                    </select>
+                    <noscript><button class="btn btn-sm" type="submit">Apply</button></noscript>
+                </form>
+            @endunless
+        </div>
 
-            @foreach ($pendingReports as $report)
-                <x-admin.table-compact.row>
-                    <x-admin.table-compact.cell
-                        class="font-medium">{{ $report->listing->title ?? '-' }}</x-admin.table-compact.cell>
-                    <x-admin.table-compact.cell>
-                        <span class="block max-w-56 truncate">{{ $report->reason }}</span>
-                    </x-admin.table-compact.cell>
-                    <x-admin.table-compact.cell nowrap>
-                        <time datetime="{{ $report->created_at->toIso8601String() }}"
-                            title="{{ $report->created_at->format('Y-m-d H:i') }}">{{ $report->created_at->diffForHumans() }}</time>
-                    </x-admin.table-compact.cell>
-                </x-admin.table-compact.row>
-            @endforeach
-        </x-admin.table-compact>
-
-        <x-admin.table-compact title="Recent Activity" :columns="['Action', 'Target', 'When']" empty="No moderation activity yet.">
-            <x-slot:icon>
-                <x-icons.clock class="size-5" />
-            </x-slot:icon>
-
-            @foreach ($recentActions as $moderation)
-                <x-admin.table-compact.row>
-                    <x-admin.table-compact.cell>
-                        <p class="font-medium">{{ Str::headline($moderation->kind->value) }}</p>
-                        <p class="mt-1 opacity-70">by {{ $moderation->administrator->name }}</p>
-                    </x-admin.table-compact.cell>
-                    <x-admin.table-compact.cell>{{ $moderation->user?->display_name ?? ($moderation->listing->title ?? '-') }}</x-admin.table-compact.cell>
-                    <x-admin.table-compact.cell nowrap>
-                        <time datetime="{{ $moderation->created_at->toIso8601String() }}"
-                            title="{{ $moderation->created_at->format('Y-m-d H:i') }}">{{ $moderation->created_at->diffForHumans() }}</time>
-                    </x-admin.table-compact.cell>
-                </x-admin.table-compact.row>
-            @endforeach
-        </x-admin.table-compact>
+        @if ($actions)
+            @include('admin.partials.action-centre')
+        @else
+            @include('admin.partials.analytics')
+        @endif
     </div>
 @endsection

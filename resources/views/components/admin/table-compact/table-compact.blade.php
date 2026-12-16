@@ -1,16 +1,21 @@
 {{--
     A titled card holding a compact table.
     Props: title, columns (header labels), empty.
-    Slots: default (rows), icon, action, colgroup (fixed column layout).
+    Slots: default (rows), description, icon, action, colgroup (fixed column layout).
 --}}
 @props(['title', 'columns' => [], 'empty' => 'Nothing to show yet.'])
 
 <section {{ $attributes->class(['card min-w-0']) }} aria-label="{{ $title }}">
     <div class="border-border flex flex-wrap items-center justify-between gap-3 border-b p-5">
-        <h2 class="flex items-center gap-2 font-semibold">
-            {{ $icon ?? '' }}
-            {{ $title }}
-        </h2>
+        <div>
+            <h2 class="flex items-center gap-2 font-semibold">
+                {{ $icon ?? '' }}
+                {{ $title }}
+            </h2>
+            @isset($description)
+                <p class="text-foreground-muted mt-1 text-sm">{{ $description }}</p>
+            @endisset
+        </div>
         {{ $action ?? '' }}
     </div>
     <div class="overflow-x-auto">

@@ -13,4 +13,14 @@ enum ActionKind: string
     case RedactListing = 'redact_listing';
     case RedactRating = 'redact_rating';
     case ResolveReport = 'resolve_report';
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::BlockUser, self::CloseUser, self::StopListing,
+            self::RedactListing, self::RedactRating => 'bg-destructive',
+            self::ResolveReport, self::UnblockUser => 'bg-primary',
+            default => 'bg-info',
+        };
+    }
 }

@@ -1,19 +1,39 @@
 @use('App\Support\Format')
 
-@props(['label', 'value', 'trend' => null, 'compact' => false, 'credit' => false])
+@props([
+    'label',
+    'value',
+    'trend' => null,
+    'compact' => false,
+    'credit' => false,
+    'icon' => null,
+    'highlight' => false,
+    'hint' => null,
+])
 
-<div {{ $attributes->class(['card p-5']) }}>
-    <h2 class="text-lg font-medium">{{ $label }}</h2>
+<div {{ $attributes->class(['card min-w-0 p-3 sm:p-5']) }}>
+    <h2 class="text-foreground-muted flex items-center justify-between gap-1 text-sm font-medium sm:text-base">
+        {{ $label }}
+        @if ($icon)
+            <x-dynamic-component :component="'icons.' . $icon" class="size-4 shrink-0 sm:size-5" />
+        @endif
+    </h2>
     @php
         $digits = $compact ? Format::compact($value) : number_format($value);
     @endphp
-    <p class="mt-3 text-5xl font-semibold tabular-nums">
+    <p @class([
+        'mt-1 text-2xl font-semibold tabular-nums sm:text-3xl',
+        'text-info' => $highlight,
+    ])>
         @if ($credit)
             <x-credit :amount="$digits" icon="text-2xl opacity-70" />
         @else
             {{ $digits }}
         @endif
     </p>
+    @if ($hint)
+        <p class="text-foreground-muted mt-1 text-xs sm:text-sm">{{ $hint }}</p>
+    @endif
     @isset($trend)
         @php
             $direction = $trend['percentage'] <=> 0;
@@ -25,7 +45,7 @@
             $trendLabel =
                 ($direction > 0 ? '+' : ($direction < 0 ? '-' : '')) .
                 Format::percentage(abs($trend['percentage'])) .
-                ' in the last 7 days';
+                ' over 7 days';
         @endphp
         <p @class([
             'mt-1 flex items-center gap-1.5 text-xs',
