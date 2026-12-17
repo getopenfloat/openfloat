@@ -2,64 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\SpecialVariant;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Listing;
 use App\Models\Rarity;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\MarketSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MarketController extends Controller
 {
-    // Sort option => [column, direction, label]. Relevance only applies to full-text searches, otherwise its newest.
-    public const SORTS = [
-        'relevance' => ['relevance', 'desc', 'Best match'],
-        'newest' => ['published_at', 'desc', 'Newest'],
-        'price_asc' => ['current_price', 'asc', 'Price: low to high'],
-        'price_desc' => ['current_price', 'desc', 'Price: high to low'],
-        'deadline' => ['deadline', 'asc', 'Ending soon'],
-    ];
-
     public function __invoke(Request $request): View|JsonResponse
     {
-        $filters = $request->validate([
-            'query' => ['nullable', 'string', 'max:100'],
-            'fulltext' => ['nullable', 'boolean'],
-            'kind' => ['nullable', Rule::in(['auction', 'fixed_price'])],
-            'category' => ['nullable', 'string', 'max:200'],
-            'collection' => ['nullable', 'string', 'max:200'],
-            'rarity' => ['nullable', 'string', 'max:100'],
-            'edition' => ['nullable', 'array'],
-            'edition.*' => [Rule::enum(SpecialVariant::class)],
-            'min_price' => ['nullable', 'numeric', 'min:0'],
-            'max_price' => ['nullable', 'numeric', 'min:0'],
-            'min_float' => ['nullable', 'numeric', 'between:0,1'],
-            'max_float' => ['nullable', 'numeric', 'between:0,1'],
-            'pattern_seed' => ['nullable', 'integer', 'between:0,1000'],
-            'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
-        ]);
+        // Validate the rules, then create a MarketSearch instance with the filters. Get the listings, paginate them, and return either JSON or a view.
+        $filters = $request->validate(MarketSearch::rules());
         $query = trim($filters['query'] ?? '');
-        $fulltext = $query !== '' && ($filters['fulltext'] ?? true);
-        $exact = $query !== '' && ! $fulltext;
-        $sort = $filters['sort'] ?? 'relevance';
-        if ($sort === 'relevance' && ! $fulltext) {
-            $sort = 'newest';
-        }
-        [$sortColumn, $sortDirection] = self::SORTS[$sort];
+        $search = new MarketSearch($filters);
 
-        $listings = $this->filteredListings($filters, $query, $fulltext, $exact)
+        $listings = $search->listings()
             ->with([
                 'leadingBid',
                 ...Listing::ITEM_RELATIONS,
             ])
             ->withCount(['bids', 'followers'])
-            ->orderByRaw("$sortColumn $sortDirection NULLS LAST")
-            ->orderByDesc('id')
             ->paginate(16)
             ->withQueryString();
 
@@ -77,71 +43,14 @@ class MarketController extends Controller
             'listings' => $listings,
             'filters' => $filters,
             'query' => $query,
-            'sorts' => self::SORTS,
+            'sorts' => MarketSearch::SORTS,
             'categoryMenus' => $categoryMenus,
             'categoryChildren' => $categoryChildren,
             'collections' => Collection::orderBy('name')->pluck('name'),
             // Some rarity names repeat across item types, with the same colour.
             'rarities' => Rarity::orderBy('name')->get()->unique('name'),
-            'facetCounts' => $this->facetCounts($filters, $query, $fulltext, $exact),
+            'facetCounts' => $search->facetCounts(),
         ]);
-    }
-
-    private function filteredListings(array $filters, string $query, bool $fulltext, bool $exact, ?string $skipFacet = null): Builder
-    {
-        // $skipFacet skips one facet, so its counts aren't zeroed by its own selection.
-        // Search rank into a plain column, so we can sort by it
-        $market = Listing::activeForMarket()
-            ->when($fulltext, fn (Builder $builder) => $builder->selectRaw(
-                "(SELECT ts_rank(search_document, websearch_to_tsquery('simple', ?)) FROM listing_search WHERE listing_id = listing.id) AS relevance",
-                [$query]
-            ));
-
-        return Listing::query()->fromSub($market, 'listing')->select('listing.*')
-            ->when($fulltext, fn (Builder $builder) => $builder
-                ->whereHas('search', fn (Builder $search) => $search->whereRaw("search_document @@ websearch_to_tsquery('simple', ?)", [$query])))
-            ->when($exact, fn (Builder $builder) => $builder
-                ->whereHas('snapshot', fn (Builder $snapshot) => $snapshot->whereRaw('lower(observed_name) = lower(?)', [$query])))
-            ->when($skipFacet !== 'kind' ? ($filters['kind'] ?? null) : null, fn (Builder $builder, string $kind) => $builder->where('kind', $kind))
-            ->when($filters['min_price'] ?? null, fn (Builder $builder, $price) => $builder->where('current_price', '>=', $price))
-            ->when($filters['max_price'] ?? null, fn (Builder $builder, $price) => $builder->where('current_price', '<=', $price))
-            ->whereHas('snapshot.instance', fn (Builder $instance) => $instance
-                ->when($filters['min_float'] ?? null, fn (Builder $builder, $float) => $builder->where('float_value', '>=', $float))
-                ->when($filters['max_float'] ?? null, fn (Builder $builder, $float) => $builder->where('float_value', '<=', $float))
-                ->when(isset($filters['pattern_seed']), fn (Builder $builder) => $builder->where('pattern_seed', $filters['pattern_seed']))
-                ->when($skipFacet !== 'edition' ? ($filters['edition'] ?? null) : null, fn (Builder $builder, array $editions) => $builder
-                    ->whereHas('variant', fn (Builder $variant) => $variant->whereIn('edition', $editions)))
-                ->whereHas('variant.item', fn (Builder $item) => $item
-                    ->when($skipFacet !== 'rarity' ? ($filters['rarity'] ?? null) : null, fn (Builder $builder, string $rarity) => $builder
-                        ->whereHas('rarity', fn (Builder $query) => $query->where('name', $rarity)))
-                    ->when($skipFacet !== 'collection' ? ($filters['collection'] ?? null) : null, fn (Builder $builder, string $collection) => $builder
-                        ->whereHas('collection', fn (Builder $builder) => $builder->where('name', $collection)))
-                    // weapon/rifles/ak47 means we're searching for ak47
-                    ->when($skipFacet !== 'category' ? ($filters['category'] ?? null) : null, fn (Builder $builder, string $path) => $builder
-                        ->whereRaw('EXISTS (SELECT 1 FROM get_category_ancestors(item.category_id) a WHERE a.code = ?)', [Str::afterLast($path, '/')]))));
-    }
-
-    // Each facet counted without its own filter.
-    private function facetCounts(array $filters, string $query, bool $fulltext, bool $exact): array
-    {
-        $joined = fn (?string $skipFacet) => $this->filteredListings($filters, $query, $fulltext, $exact, $skipFacet)
-            ->join('item_snapshot as snap', 'snap.id', '=', 'listing.snapshot_id')
-            ->join('item_instance as inst', 'inst.id', '=', 'snap.instance_id')
-            ->join('item_variant as var', 'var.id', '=', 'inst.variant_id')
-            ->join('item', 'item.id', '=', 'var.item_id');
-
-        $countBy = fn (Builder $query, string $column) => $query
-            ->select(["$column as facet"])->selectRaw('count(*) as aggregate')
-            ->groupBy($column)->pluck('aggregate', 'facet');
-
-        return [
-            'kind' => $countBy($this->filteredListings($filters, $query, $fulltext, $exact, skipFacet: 'kind'), 'kind'),
-            'categoryTotal' => $this->filteredListings($filters, $query, $fulltext, $exact, skipFacet: 'category')->count(),
-            'edition' => $countBy($joined('edition'), 'var.edition'),
-            'rarity' => $countBy($joined('rarity')->join('rarity', 'rarity.id', '=', 'item.rarity_id'), 'rarity.name'),
-            'collection' => $countBy($joined('collection')->join('collection', 'collection.id', '=', 'item.collection_id'), 'collection.name'),
-            'category' => $countBy($joined('category')->joinLateral('SELECT * FROM get_category_ancestors(item.category_id)', 'anc'), 'anc.code'),
-        ];
     }
 
     /** Category tree into [path => node] nodes, e.g. weapon/rifles, with their children. */
