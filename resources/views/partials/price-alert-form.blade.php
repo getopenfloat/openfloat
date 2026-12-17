@@ -33,7 +33,7 @@
 <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-2">
         <label class="text-sm font-medium" for="{{ $field('max_price') }}">Notify me at this price or less
-            (credits)</label>
+            (credits) <span class="text-destructive" aria-hidden="true">*</span></label>
         <input class="input {{ $invalid('max_price') }} w-full" id="{{ $field('max_price') }}" name="max_price"
             type="number" step="0.01" min="0.01" max="9999999999.99" required
             value="{{ old('max_price', isset($maxPrice) ? $maxPrice : '') }}">

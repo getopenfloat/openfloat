@@ -11,7 +11,7 @@
         <a class="font-semibold hover:underline"
             href="{{ route('profile.show', $listing->purchase->buyer) }}">{{ $listing->purchase->buyer->display_name }}</a>{{ $detailed ? '' : '.' }}
         @if ($detailed)
-            for <x-credit :amount="$listing->purchase->amount" />.
+            for <x-credit :amount="$listing->purchase->amount" />
         @endif
     @elseif ($listing->state === ListingState::Stopped)
         This listing has been stopped.

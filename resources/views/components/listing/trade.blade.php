@@ -32,7 +32,6 @@
                 min="{{ $minimumBid }}" value="{{ $minimumBid }}" required>
             <button class="btn btn-primary" type="submit" data-listing-action>Place bid</button>
         </div>
-        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
     </form>
 @endif
 
@@ -40,23 +39,35 @@
     <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.automatic-bid', $listing) }}">
         @csrf
         @method('PATCH')
-        <x-form-field name="maximum_amount" label="Automatic bid limit (credits)" type="number" step="0.01"
-            :min="$isWinning ? $leading->amount : $minimumBid" :value="old('maximum_amount', $bidLimit)" aria-describedby="automatic-bid-help" required />
-        <p class="text-foreground-muted text-xs" id="automatic-bid-help">Saving can place a bid immediately. Your limit
-            is private. Automatic bids use your available credit at the time.</p>
+        <x-help-tip class="text-sm font-medium"
+            text="We bid for you up to this amount. Saving can place a bid straight away, and nobody else sees your limit.">
+            <label for="maximum_amount">Automatic bid limit</label>
+        </x-help-tip>
+        <div class="flex gap-2">
+            <input @class([
+                'input min-w-0 flex-1',
+                'border-destructive' => $errors->has('maximum_amount'),
+            ]) id="maximum_amount" name="maximum_amount" type="number" step="0.01"
+                min="{{ $isWinning ? $leading->amount : $minimumBid }}" value="{{ old('maximum_amount', $bidLimit) }}"
+                required>
+            <button class="btn" type="submit" data-listing-action>Save</button>
+            @if ($bidLimit !== null)
+                <button class="btn btn-ghost" type="submit" name="disable" value="1" formnovalidate
+                    data-listing-action>Turn off</button>
+            @endif
+        </div>
+        @error('maximum_amount')
+            <x-alert type="error" class="p-2 text-sm">{{ $message }}</x-alert>
+        @enderror
         @if ($bidLimit !== null)
             <p class="text-xs">Your limit: <x-credit :amount="$bidLimit" /> ·
                 {{ $isWinning ? 'you lead at ' . $leading->amount : 'you are not leading' }}</p>
         @endif
-        <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
-        <div class="flex flex-wrap gap-2">
-            <button class="btn btn-sm" type="submit" data-listing-action>Save bid limit</button>
-            @if ($bidLimit !== null)
-                <button class="btn btn-ghost btn-sm" type="submit" name="disable" value="1" formnovalidate
-                    data-listing-action>Turn off</button>
-            @endif
-        </div>
     </form>
+@endif
+
+@if ($canTrade && $isAuction)
+    <p class="text-foreground-muted text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
 @endif
 
 @if ($canTrade && !$isAuction)
@@ -64,7 +75,11 @@
         data-confirm="Buy {{ $listing->snapshot->observed_name }} for {{ $listing->price }}?">
         @csrf
         <input name="price" type="hidden" value="{{ $listing->price }}">
-        <button class="btn btn-primary w-full" type="submit" data-listing-action>Buy now</button>
+        <div class="flex gap-2">
+            <button class="btn btn-primary flex-1" type="submit" data-listing-action>Buy now</button>
+            <button class="btn" type="button" data-open-dialog="price-alert">
+                <x-icons.bell class="size-4" />Add alert</button>
+        </div>
         <p class="text-foreground-muted mt-2 text-xs">Available to you <x-credit :amount="$availableCredit" /></p>
     </form>
 @endif

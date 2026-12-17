@@ -7,10 +7,8 @@
         ->values();
 @endphp
 
-<x-panel title="Sales of this edition">
-    @if ($sales->isEmpty())
-        <p class="text-foreground-muted text-sm">No completed sales yet.</p>
-    @else
+@if ($sales->isNotEmpty())
+    <x-panel title="Sales of this edition">
         @if ($points->count() > 1)
             <div class="mb-4 h-64">
                 <canvas data-price-chart data-points='@json($points)' role="img"
@@ -42,5 +40,5 @@
                 </tbody>
             </table>
         </div>
-    @endif
-</x-panel>
+    </x-panel>
+@endif

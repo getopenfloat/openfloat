@@ -41,9 +41,11 @@
                 @endcanany
 
                 {{-- Not on your own listings: alerts never match them. The dialog is in pages/listing.blade.php. --}}
-                @if (auth()->user()?->isActive() && $instance->user_id !== auth()->id())
+                @if (auth()->user()?->isActive() &&
+                        $instance->user_id !== auth()->id() &&
+                        !($listing->isOpen() && !$listing->isAuction()))
                     <button class="btn" type="button" data-open-dialog="price-alert">
-                        <x-icons.bell class="size-4" />Alert me about this skin</button>
+                        <x-icons.bell class="size-4" />Add alert</button>
                 @endif
 
                 @include('partials.listing-seller')
@@ -60,10 +62,12 @@
         </div>
     </div>
 
-    <div class="grid items-start gap-6 lg:grid-cols-2">
-        @include('partials.listing-sales')
-        @include('partials.listing-similar')
-    </div>
+    @if ($sales->isNotEmpty() || $similar->isNotEmpty())
+        <div class="grid items-start gap-6 lg:grid-cols-2">
+            @include('partials.listing-sales')
+            @include('partials.listing-similar')
+        </div>
+    @endif
 
     @include('partials.listing-related')
 </div>

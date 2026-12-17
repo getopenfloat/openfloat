@@ -2,7 +2,6 @@
 
 @php($tipId = 'help-tip-' . crc32($text))
 
-{{-- The tip is the button's description, not its label: full-sentence labels leak into a wrapping <legend>'s accessible name. --}}
 <span {{ $attributes->class('tooltip tooltip-start inline-flex items-center gap-1') }} data-tip="{{ $text }}">
     {{ $slot }}
     <span class="sr-only" id="{{ $tipId }}" aria-hidden="true">{{ $text }}</span>
