@@ -178,11 +178,11 @@
                             </select>
                         </div>
                     </div>
-
-                    <div class="pt-4">
-                        <button class="btn btn-sm w-full" type="submit">Apply filters</button>
-                    </div>
                 </div>
+
+                <noscript>
+                    <button class="btn btn-sm mt-4 w-full" type="submit">Apply filters</button>
+                </noscript>
             </details>
         </form>
 
