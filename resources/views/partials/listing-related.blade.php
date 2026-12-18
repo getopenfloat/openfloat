@@ -49,7 +49,7 @@
     @endif
 
     @if ($sameCollection?->isNotEmpty())
-        <x-panel title="More from {{ $collection->name }}" class="lg:col-span-2">
+        <x-panel :title="'More from ' . $collection->name" class="lg:col-span-2">
             <ul class="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
                 @foreach ($sameCollection as $other)
                     <li>

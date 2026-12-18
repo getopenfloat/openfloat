@@ -16,7 +16,7 @@
             };
         @endphp
         @if ($search !== '')
-            <x-empty-state title="No listings match “{{ $search }}”" image="empty-listings">
+            <x-empty-state :title='"No listings match \"$search\""' image="empty-listings">
                 <x-slot:actions><a class="btn" href="{{ route('listings.index', ['status' => $status]) }}">Clear
                         search</a></x-slot:actions>
             </x-empty-state>
