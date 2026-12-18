@@ -190,8 +190,8 @@
             <h2 id="listings">Reading a listing</h2>
             <p>Every listing on OpenFloat looks something like this:</p>
             <img class="mt-4 w-full rounded-xl" src="{{ asset('images/skin-guide/listing-explained.webp') }}"
-                width="1422" height="1016" loading="lazy"
-                alt="Annotated StatTrak AK-47 Redline auction: Field-Tested, with a Lil' Ava charm and Howling Dawn, Crown and Dragon Lore stickers at 4%, 28% and 62% wear. Labels explain the name and rarity, edition and exterior, followers, description and inspect controls, current bid, wear bar, float, pattern seed, bid history and time remaining.">
+                width="1440" height="1340" loading="lazy"
+                alt="StatTrak AWP Asiimov auction with 5 days and 3 hours left. Labels identify the follow heart, charm, two stickers and 30% wear on the second sticker. The name colour shows rarity. The edition and Battle-Scarred exterior appear below. The current bid is 255 credits. The underlined bid count opens the history of both bids. The wear bar marks a float of 0.6293, with pattern seed #720 below.">
 
             <div class="bg-primary/10 mt-8 flex flex-col gap-4 rounded-xl p-5 text-sm sm:flex-row sm:items-center">
                 <div class="flex-1">Want to get into skins? OpenFloat uses <strong>test credit</strong>, not real money; so
