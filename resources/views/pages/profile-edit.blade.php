@@ -40,7 +40,7 @@
                                 <x-icons.upload class="size-5" />
                                 {{ $hasPicture ? 'Change picture' : 'Choose picture' }}
                             </label>
-                            <span class="text-foreground-muted min-w-0 flex-1 break-all text-sm" data-picture-filename
+                            <span class="text-foreground-muted min-w-40 flex-1 break-all text-sm" data-picture-filename
                                 role="status">{{ $hasPicture ? 'Current picture is saved' : 'No file selected' }}</span>
                         </div>
                         <p class="text-destructive text-sm" id="picture-client-error" data-picture-error role="alert"
