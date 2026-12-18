@@ -61,7 +61,7 @@
             <label class="text-sm font-medium" for="{{ $field('kind') }}">Listing type</label>
             <select class="input {{ $invalid('kind') }} w-full" id="{{ $field('kind') }}" name="kind">
                 <option value="">Buy now or auction</option>
-                <option value="fixed_price" @selected(old('kind') === 'fixed_price')>Buy now only</option>
+                <option value="fixed_price" @selected(old('kind', 'fixed_price') === 'fixed_price')>Buy now only</option>
                 <option value="auction" @selected(old('kind') === 'auction')>Auctions only</option>
             </select>
             @error('kind')
