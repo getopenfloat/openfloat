@@ -1,7 +1,6 @@
-{{-- Btw, the icon follows the text colour, so it also reads on inverted tooltips and popovers --}}
+{{-- Btw, the icon follows the text colour, so it also reads on inverted tooltips and popovers.
+     Plain inline text (not flex), so the amount shares the baseline of the text around it. --}}
 @props(['amount', 'icon' => 'opacity-70'])
 
-<span {{ $attributes->class('inline-flex items-center gap-[0.3em] align-middle tabular-nums') }}>
-    <x-icons.credit class="{{ $icon }} h-[0.85em] w-auto shrink-0" />
-    {{ $amount }}
-</span>
+<span {{ $attributes->class('whitespace-nowrap tabular-nums') }}><x-icons.credit
+        class="{{ $icon }} mr-[0.1em] inline-block h-[0.85em] w-auto align-[-0.08em]" />{{ $amount }}</span>

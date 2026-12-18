@@ -57,7 +57,7 @@
             </x-admin.table-compact.cell>
             <x-admin.table-compact.cell>
                 @if ($price !== null)
-                    <x-credit :amount="$price" class="max-w-full flex-wrap break-all" />
+                    <x-credit :amount="$price" class="whitespace-normal! break-all" />
                 @else
                     —
                 @endif
