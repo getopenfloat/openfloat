@@ -43,7 +43,7 @@
             <thead class="border-border text-foreground-muted border-b">
                 <tr>
                     <th class="px-4 py-3 font-medium" scope="col">Date</th>
-                    <th class="px-4 py-3 font-medium" scope="col">Type</th>
+                    <th class="px-4 py-3 font-medium max-sm:hidden" scope="col">Type</th>
                     <th class="px-4 py-3 font-medium" scope="col">Item</th>
                     <th class="px-4 py-3 text-right font-medium" scope="col">Amount</th>
                 </tr>
@@ -52,11 +52,11 @@
                 @forelse ($movements as $movement)
                     @php($listing = $movement->purchase?->listing)
                     <tr>
-                        <td class="whitespace-nowrap px-4 py-3">
+                        <td class="px-4 py-3 sm:whitespace-nowrap">
                             <time data-local-time
                                 datetime="{{ $movement->created_at->toIso8601String() }}">{{ $movement->created_at->format('j M Y, H:i') }}</time>
                         </td>
-                        <td class="px-4 py-3">
+                        <td class="px-4 py-3 max-sm:hidden">
                             {{ $movement->kind->label() }}
                         </td>
                         <td class="px-4 py-3">
