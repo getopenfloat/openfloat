@@ -48,6 +48,10 @@
                             · ends in <x-auction-countdown :listing="$listing" data-passive />
                         @endif
                     </p>
+                    @if ($listing->isOpen() && $listing->my_bid_limit)
+                        <p class="truncate">Auto bid up to <x-credit class="text-foreground font-medium" :amount="$listing->my_bid_limit" />
+                        </p>
+                    @endif
                     <x-slot:aside>
                         <x-credit class="text-base font-semibold" :amount="$listing->leadingBid?->amount ?? $listing->my_top_bid" />
                         <span class="badge {{ $badgeClass }}">{{ $status }}</span>

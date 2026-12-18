@@ -7,6 +7,7 @@ use App\Models\Purchase;
 use App\Models\SellerRating;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 // Read-only personal pages under /me: my area, my bids, my trades (purchases or sales) and my statistics.
@@ -57,6 +58,8 @@ class AccountActivityController extends Controller
             ->withCount('bids')
             ->withMax(['bids as my_top_bid' => $mine], 'amount')
             ->withMax(['bids as my_last_bid_at' => $mine], 'placed_at')
+            ->addSelect(['my_bid_limit' => DB::table('automatic_bid_limit')->select('maximum_amount')
+                ->whereColumn('listing_id', 'listing.id')->where('bidder_id', $userId)])
             ->when($ended,
                 fn ($query) => $query->orderByDesc('my_last_bid_at'),
                 fn ($query) => $query->orderBy('deadline'))
