@@ -43,11 +43,15 @@ class PriceAlertController extends Controller
     {
         Gate::authorize('activeAccount', User::class);
 
+        $filters = $request->validate([
+            'query' => ['nullable', 'string', 'max:100'],
+        ]);
         $item = Item::with(['variants', 'rarity'])->find($request->integer('item'));
-        $query = trim((string) $request->query('query', ''));
-        $items = $item === null && $query !== ''
-            ? Item::query()->with('rarity')->where('name', 'ilike', Format::likePattern($query))
-                ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString()
+        $query = trim($filters['query'] ?? '');
+        $items = $item === null
+            ? Item::query()->with('rarity')
+                ->when($query !== '', fn ($builder) => $builder->where('name', 'ilike', Format::likePattern($query)))
+                ->orderBy('name')->orderBy('id')->paginate(24)->withQueryString()
             : null;
 
         return view('pages.price-alert-new', compact('item', 'query', 'items'));
