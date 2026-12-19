@@ -21,7 +21,8 @@
                         maxlength="250" />
 
                     <div class="flex min-w-0 flex-col gap-2">
-                        <label class="text-sm font-medium" for="picture">Profile picture</label>
+                        <label class="text-sm font-medium" for="picture">Profile picture <span
+                                class="text-foreground-muted font-normal">(optional)</span></label>
                         <div @class([
                             'border-input bg-card',
                             'border-destructive' => $hasPictureError,
@@ -52,7 +53,8 @@
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <label class="text-sm font-medium" for="biography">Biography</label>
+                        <label class="text-sm font-medium" for="biography">Biography <span
+                                class="text-foreground-muted font-normal">(optional)</span></label>
                         <textarea @class(['input', 'border-destructive' => $hasBiographyError]) id="biography" name="biography" rows="5" maxlength="2000"
                             @if ($hasBiographyError) aria-invalid="true" aria-describedby="biography-error" @endif>{{ is_scalar($biography) ? $biography : '' }}</textarea>
                         @if ($hasBiographyError)
@@ -80,7 +82,7 @@
                     <x-form-field name="current_password" label="Current password" type="password"
                         autocomplete="current-password" required />
                     <x-form-field name="password" label="New password" type="password" autocomplete="new-password"
-                        minlength="8" required />
+                        minlength="8" required hint="Use at least 8 characters." />
                     <x-form-field name="password_confirmation" label="Confirm new password" type="password"
                         autocomplete="new-password" minlength="8" required />
 

@@ -7,8 +7,8 @@
     @isset($token)
         <form method="POST" action="{{ route('password.setup.store', $token) }}" class="flex flex-col gap-4">
             @csrf
-            <x-form-field name="password" label="Password" type="password" autocomplete="new-password"
-                placeholder="At least 8 characters" minlength="8" required />
+            <x-form-field name="password" label="Password" type="password" autocomplete="new-password" minlength="8" required
+                hint="Use at least 8 characters." />
             <x-form-field name="password_confirmation" label="Confirm password" type="password"
                 placeholder="Repeat your password" autocomplete="new-password" minlength="8" required />
             <button type="submit" class="btn btn-primary mt-2">Save password</button>

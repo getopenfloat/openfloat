@@ -40,7 +40,7 @@
         @csrf
         @method('PATCH')
         <x-help-tip class="text-sm font-medium"
-            text="We bid for you up to this amount. Saving can place a bid straight away, and nobody else sees your limit.">
+            text="We bid for you, but only as much as needed to keep the lead, up to this limit. Saving can place a bid right away. Your limit is private.">
             <label for="maximum_amount">Automatic bid limit</label>
         </x-help-tip>
         <div class="flex gap-2">

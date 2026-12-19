@@ -10,8 +10,8 @@
             autocomplete="nickname" required autofocus maxlength="80" />
         <x-form-field name="email" label="Email" type="email" :value="old('email', $email)" placeholder="you@example.com"
             autocomplete="email" required maxlength="250" inputmode="email" />
-        <x-form-field name="password" label="Password" type="password" placeholder="At least 8 characters"
-            autocomplete="new-password" required minlength="8" />
+        <x-form-field name="password" label="Password" type="password" placeholder="Choose a password"
+            autocomplete="new-password" required minlength="8" hint="Use at least 8 characters." />
         <x-form-field name="password_confirmation" label="Confirm password" type="password"
             placeholder="Repeat your password" autocomplete="new-password" required minlength="8" />
 

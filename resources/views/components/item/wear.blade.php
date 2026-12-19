@@ -1,3 +1,5 @@
+@use('App\Support\Format')
+
 @props(['instance', 'detailed' => false])
 
 @php($item = $instance->variant->item)
@@ -13,10 +15,14 @@
             'text-base' => $detailed,
         ])>
             @if ($instance->float_value !== null)
-                <span class="tooltip tooltip-start" data-tip="Float value">{{ $instance->float_value }}</span>
+                <span class="tooltip tooltip-start" data-tip="Float: wear from 0 to 1, lower looks cleaner"><span
+                        class="sr-only">Float
+                    </span>{{ Format::float($instance->float_value) }}</span>
             @endif
             @if ($instance->pattern_seed !== null)
-                <span class="tooltip tooltip-end" data-tip="Pattern seed">#{{ $instance->pattern_seed }}</span>
+                <span class="tooltip tooltip-end" data-tip="Pattern seed: where the paint pattern sits on the item"><span
+                        class="sr-only">Pattern seed
+                    </span>#{{ $instance->pattern_seed }}</span>
             @endif
         </div>
     </div>
