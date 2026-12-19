@@ -23,7 +23,8 @@
                         'input min-w-0 flex-1',
                         'border-destructive' => $errors->has('amount'),
                     ]) id="amount" name="amount" type="number" value="{{ old('amount') }}"
-                        min="0.01" max="10000" step="0.01" required>
+                        min="0.01" max="10000" step="0.01" required
+                        @error('amount') aria-invalid="true" aria-describedby="amount-error" @enderror>
                     <button class="btn btn-primary shrink-0" type="submit">Add credit</button>
                 </div>
                 @error('amount')
@@ -70,7 +71,7 @@
                         <td @class([
                             'px-4 py-3 text-right font-semibold tabular-nums',
                             'text-destructive' => $movement->amount < 0,
-                            'text-success' => $movement->amount > 0,
+                            'text-primary' => $movement->amount > 0,
                         ])>{{ $movement->amount > 0 ? '+' : '' }}{{ $movement->amount }}
                         </td>
                     </tr>

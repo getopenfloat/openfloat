@@ -44,8 +44,9 @@
             @forelse ($ratings as $rating)
                 <article class="bg-card rounded-xl p-5 shadow">
                     <div class="flex flex-wrap items-center gap-3">
-                        <a class="font-semibold hover:underline"
-                            href="{{ route('profile.show', $rating->purchase->buyer) }}">{{ $rating->purchase->buyer->display_name }}</a>
+                        <h3 class="font-semibold"><a class="hover:underline"
+                                href="{{ route('profile.show', $rating->purchase->buyer) }}">{{ $rating->purchase->buyer->display_name }}</a>
+                        </h3>
                         <span>{{ $rating->score }}/5</span>
                         <time class="text-foreground/60 text-sm" data-local-time="date"
                             datetime="{{ $rating->created_at->toIso8601String() }}">{{ $rating->created_at->format('j M Y') }}</time>

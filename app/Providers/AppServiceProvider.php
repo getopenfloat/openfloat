@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\NotificationKind;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(SocialiteWasCalled::class, [SteamExtendSocialite::class, 'handle']);
+
+        // Laravel's @csrf adds autocomplete="off" to a hidden input, which is invalid HTML.
+        Blade::directive('csrf', fn () => '<input type="hidden" name="_token" value="<?php echo e(csrf_token()); ?>">');
 
         View::composer('components.navbar', function ($view) {
             $isUser = auth()->check() && auth()->getDefaultDriver() !== 'admin';

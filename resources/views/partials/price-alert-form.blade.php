@@ -73,47 +73,49 @@
     @if ($hasFloat)
         {{-- Same wear slider as the market filters. The number inputs are what gets submitted;
              the slider and the exterior buttons follow them (resources/js/wear-filter.js). --}}
-        <fieldset class="flex flex-col gap-2" data-wear-filter>
-            <div class="flex items-center justify-between">
-                <legend class="text-sm font-medium">Float</legend>
-                <button class="btn btn-ghost btn-xs" type="button" data-wear-reset>Any float</button>
-            </div>
-            <div class="wear-slider" data-wear-slider
-                style="--min: {{ $minFloat ?? 0 }}; --max: {{ $maxFloat ?? 1 }}">
-                {{-- Only the part of the bar this skin can have is coloured --}}
-                <x-wear-bar class="absolute inset-x-0 top-1/2 -translate-y-1/2" :min="$item->min_float" :max="$item->max_float" />
-                <div class="wear-dim left-0" style="width: calc(var(--min) * 100%)"></div>
-                <div class="wear-dim right-0" style="width: calc((1 - var(--max)) * 100%)"></div>
-                <input class="wear-range" type="range" min="0" max="1" step="0.01"
-                    value="{{ $minFloat ?? 0 }}" aria-label="Lowest float" data-wear-range="min">
-                <input class="wear-range" type="range" min="0" max="1" step="0.01"
-                    value="{{ $maxFloat ?? 1 }}" aria-label="Highest float" data-wear-range="max">
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                @foreach (['min_float' => ['Lowest', '0.00', $minFloat, 'min'], 'max_float' => ['Highest', '1.00', $maxFloat, 'max']] as $name => [$label, $placeholder, $value, $end])
-                    <label class="text-foreground-muted text-xs">{{ $label }}
-                        <input class="input {{ $invalid($name) }} mt-1 w-full text-base" id="{{ $field($name) }}"
-                            name="{{ $name }}" type="number" step="any" min="0" max="1"
-                            inputmode="decimal" placeholder="{{ $placeholder }}" value="{{ $value }}"
-                            data-wear-input="{{ $end }}">
-                    </label>
+        <div class="relative">
+            <fieldset class="flex flex-col gap-2" data-wear-filter>
+                <legend class="mb-2 text-sm font-medium">Float</legend>
+                <button class="btn btn-ghost btn-xs absolute right-0 top-0" type="button" data-wear-reset>Any
+                    float</button>
+                <div class="wear-slider" data-wear-slider
+                    style="--min: {{ $minFloat ?? 0 }}; --max: {{ $maxFloat ?? 1 }}">
+                    {{-- Only the part of the bar this skin can have is coloured --}}
+                    <x-wear-bar class="absolute inset-x-0 top-1/2 -translate-y-1/2" :min="$item->min_float"
+                        :max="$item->max_float" />
+                    <div class="wear-dim left-0" style="width: calc(var(--min) * 100%)"></div>
+                    <div class="wear-dim right-0" style="width: calc((1 - var(--max)) * 100%)"></div>
+                    <input class="wear-range" type="range" min="0" max="1" step="0.01"
+                        value="{{ $minFloat ?? 0 }}" aria-label="Lowest float" data-wear-range="min">
+                    <input class="wear-range" type="range" min="0" max="1" step="0.01"
+                        value="{{ $maxFloat ?? 1 }}" aria-label="Highest float" data-wear-range="max">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    @foreach (['min_float' => ['Lowest', '0.00', $minFloat, 'min'], 'max_float' => ['Highest', '1.00', $maxFloat, 'max']] as $name => [$label, $placeholder, $value, $end])
+                        <label class="text-foreground-muted text-xs">{{ $label }}
+                            <input class="input {{ $invalid($name) }} mt-1 w-full text-base" id="{{ $field($name) }}"
+                                name="{{ $name }}" type="number" step="any" min="0" max="1"
+                                inputmode="decimal" placeholder="{{ $placeholder }}" value="{{ $value }}"
+                                data-wear-input="{{ $end }}">
+                        </label>
+                    @endforeach
+                </div>
+                <div class="flex gap-1">
+                    @foreach ($exteriors as $exterior)
+                        <button class="btn btn-xs flex-1" type="button" data-wear-preset
+                            data-min="{{ $exterior->minFloat() }}" data-max="{{ $exterior->maxFloat() }}"
+                            title="{{ $exterior->label() }}, {{ $exterior->floatRange() }}"
+                            aria-pressed="false">{{ $exterior->shortLabel() }}<span class="sr-only">,
+                                {{ $exterior->label() }}</span></button>
+                    @endforeach
+                </div>
+                @foreach (['min_float', 'max_float'] as $name)
+                    @error($name)
+                        <x-alert type="error" class="p-2 text-sm">{{ $message }}</x-alert>
+                    @enderror
                 @endforeach
-            </div>
-            <div class="flex gap-1">
-                @foreach ($exteriors as $exterior)
-                    <button class="btn btn-xs flex-1" type="button" data-wear-preset
-                        data-min="{{ $exterior->minFloat() }}" data-max="{{ $exterior->maxFloat() }}"
-                        title="{{ $exterior->label() }}, {{ $exterior->floatRange() }}"
-                        aria-label="{{ $exterior->label() }}"
-                        aria-pressed="false">{{ $exterior->shortLabel() }}</button>
-                @endforeach
-            </div>
-            @foreach (['min_float', 'max_float'] as $name)
-                @error($name)
-                    <x-alert type="error" class="p-2 text-sm">{{ $message }}</x-alert>
-                @enderror
-            @endforeach
-        </fieldset>
+            </fieldset>
+        </div>
 
         <div class="flex flex-col gap-2">
             <label class="text-sm font-medium" for="{{ $field('pattern_seed') }}">Pattern seed</label>

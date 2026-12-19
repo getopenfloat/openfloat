@@ -18,7 +18,8 @@
                     <form method="POST" action="{{ route('inventory.store') }}">
                         @csrf
                         <input name="variant_id" type="hidden" value="{{ $variant->id }}">
-                        <button class="btn btn-sm w-full" type="submit">Add to inventory</button>
+                        <button class="btn btn-sm w-full" type="submit">Add to inventory<span class="sr-only">:
+                                {{ $variant->item->name }}, {{ $variant->edition->label() }}</span></button>
                     </form>
                 @endcan
             </x-catalogue-card>

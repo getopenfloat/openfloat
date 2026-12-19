@@ -82,7 +82,8 @@
     --info-foreground: oklch(98% 0.01 250);
     --success: oklch(66% 0.19 145);
     --success-foreground: oklch(18% 0.05 145);
-    --destructive: oklch(62% 0.22 25);
+    /* 55% keeps destructive text and buttons at 4.5:1 or more on light surfaces */
+    --destructive: oklch(55% 0.22 25);
     --destructive-foreground: oklch(98% 0.01 25);
 }
 
@@ -228,6 +229,9 @@
     .input {
         @apply rounded-lg border border-input bg-card px-3 py-2 text-foreground;
     }
+    .input::placeholder {
+        @apply text-foreground-muted opacity-100;
+    }
     .input:disabled {
         @apply cursor-not-allowed bg-secondary/50 text-foreground-muted;
     }
@@ -294,7 +298,7 @@
         @apply bg-success;
     }
     .alert-error {
-        @apply bg-destructive;
+        @apply bg-destructive text-destructive-foreground;
     }
     .alert-info {
         @apply bg-info;
@@ -344,7 +348,7 @@
         @apply text-sm font-medium;
     }
     .filter-field > .input {
-        @apply h-10 w-full min-w-0 text-sm;
+        @apply min-h-10 w-full min-w-0 text-sm;
     }
 
     .tabs {
@@ -367,7 +371,7 @@
         @apply bg-primary/15 text-primary;
     }
     .badge-destructive {
-        @apply bg-destructive/15 text-destructive;
+        @apply bg-destructive/10 text-destructive;
     }
     .badge-warning {
         @apply bg-amber-500/20;
@@ -488,4 +492,26 @@
             @apply col-span-full;
         }
     }
+}
+
+/* hover-3d with live controls: the card sits above daisyUI's tilt zones and lets clicks through to them,
+   except on its own controls, so the heart, popovers and links inside the card still work. */
+.hover-3d-controls > :first-child {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+}
+.hover-3d-controls
+    > :first-child
+    :is(
+        a[href]:not([tabindex='-1']),
+        button,
+        input,
+        select,
+        textarea,
+        summary,
+        label,
+        [popover]
+    ) {
+    pointer-events: auto;
 }

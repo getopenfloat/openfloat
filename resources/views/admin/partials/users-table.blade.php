@@ -1,8 +1,9 @@
 @php
     $listParams = $users->onFirstPage() ? $filters : [...$filters, 'page' => $users->currentPage()];
+    $filtered = collect($filters)->except('created_timezone')->filter(fn($value) => filled($value))->isNotEmpty();
 @endphp
 
-<x-admin.table-extended :paginator="$users" title="All Users" :columns="['ID', 'Name', 'Email', 'Created', 'State', 'Actions']" empty="No users found.">
+<x-admin.table-extended :paginator="$users" :title="$filtered ? 'Search results' : 'All users'" :columns="['ID', 'Name', 'Email', 'Created', 'State', 'Actions']" empty="No users found.">
     <x-slot:colgroup>
         <colgroup>
             <col class="w-20">

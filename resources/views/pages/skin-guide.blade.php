@@ -7,7 +7,7 @@
 @section('content')
     <div class="flex gap-12">
         {{-- Table of contents (only on large screens!) --}}
-        <nav class="hidden w-40 lg:block">
+        <nav class="hidden w-40 lg:block" aria-label="On this page">
             <div class="sticky top-8 text-sm">
                 <p class="text-foreground-muted mb-3 font-semibold">On this page</p>
                 <ul class="space-y-2">
@@ -59,9 +59,9 @@
                 The float is fixed when the item is created and NEVER changes.</p>
 
             <figure class="relative mt-6 rounded-xl bg-[#0c2d38]">
-                <img class="-rotate-15 pointer-events-none absolute hidden w-16 sm:-right-8 sm:-top-8 sm:block sm:w-40"
+                <img class="-rotate-15 pointer-events-none absolute hidden w-16 sm:-top-8 sm:right-0 sm:block sm:w-40 xl:-right-8"
                     src="{{ asset('images/skin-guide/chameleon-inspecting.webp') }}" width="320" height="320"
-                    alt="Our chameleon inspecing the Battle-Scarred skin">
+                    alt="" aria-hidden="true">
                 <img class="w-full rounded-t-xl" src="{{ asset('images/skin-guide/wear-comparison.webp') }}" width="1440"
                     height="960"
                     alt="Five AK-47 Vulcan skins, from a clean Factory New finish to a heavily scratched Battle-Scarred finish.">

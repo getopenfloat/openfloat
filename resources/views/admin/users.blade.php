@@ -22,10 +22,14 @@
             @endforeach
         </x-admin.filter-field>
 
-        <x-admin.filter-field id="users-created-from" label="Created from" type="date" name="created_from"
-            :value="old('created_from', $filters['created_from'] ?? '')" />
+        <fieldset class="contents">
+            <legend class="sr-only">Account creation date</legend>
+            <x-admin.filter-field id="users-created-from" label="Created from" type="date" name="created_from"
+                :value="old('created_from', $filters['created_from'] ?? '')" />
 
-        <x-admin.filter-field id="users-created-to" label="Created to" type="date" name="created_to" :value="old('created_to', $filters['created_to'] ?? '')" />
+            <x-admin.filter-field id="users-created-to" label="Created to" type="date" name="created_to"
+                :value="old('created_to', $filters['created_to'] ?? '')" />
+        </fieldset>
 
         <input type="hidden" name="created_timezone" data-timezone-input
             data-timezone-labels="users-created-from,users-created-to" value="{{ config('app.timezone') }}">

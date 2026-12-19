@@ -4,7 +4,7 @@
     $label = $listing->isAuction() ? ($listing->leadingBid ? 'Current bid' : 'Starting bid') : 'Buy now';
 @endphp
 
-<div class="flex items-end justify-between gap-3">
+<div class="flex flex-wrap items-end justify-between gap-3">
     <div>
         <div class="text-foreground-muted flex items-center gap-2">
             {{ $label }}

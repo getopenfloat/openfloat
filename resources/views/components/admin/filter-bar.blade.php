@@ -2,7 +2,7 @@
 
 <form method="GET" action="{{ $action }}" role="search" aria-label="{{ $label }}"
     {{ $attributes->class(['card p-4']) }}>
-    <ul class="text-destructive text-sm has-[li]:mb-3" role="alert" data-filter-messages>
+    <ul class="text-destructive text-sm has-[li]:mb-3" aria-live="assertive" aria-atomic="true" data-filter-messages>
         @foreach ($messages as $message)
             <li>{{ $message }}</li>
         @endforeach
@@ -12,8 +12,8 @@
         {{ $slot }}
 
         <div class="flex gap-2">
-            <button class="btn btn-primary btn-sm h-10" type="submit">Apply</button>
-            <a class="btn btn-sm h-10" href="{{ $action }}" data-clear-filters>Clear</a>
+            <button class="btn btn-primary btn-sm min-h-10" type="submit">Apply</button>
+            <a class="btn btn-sm min-h-10" href="{{ $action }}" data-clear-filters>Clear</a>
         </div>
     </div>
 </form>
