@@ -19,7 +19,7 @@
             <button type="button" @class([
                 'btn btn-sm',
                 'btn-destructive' => $decision === ReportState::Resolved,
-            ]) data-open-dialog="{{ $dialogId }}"
+            ]) commandfor="{{ $dialogId }}" command="show-modal"
                 aria-label="{{ $label }} report {{ $report->id }}">{{ $label }}</button>
             <x-confirm-dialog :id="$dialogId" :title="$label . ' report #' . $report->id . '?'" :confirm="$label" :action="$action" reason>
                 {{ $description }}

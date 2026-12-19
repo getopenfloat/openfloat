@@ -12,7 +12,7 @@
         @if ($listing->description !== '')
             <form method="POST" action="{{ route('admin.listings.redact', $params) }}">
                 @csrf
-                <button class="btn btn-sm" type="button" data-open-dialog="redact-listing">Redact
+                <button class="btn btn-sm" type="button" commandfor="redact-listing" command="show-modal">Redact
                     description</button>
                 <x-confirm-dialog id="redact-listing" title="Redact listing description?" confirm="Redact description"
                     :action="route('admin.listings.redact', $params)" reason>
@@ -23,7 +23,7 @@
         @if ($listing->purchase?->rating?->comment)
             <form method="POST" action="{{ route('admin.listings.redact-rating', $params) }}">
                 @csrf
-                <button class="btn btn-sm" type="button" data-open-dialog="redact-rating">Redact rating
+                <button class="btn btn-sm" type="button" commandfor="redact-rating" command="show-modal">Redact rating
                     comment</button>
                 <x-confirm-dialog id="redact-rating" title="Redact rating comment?" confirm="Redact comment"
                     :action="route('admin.listings.redact-rating', $params)" reason>

@@ -1,20 +1,18 @@
 document.addEventListener('click', (event) => {
-    const trigger = event.target.closest('[data-open-dialog]');
-    if (trigger) {
-        const field = trigger.dataset.validateField;
-        if (!field || trigger.form.elements.namedItem(field).reportValidity()) {
-            document.getElementById(trigger.dataset.openDialog).showModal();
-        }
-    }
-    const closer = event.target.closest('[data-close-dialog]');
-    closer?.closest('dialog').close(closer.dataset.closeDialog);
+    const trigger = event.target.closest('[data-validate-field]');
+    const field = trigger?.form?.elements?.namedItem(
+        trigger.dataset.validateField,
+    );
+    if (field?.reportValidity && !field.reportValidity())
+        event.preventDefault();
 });
 
 export async function confirmAction(message, confirmLabel = 'Confirm') {
     const dialog = document.getElementById('form-confirm');
     dialog.querySelector('#form-confirm-description').textContent = message;
-    dialog.querySelector('[data-close-dialog="accepted"]').textContent =
-        confirmLabel;
+    dialog.querySelector(
+        'button[command="close"][value="accepted"]',
+    ).textContent = confirmLabel;
     dialog.returnValue = '';
     dialog.showModal();
     await new Promise((resolve) =>
