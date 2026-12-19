@@ -26,7 +26,7 @@ class NewItemController extends Controller
             ->select('item_variant.*')
             ->join('item', 'item.id', '=', 'item_variant.item_id')
             ->when($query !== '', fn ($builder) => $builder->where('item.name', 'ilike', Format::likePattern($query)))
-            ->with('item')
+            ->with('item.rarity')
             ->orderBy('item.name')
             ->orderBy('item_variant.id')
             ->paginate(24)

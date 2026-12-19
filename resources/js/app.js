@@ -21,6 +21,7 @@ import { initializeWearFilters } from './wear-filter';
 import { initializeFormConfirm } from './form-confirm';
 import { initializePriceCharts } from './price-chart';
 import { initializeTimezoneInputs, updateLocalTimes } from './local-time';
+import { initializeLiveSearch } from './live-search';
 
 initializeRemotePopovers();
 initializeMarketScroll();
@@ -31,5 +32,6 @@ initializeMarketFilters();
 initializeWearFilters();
 initializeFormConfirm();
 initializePriceCharts();
+initializeLiveSearch();
 updateLocalTimes();
 initializeTimezoneInputs();
