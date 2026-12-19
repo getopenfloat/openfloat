@@ -39,7 +39,7 @@
                     'idPrefix' => 'price-alert',
                 ])
                 <div class="mt-5 flex flex-wrap justify-end gap-2">
-                    <button class="btn" type="button" data-close-dialog>Cancel</button>
+                    <button class="btn" type="button" commandfor="price-alert" command="close">Cancel</button>
                     <button class="btn btn-primary" type="submit">Save price alert</button>
                 </div>
             </form>

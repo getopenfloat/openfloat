@@ -77,7 +77,7 @@
         <input name="price" type="hidden" value="{{ $listing->price }}">
         <div class="flex gap-2">
             <button class="btn btn-primary flex-1" type="submit" data-listing-action>Buy now</button>
-            <button class="btn" type="button" data-open-dialog="price-alert">
+            <button class="btn" type="button" commandfor="price-alert" command="show-modal">
                 <x-icons.bell class="size-4" />Add alert</button>
         </div>
         <p class="text-foreground-muted mt-2 text-xs">Available to you <x-credit :amount="$availableCredit" /></p>

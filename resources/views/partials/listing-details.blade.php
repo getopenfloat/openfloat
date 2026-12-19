@@ -44,7 +44,7 @@
                 @if (auth()->user()?->isActive() &&
                         $instance->user_id !== auth()->id() &&
                         !($listing->isOpen() && !$listing->isAuction()))
-                    <button class="btn" type="button" data-open-dialog="price-alert">
+                    <button class="btn" type="button" commandfor="price-alert" command="show-modal">
                         <x-icons.bell class="size-4" />Add alert</button>
                 @endif
 

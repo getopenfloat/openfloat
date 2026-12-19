@@ -151,7 +151,8 @@
                     </div>
                     <x-form-fieldset legend="Create listing" heading="h3">
                         <x-listing-fields :listing="$listing" />
-                        <button class="btn btn-primary mt-4" type="button" data-open-dialog="demo-confirm">Preview</button>
+                        <button class="btn btn-primary mt-4" type="button" commandfor="demo-confirm"
+                            command="show-modal">Preview</button>
                     </x-form-fieldset>
                 </div>
             </section>
@@ -196,7 +197,8 @@
             <section id="overlays">
                 <h2>Overlays</h2>
                 <div class="flex flex-wrap items-center gap-4">
-                    <button class="btn btn-primary btn-sm" type="button" data-open-dialog="demo-confirm">Open
+                    <button class="btn btn-primary btn-sm" type="button" commandfor="demo-confirm"
+                        command="show-modal">Open
                         dialog</button>
                     <x-confirm-dialog id="demo-confirm" title="Publish this listing?" confirm="Publish">
                         This is a preview. Confirming closes the dialog without publishing anything.

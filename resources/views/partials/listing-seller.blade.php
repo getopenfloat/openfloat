@@ -28,5 +28,5 @@
 
 @can('report', $listing)
     <button class="text-foreground-muted hover:text-foreground self-start underline-offset-4 hover:underline" type="button"
-        data-open-dialog="report-listing">Report this listing</button>
+        commandfor="report-listing" command="show-modal">Report this listing</button>
 @endcan

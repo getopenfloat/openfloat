@@ -32,7 +32,7 @@
                 <button class="btn" type="submit" formaction="{{ route('admin.users.unblock', $params) }}"
                     formnovalidate>Unblock user</button>
             @endif
-            <button class="btn btn-destructive" type="button" data-open-dialog="delete-user-dialog"
+            <button class="btn btn-destructive" type="button" commandfor="delete-user-dialog" command="show-modal"
                 data-validate-field="reason">
                 {{ $invited ? 'Cancel invitation' : 'Delete user' }}
             </button>

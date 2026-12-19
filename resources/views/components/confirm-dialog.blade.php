@@ -18,12 +18,13 @@
             required></textarea>
     @endif
     <div class="mt-5 flex flex-wrap justify-end gap-2">
-        <button class="btn" type="button" data-close-dialog autofocus>Cancel</button>
+        <button class="btn" type="button" commandfor="{{ $id }}" command="close">Cancel</button>
         @if ($action)
             <button class="btn btn-destructive" type="submit" formaction="{{ $action }}"
                 @if (!$reason) formnovalidate @endif>{{ $confirm }}</button>
         @else
-            <button class="btn btn-primary" type="button" data-close-dialog="accepted">{{ $confirm }}</button>
+            <button class="btn btn-primary" type="button" commandfor="{{ $id }}" command="close"
+                value="accepted">{{ $confirm }}</button>
         @endif
     </div>
 </dialog>
