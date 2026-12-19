@@ -300,6 +300,9 @@
     .alert-error {
         @apply bg-destructive text-destructive-foreground;
     }
+    .alert-warning {
+        @apply bg-amber-500 text-black;
+    }
     .alert-info {
         @apply bg-info;
     }

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Administration - OpenFloat')
+@section('title', 'Home | Administration')
 
 @section('content')
     <div class="-mx-2 sm:mx-0">

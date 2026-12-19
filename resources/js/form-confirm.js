@@ -9,9 +9,15 @@ export function initializeFormConfirm() {
 
         // A button can ask for its own confirmation, like Publish next to Save.
         const form = event.target;
-        const message =
-            event.submitter?.dataset.confirm ?? form.dataset.confirm;
+        let message = event.submitter?.dataset.confirm ?? form.dataset.confirm;
         if (!message) return;
+        // "{amount}" shows what was typed in the amount field, such as the bid, since the server can't know it.
+        const amount = form.elements.namedItem('amount');
+        if (amount?.value && Number.isFinite(Number(amount.value)))
+            message = message.replaceAll(
+                '{amount}',
+                Number(amount.value).toFixed(2),
+            );
 
         event.preventDefault();
         if (!(await confirmAction(message))) return;

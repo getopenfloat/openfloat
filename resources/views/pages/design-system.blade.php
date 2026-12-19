@@ -7,7 +7,7 @@
 @use('Illuminate\Support\MessageBag')
 @use('Illuminate\Support\ViewErrorBag')
 
-@section('title', 'Design system - OpenFloat')
+@section('title', 'Design system | OpenFloat')
 
 @section('content')
     @php

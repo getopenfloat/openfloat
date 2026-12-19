@@ -41,9 +41,11 @@
 
     @section('main')
         <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
-            @if (session('success'))
-                <x-alert type="success" class="mb-8">{{ session('success') }}</x-alert>
-            @endif
+            @foreach (['success', 'warning', 'info'] as $flash)
+                @if (session($flash))
+                    <x-alert :type="$flash" class="mb-8">{{ session($flash) }}</x-alert>
+                @endif
+            @endforeach
 
             @yield('content')
         </main>

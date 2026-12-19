@@ -21,6 +21,7 @@ class InventoryController extends Controller
                 'currentSnapshot', 'observed_name', 'ilike', Format::likePattern($search)
             ))
             ->with([
+                'inventoryListing.leadingBid',
                 'inventoryListing.snapshot.instance',
                 'currentSnapshot',
                 'variant.item.rarity',

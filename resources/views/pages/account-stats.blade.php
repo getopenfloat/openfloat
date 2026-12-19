@@ -3,7 +3,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Statistics | OpenFloat')
+@section('title', 'My trade statistics | OpenFloat')
 
 @section('content')
     @php
@@ -51,7 +51,7 @@
                         <dt class="text-foreground-muted text-sm">{{ $label }}</dt>
                         <dd class="mt-1 flex items-center gap-1.5 text-2xl font-bold tabular-nums">
                             @if ($type === 'credit')
-                                <x-credit :amount="$value" />
+                                <x-credit :amount="Format::credit($value)" />
                             @elseif ($type === 'rating')
                                 <x-icons.star class="size-5" />{{ $value ?? '-' }}
                             @else

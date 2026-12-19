@@ -1,10 +1,11 @@
-@use('Illuminate\Support\Str')
+@use('App\Support\Format')
 
 @php
     $points = $sales
         ->reverse()
         ->map(fn($sale) => ['t' => $sale->created_at->toIso8601String(), 'price' => (float) $sale->amount])
         ->values();
+    $hasFloat = $sales->contains(fn($sale) => $sale->listing->snapshot->instance->float_value !== null);
 @endphp
 
 @if ($sales->isNotEmpty())
@@ -21,7 +22,9 @@
                     <tr>
                         <th class="pb-2 font-medium" scope="col">Sold</th>
                         <th class="pb-2 font-medium" scope="col">Price</th>
-                        <th class="pb-2 text-right font-medium" scope="col">Float</th>
+                        @if ($hasFloat)
+                            <th class="pb-2 text-right font-medium" scope="col">Float</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-border divide-y">
@@ -36,8 +39,11 @@
                                         class="sr-only"> for {{ $sale->amount }} credits</span></a>
                             </td>
                             <td class="py-2 font-semibold"><x-credit :amount="$sale->amount" /></td>
-                            <td class="py-2 text-right tabular-nums">
-                                {{ Str::limit($sale->listing->snapshot->instance->float_value ?? '', 8, '') }}</td>
+                            @if ($hasFloat)
+                                @php($saleFloat = $sale->listing->snapshot->instance->float_value)
+                                <td class="py-2 text-right tabular-nums">
+                                    {{ $saleFloat !== null ? Format::float($saleFloat) : 'N/A' }}</td>
+                            @endif
                         </tr>
                     @endforeach
                 </tbody>

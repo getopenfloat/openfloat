@@ -77,7 +77,8 @@
                                         <x-credit class="font-semibold" :amount="$credit['available']" />
                                         @if ($credit['reserved'] > 0)
                                             <span
-                                                class="text-foreground-muted text-xs max-sm:hidden">+{{ $credit['reserved'] }}</span>
+                                                class="text-foreground-muted text-xs max-sm:hidden">{{ $credit['reserved'] }}
+                                                on hold</span>
                                         @endif
                                     </button>
                                     <div
