@@ -16,8 +16,7 @@ class ListingReportController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
 
         if ($listing->reports()->where('reporter_id', $request->user()->id)->where('state', ReportState::Open)->exists()) {
-            // It's not REALLY a success state but yeah it's close in meaning
-            return back()->with('success', 'You\'ve already reported this listing! An admin will get around to it eventually!');
+            return back()->with('info', 'You have already reported this listing. An administrator will review it.');
         }
 
         $report = $listing->reports()->make(['reason' => $data['reason']]);

@@ -3,6 +3,7 @@
 @php
     $variant = match ($type) {
         'success' => 'alert-success',
+        'warning' => 'alert-warning',
         'error' => 'alert-error',
         default => 'alert-info',
     };

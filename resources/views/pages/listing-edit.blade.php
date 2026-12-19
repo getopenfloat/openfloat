@@ -16,7 +16,9 @@
             @method('PATCH')
             <p class="text-foreground-muted text-sm">{{ $listing->kind->label() }}
                 @if ($listing->deadline)
-                    · Deadline: {{ $listing->deadline->format('j M Y, H:i') }} {{ config('app.timezone') }}
+                    · Deadline: <time data-local-time
+                        datetime="{{ $listing->deadline->toIso8601String() }}">{{ $listing->deadline->format('j M Y, H:i') }}
+                        {{ config('app.timezone') }}</time>
                 @endif
             </p>
             <x-listing-fields :listing="$listing" :is-auction="$listing->kind === ListingKind::Auction" />

@@ -2,7 +2,7 @@
 
 @extends('layouts.admin')
 
-@section('title', $user->display_name . ' | Administration')
+@section('title', ($editing ? 'Manage ' : 'Inspect ') . $user->display_name . ' | Administration')
 
 @section('content')
     <div class="flex flex-wrap gap-2">

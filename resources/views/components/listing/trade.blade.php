@@ -24,7 +24,7 @@
 
 @if ($canTrade && $isAuction && !$isWinning)
     <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.bid', $listing) }}"
-        data-confirm="Place this bid on {{ $listing->snapshot->observed_name }}? The amount stays on hold until you're outbid or the auction ends.">
+        data-confirm="Bid {amount} on {{ $listing->snapshot->observed_name }}? The amount stays on hold until you're outbid or the auction ends.">
         @csrf
         <label class="text-sm font-medium" for="bid-amount">Your bid</label>
         <div class="flex gap-2">

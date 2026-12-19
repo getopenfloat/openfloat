@@ -2,7 +2,8 @@
 
 @extends('layouts.app')
 
-@section('title', 'My inventory | OpenFloat')
+@section('title', (['draft' => 'My drafts', 'active' => 'My listings on sale', 'ended' => 'My ended listings'][$status]
+    ?? 'My listings') . ' | OpenFloat')
 
 @section('content')
     @include('partials.inventory-tabs', ['current' => $status])
@@ -39,7 +40,7 @@
                     };
                     [$badge, $badgeClass] = match (true) {
                         $isDraft => ['Draft', ''],
-                        $listing->state === ListingState::Active => ['Active', 'badge-primary'],
+                        $listing->state === ListingState::Active => ['On sale', 'badge-primary'],
                         $listing->state === ListingState::Stopped => ['Stopped', 'badge-destructive'],
                         $listing->leadingBid !== null || !$listing->isAuction() => ['Sold', ''],
                         default => ['No bids', ''],

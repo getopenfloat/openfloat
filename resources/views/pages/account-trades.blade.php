@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'My trades | OpenFloat')
+@section('title', ($side === 'purchases' ? 'My purchases' : 'My sales') . ' | OpenFloat')
 
 @section('content')
     @php

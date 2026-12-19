@@ -1,6 +1,6 @@
 @php
     $tabs = [['Items', route('inventory', ['search' => $search ?: null]), $current === 'items']];
-    foreach (['draft' => 'Drafts', 'active' => 'Active', 'ended' => 'Ended'] as $value => $text) {
+    foreach (['draft' => 'Drafts', 'active' => 'On sale', 'ended' => 'Ended'] as $value => $text) {
         $tabs[] = [
             $text,
             route('listings.index', ['status' => $value, 'search' => $search ?: null]),

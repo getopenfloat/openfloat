@@ -1,5 +1,6 @@
 @use('App\Enums\ListingState')
 @use('App\Support\Format')
+@use('Illuminate\Support\Str')
 
 @extends('layouts.app')
 
@@ -58,6 +59,7 @@
                 @php
                     $snapshot = $instance->currentSnapshot;
                     $listing = $instance->inventoryListing;
+                    $price = $listing?->currentPrice();
                     [$url, $action] = match ($listing?->state) {
                         ListingState::Active => [route('listings.show', $listing), null],
                         ListingState::Draft => auth()->user()->can('updateDraft', $listing)
@@ -73,7 +75,9 @@
                             $instance->float_value !== null ? Format::float($instance->float_value) : null,
                             $instance->pattern_seed !== null ? '#' . $instance->pattern_seed : null,
                             $snapshot?->custom_name ? '“' . $snapshot->custom_name . '”' : null,
-                            $snapshot?->counter !== null ? 'Counter ' . $snapshot->counter : null,
+                            $snapshot?->counter !== null
+                                ? $snapshot->counter . ' StatTrak™ ' . Str::plural('kill', $snapshot->counter)
+                                : null,
                         ],
                         fn($detail) => $detail !== null,
                     );
@@ -89,8 +93,8 @@
                     @endif
                     <x-slot:aside>
                         @if ($listing?->state === ListingState::Active)
-                            @if ($listing->price !== null)
-                                <x-credit class="text-base font-semibold" :amount="$listing->price" />
+                            @if ($price !== null)
+                                <x-credit class="text-base font-semibold" :amount="$price" />
                             @endif
                             <span class="badge badge-primary">{{ $listing->kind->label() }}</span>
                         @elseif ($action)

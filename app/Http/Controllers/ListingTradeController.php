@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
+use App\Support\Format;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,8 +23,16 @@ class ListingTradeController extends Controller
             return redirect()->route('listings.show', $listing)->withErrors(['trade' => $this->databaseRule($e)]);
         }
 
+        $amount = Format::credit($data['amount']);
+
+        $leader = $listing->leadingBid()->first();
+        if ($leader && (int) $leader->bidder_id !== $request->user()->id) {
+            return redirect()->route('listings.show', $listing)
+                ->with('warning', "Your bid of {$amount} was placed, but you were outbid right away by an automatic bid.");
+        }
+
         return redirect()->route('listings.show', $listing)
-            ->with('success', "Bid placed. {$data['amount']} of your credit is held until you are outbid or the auction ends.");
+            ->with('success', "Bid placed. {$amount} of your credit is held until you are outbid or the auction ends.");
     }
 
     public function automaticBid(Request $request, Listing $listing): RedirectResponse
@@ -57,7 +66,7 @@ class ListingTradeController extends Controller
         }
 
         return redirect()->route('listings.show', $listing)
-            ->with('success', "Purchase complete. {$data['price']} was taken from your credit and the item is now in your inventory.");
+            ->with('success', 'Purchase complete. '.Format::credit($data['price']).' was taken from your credit and the item is now in your inventory.');
     }
 
     private function money(): array
