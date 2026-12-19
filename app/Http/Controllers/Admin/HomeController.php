@@ -37,7 +37,6 @@ class HomeController extends Controller
             ->limit($actions ? 5 : 1)->get();
 
         return view('admin.home', [
-            'date' => $now,
             'days' => $days,
             'periods' => self::PERIODS,
             'actions' => $actions,
