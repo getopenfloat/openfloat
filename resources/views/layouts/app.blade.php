@@ -60,7 +60,7 @@
                     </a>
                     <p class="text-foreground-muted mt-4 max-w-xs">Buy, sell and auction Counter-Strike 2
                         items.</p>
-                    <p class="text-foreground-muted/70 mt-4 text-xs">LBAW 2026/27 · Group 2621</p>
+                    <p class="text-foreground-muted mt-4 text-xs">LBAW 2026/27 · Group 2621</p>
                 </div>
 
                 @php
@@ -79,7 +79,7 @@
                     ];
                 @endphp
                 @foreach ($footer as $heading => $links)
-                    <nav>
+                    <nav aria-label="{{ $heading }}">
                         <h2 class="font-semibold">{{ $heading }}</h2>
                         <ul class="text-foreground-muted mt-4 space-y-3">
                             @foreach ($links as $label => $url)

@@ -15,7 +15,7 @@
     }
 @endphp
 
-<nav>
+<nav aria-label="Breadcrumb">
     <ol class="text-foreground-muted flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
         @foreach ($crumbs as [$label, $url])
             <li class="flex items-center gap-1.5">

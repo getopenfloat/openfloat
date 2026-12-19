@@ -22,7 +22,8 @@
         @endif
         <x-icons.search
             class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
-        <input class="input w-full pl-9" name="search" type="search" value="{{ $search }}" maxlength="100"
-            placeholder="Search by item name" aria-label="Search your items">
+        <label class="sr-only" for="inventory-search">Search your items</label>
+        <input class="input w-full pl-9" id="inventory-search" name="search" type="search" value="{{ $search }}"
+            maxlength="100" placeholder="Search by item name">
     </form>
 </div>

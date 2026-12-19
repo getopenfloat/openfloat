@@ -10,7 +10,7 @@
 @if ($sales->isNotEmpty())
     <x-panel title="Sales of this edition">
         @if ($points->count() > 1)
-            <div class="mb-4 h-64">
+            <div class="mb-4 aspect-[3/2] sm:aspect-[5/2]">
                 <canvas data-price-chart data-points='@json($points)' role="img"
                     aria-label="Sale price of this edition over time"></canvas>
             </div>
@@ -28,9 +28,12 @@
                     @foreach ($sales as $sale)
                         <tr>
                             <td class="py-2">
-                                <a class="hover:underline" href="{{ route('listings.show', $sale->listing) }}"
+                                <a class="decoration-foreground-muted hover:decoration-foreground underline underline-offset-2"
+                                    href="{{ route('listings.show', $sale->listing) }}"
                                     data-local-title="{{ $sale->created_at->toIso8601String() }}"
-                                    title="{{ $sale->created_at->format('d M Y, H:i') }}">{{ $sale->created_at->diffForHumans() }}</a>
+                                    title="{{ $sale->created_at->format('d M Y, H:i') }}"><span class="sr-only">Sale
+                                        listing, sold </span>{{ $sale->created_at->diffForHumans() }}<span
+                                        class="sr-only"> for {{ $sale->amount }} credits</span></a>
                             </td>
                             <td class="py-2 font-semibold"><x-credit :amount="$sale->amount" /></td>
                             <td class="py-2 text-right tabular-nums">

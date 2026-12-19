@@ -21,10 +21,6 @@ document.addEventListener('submit', async (event) => {
     const { following, followers } = await response.json();
     const button = form.querySelector('button');
     button.setAttribute('aria-pressed', following);
-    button.setAttribute(
-        'aria-label',
-        following ? 'Unfollow auction' : 'Follow auction',
-    );
     form.querySelector('svg').setAttribute(
         'fill',
         following ? 'currentColor' : 'none',

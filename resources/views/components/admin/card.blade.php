@@ -49,7 +49,7 @@
         @endphp
         <p @class([
             'mt-1 flex items-center gap-1.5 text-xs',
-            'text-success' => $direction > 0,
+            'text-primary' => $direction > 0,
             'text-destructive' => $direction < 0,
             'text-foreground/70' => $direction === 0,
         ])>

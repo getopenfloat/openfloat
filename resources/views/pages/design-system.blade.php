@@ -149,7 +149,7 @@
                             </fieldset>
                         </div>
                     </div>
-                    <x-form-fieldset legend="Create listing">
+                    <x-form-fieldset legend="Create listing" heading="h3">
                         <x-listing-fields :listing="$listing" />
                         <button class="btn btn-primary mt-4" type="button" data-open-dialog="demo-confirm">Preview</button>
                     </x-form-fieldset>

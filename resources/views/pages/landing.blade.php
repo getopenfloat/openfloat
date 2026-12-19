@@ -18,8 +18,9 @@
                 your CS2 skins.
             </h1>
             <p class="text-foreground-muted mt-5 text-lg">An open-source marketplace for Counter-Strike 2 items.</p>
-            <form class="mt-7 flex gap-2" action="{{ route('market') }}" method="GET">
-                <input class="input max-w-86 w-full" name="query" type="search"
+            <form class="mt-7 flex gap-2" action="{{ route('market') }}" method="GET" role="search">
+                <label class="sr-only" for="landing-search">Search the market</label>
+                <input class="input max-w-86 w-full" id="landing-search" name="query" type="search"
                     placeholder="Search skins, knives, stickers..." maxlength="100">
                 <button class="btn btn-primary" type="submit">Search</button>
             </form>
@@ -33,7 +34,7 @@
         <div class="flex flex-col items-center px-6 py-10">
             @if ($featuredListing)
                 <div class="relative w-full max-w-80">
-                    <div class="hover-3d w-full">
+                    <div class="hover-3d hover-3d-controls w-full">
                         <x-item-card :listing="$featuredListing" />
                         @for ($i = 0; $i < 8; $i++)
                             <a href="{{ route('listings.show', $featuredListing) }}" aria-hidden="true" tabindex="-1"></a>
@@ -41,10 +42,10 @@
                     </div>
                     <img class="-rotate-15 pointer-events-none absolute -right-8 -top-14 z-10 w-28"
                         src="{{ asset('images/skin-guide/chameleon-inspecting.webp') }}" width="320" height="320"
-                        alt="Chameleon inspecting the featured skin">
+                        alt="" aria-hidden="true">
                 </div>
             @else
-                <div class="bg-card flex h-72 w-full max-w-80 items-center justify-center rounded-xl shadow">
+                <div class="bg-card flex min-h-72 w-full max-w-80 items-center justify-center rounded-xl shadow">
                     <p class="px-6 text-center">No current weapon sales happening</p>
                 </div>
             @endif
@@ -108,7 +109,7 @@
         <div class="relative mt-14 flex flex-col gap-3 lg:col-span-2 lg:mt-0">
             <img class="pointer-events-none absolute -top-20 right-0 w-24"
                 src="{{ asset('images/chameleon-questioning.webp') }}" width="384" height="384" loading="lazy"
-                alt="Chameleon holding a question mark">
+                alt="" aria-hidden="true">
             <x-accordion title="Can I sell items for real money?" name="landing-faq" open>
                 <p>No. OpenFloat uses <strong class="text-primary">test credit</strong>. Spend what you earn on other
                     items within the platform. You cannot withdraw cash or transfer items to Steam.</p>

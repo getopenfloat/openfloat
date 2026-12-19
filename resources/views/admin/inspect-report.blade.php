@@ -36,7 +36,7 @@
                 </p>
                 @if ($listing->state !== ListingState::Draft && !$listing->deleted_at)
                     <a class="text-primary text-sm underline" href="{{ route('listings.show', $listing) }}"
-                        aria-label="View public listing {{ $listing->id }}"> Public view </a>
+                        aria-label="Public view of listing {{ $listing->id }}"> Public view </a>
                 @endif
                 <span class="text-foreground-muted text-sm">·</span>
                 <a class="text-primary text-sm underline" href="{{ route('admin.listings.show', $listing) }}"

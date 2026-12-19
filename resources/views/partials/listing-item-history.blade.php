@@ -3,7 +3,8 @@
 @endphp
 
 @if ($trades->isNotEmpty())
-    <x-panel title="Item history ({{ $trades->count() }})">
+    <x-panel title="Item history ({{ $trades->count() }})"
+        description="Every sale of this exact item on OpenFloat, newest first.">
         <ol class="divide-border divide-y text-sm" data-item-history>
             @foreach ($trades as $trade)
                 <li class="flex items-center justify-between gap-4 py-2">
@@ -11,7 +12,8 @@
                         <span class="truncate">
                             <a class="font-medium hover:underline"
                                 href="{{ route('profile.show', $trade->listing->seller) }}">{{ $trade->listing->seller->display_name }}</a>
-                            <span class="text-foreground-muted" aria-label="sold to">&rarr;</span>
+                            <span class="text-foreground-muted" aria-hidden="true">&rarr;</span><span class="sr-only">sold
+                                to</span>
                             <a class="font-medium hover:underline"
                                 href="{{ route('profile.show', $trade->buyer) }}">{{ $trade->buyer->display_name }}</a>
                         </span>

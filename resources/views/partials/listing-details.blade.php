@@ -14,7 +14,7 @@
         <div class="flex min-w-0 flex-col gap-6 lg:row-span-2">
             <section class="card flex flex-col gap-5 p-5 text-sm">
                 <x-item.heading :instance="$instance" :snapshot="$snapshot" :title="$listing->title" detailed>
-                    <x-listing.follow :listing="$listing" detailed />
+                    <x-listing.follow :listing="$listing" />
                 </x-item.heading>
 
                 @if ($listing->isOpen())

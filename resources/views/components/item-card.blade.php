@@ -4,9 +4,12 @@
     $snapshot = $listing->snapshot;
     $url = $linked ? route('listings.show', $listing) : null;
     $endingSoon = $listing->deadline?->isBefore(now()->addHour());
+    $price = $listing->currentPrice();
+    $linkContext = $listing->kind->label() . ($listing->isOpen() && $price !== null ? ', ' . $price . ' credits' : '');
 @endphp
 
-<x-item-display :instance="$snapshot->instance" :snapshot="$snapshot" :href="$url" :description="$listing->description" {{ $attributes }}>
+<x-item-display :instance="$snapshot->instance" :snapshot="$snapshot" :href="$url" :description="$listing->description" :link-context="$linkContext"
+    {{ $attributes }}>
     @if ($listing->isOpen() && $listing->isAuction())
         <x-slot:badge>
             <span @class([

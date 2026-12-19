@@ -5,7 +5,6 @@
 @section('title', $user->display_name . ' | Administration')
 
 @section('content')
-    <h1 class="sr-only">{{ $user->display_name }}</h1>
     <div class="flex flex-wrap gap-2">
         <a class="btn btn-sm" href="{{ route('admin.users', $listParams) }}">Back to Users</a>
         @if (!$editing && $user->state !== AccountState::Closed)
@@ -33,7 +32,8 @@
         @endif
     </div>
 
-    <ul class="text-destructive mb-3 text-sm empty:hidden" role="alert" data-filter-messages></ul>
+    <ul class="text-destructive mb-3 text-sm empty:hidden" aria-live="assertive" aria-atomic="true" data-filter-messages>
+    </ul>
     <div data-admin-results data-admin-fragment="inventory" aria-live="polite">
         @include('admin.partials.user-inventory')
     </div>
