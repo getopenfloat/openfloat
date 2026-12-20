@@ -54,6 +54,10 @@ class PriceAlertController extends Controller
                 ->orderBy('name')->orderBy('id')->paginate(24)->withQueryString()
             : null;
 
+        if ($items !== null) {
+            abort_if($items->currentPage() > $items->lastPage(), 404);
+        }
+
         return view('pages.price-alert-new', compact('item', 'query', 'items'));
     }
 
@@ -61,8 +65,27 @@ class PriceAlertController extends Controller
     {
         Gate::authorize('activeAccount', User::class);
         $itemId = $request->integer('item_id');
+        $item = Item::find($itemId);
         // Errors go back to the full form for this item (also when the form was sent from the listing page dialog).
-        $form = route('price-alerts.create', Item::whereKey($itemId)->exists() ? ['item' => $itemId] : []);
+        $form = route('price-alerts.create', $item ? ['item' => $item->id] : []);
+
+        $hasFloat = $item?->min_float !== null && $item?->max_float !== null;
+        $minBound = $hasFloat ? (float) $item->min_float : 0.0;
+        $maxBound = $hasFloat ? (float) $item->max_float : 1.0;
+
+        $floatRules = $item && ! $hasFloat
+            ? ['prohibited', 'nullable', 'numeric']
+            : ['nullable', 'numeric', "between:{$minBound},{$maxBound}"];
+
+        $messages = [
+            'edition.exists' => 'This item does not come in that edition.',
+            'min_float.prohibited' => 'This item does not have a float value.',
+            'max_float.prohibited' => 'This item does not have a float value.',
+        ];
+        if ($hasFloat) {
+            $messages['min_float.between'] = "The lowest float for this item must be between {$minBound} and {$maxBound}.";
+            $messages['max_float.between'] = "The highest float for this item must be between {$minBound} and {$maxBound}.";
+        }
 
         try {
             $data = $request->validate([
@@ -71,16 +94,14 @@ class PriceAlertController extends Controller
                     Rule::exists('item_variant', 'edition')->where('item_id', $itemId)],
                 'kind' => ['nullable', Rule::enum(ListingKind::class)],
                 'max_price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
-                'min_float' => ['nullable', 'numeric', 'between:0,1'],
-                'max_float' => ['nullable', 'numeric', 'between:0,1', function (string $attribute, mixed $value, Closure $fail) use ($request) {
+                'min_float' => $floatRules,
+                'max_float' => [...$floatRules, function (string $attribute, mixed $value, Closure $fail) use ($request) {
                     if (is_numeric($request->input('min_float')) && (float) $value < (float) $request->input('min_float')) {
                         $fail('The highest float must be at least the lowest float.');
                     }
                 }],
                 'pattern_seed' => ['nullable', 'integer', 'between:0,1000'],
-            ], [
-                'edition.exists' => 'This item does not come in that edition.',
-            ]);
+            ], $messages);
         } catch (ValidationException $e) {
             throw $e->redirectTo($form);
         }
@@ -92,15 +113,15 @@ class PriceAlertController extends Controller
                 $data['edition'] ?? null,
                 $data['kind'] ?? null,
                 $data['max_price'],
-                $data['min_float'] ?? null,
-                $data['max_float'] ?? null,
+                $hasFloat ? ($data['min_float'] ?? null) : null,
+                $hasFloat ? ($data['max_float'] ?? null) : null,
                 $data['pattern_seed'] ?? null,
             ]));
         } catch (QueryException $e) {
             return redirect($form)->withErrors(['alert' => $this->databaseRule($e)])->withInput();
         }
 
-        $name = Item::find($data['item_id'])->name;
+        $name = $item->name;
         $price = Format::credit($data['max_price']);
 
         return redirect()->route('price-alerts.index')

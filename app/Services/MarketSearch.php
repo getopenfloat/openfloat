@@ -57,7 +57,8 @@ class MarketSearch
 
     private function fulltext(): bool
     {
-        return trim($this->filters['query'] ?? '') !== '' && ($this->filters['fulltext'] ?? true);
+        return trim($this->filters['query'] ?? '') !== ''
+            && filter_var($this->filters['fulltext'] ?? true, FILTER_VALIDATE_BOOLEAN);
     }
 
     private function filteredListings(?string $skipFacet = null): Builder

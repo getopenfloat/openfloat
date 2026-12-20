@@ -41,7 +41,13 @@
             'Account' => [
                 [route('account.credit'), 'credit', 'Credit', null, null],
                 [route('account.stats'), 'chart-column', 'Statistics', null, null],
-                [route('profile.edit'), 'settings', 'Account settings', null, null],
+                [
+                    $user->can('update', $user) ? route('profile.edit') : route('notifications.settings'),
+                    'settings',
+                    'Account settings',
+                    null,
+                    null,
+                ],
                 [route('profile.show', $user), 'user', 'Public profile', null, null],
             ],
         ];
@@ -51,7 +57,9 @@
         <section class="mb-8 flex flex-wrap items-center gap-4 print:mb-2">
             <x-avatar class="size-14 text-xl print:size-8 print:text-base" :user="$user" />
             <h1 class="min-w-0 flex-1 text-2xl font-bold print:text-lg">{{ $user->display_name }}</h1>
-            <a class="btn btn-primary" href="{{ route('inventory') }}">Sell an item</a>
+            @can('activeAccount', \App\Models\User::class)
+                <a class="btn btn-primary" href="{{ route('inventory') }}">Sell an item</a>
+            @endcan
         </section>
 
         @foreach ($groups as $heading => $rows)

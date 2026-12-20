@@ -41,8 +41,15 @@ export function initializeLiveListings() {
                     const card = container.querySelector(cardSelector);
                     if (!card) continue;
                     // Was the listing removed?
-                    if (html === null) card.remove();
-                    else {
+                    if (html === null) {
+                        card.remove();
+                        if (container.dataset.context === 'details') {
+                            const priceCopy = document.querySelector(
+                                '#price-alert [data-live-price-copy]',
+                            );
+                            if (priceCopy) priceCopy.hidden = true;
+                        }
+                    } else {
                         // Keep whatever is being typed, field errors, and the focus, when the card is replaced!
                         const errors = new Map();
                         card.querySelectorAll('[id$="-error"]').forEach((el) =>
@@ -67,6 +74,21 @@ export function initializeLiveListings() {
                         ].indexOf(focused);
                         card.outerHTML = html;
                         const fresh = container.querySelector(cardSelector);
+                        if (container.dataset.context === 'details') {
+                            const livePrice = fresh?.dataset.livePrice ?? '';
+                            const priceCopy = document.querySelector(
+                                '#price-alert [data-live-price-copy]',
+                            );
+                            if (priceCopy) {
+                                priceCopy.hidden = livePrice === '';
+                                const amountEl = priceCopy.querySelector(
+                                    '[data-credit-amount]',
+                                );
+                                if (amountEl && livePrice !== '') {
+                                    amountEl.textContent = livePrice;
+                                }
+                            }
+                        }
                         typed.forEach((value, inputId) => {
                             const replacement = fresh?.querySelector(
                                 `#${inputId}`,

@@ -28,16 +28,18 @@
                 <p class="text-foreground-muted text-sm">Import your CS2 items automatically.</p>
             @endif
         </div>
-        @if ($steam)
-            <form method="POST" action="{{ route('steam.destroy') }}"
-                data-confirm="Disconnect Steam? Your items and listings stay in OpenFloat.">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-sm" type="submit">Disconnect</button>
-            </form>
-        @else
-            <a class="btn btn-sm" href="{{ route('steam.redirect') }}">Connect Steam</a>
-        @endif
+        @can('activeAccount', \App\Models\User::class)
+            @if ($steam)
+                <form method="POST" action="{{ route('steam.destroy') }}"
+                    data-confirm="Disconnect Steam? Your items and listings stay in OpenFloat.">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-sm" type="submit">Disconnect</button>
+                </form>
+            @else
+                <a class="btn btn-sm" href="{{ route('steam.redirect') }}">Connect Steam</a>
+            @endif
+        @endcan
     </section>
 
     @if ($instances->isEmpty())
@@ -48,7 +50,9 @@
         @else
             <x-empty-state title="Your inventory is empty" image="empty-inventory">
                 <x-slot:actions>
-                    <a class="btn btn-primary" href="{{ route('inventory.new') }}">New item</a>
+                    @can('activeAccount', \App\Models\User::class)
+                        <a class="btn btn-primary" href="{{ route('inventory.new') }}">New item</a>
+                    @endcan
                     <a class="btn" href="{{ route('market') }}">Browse market</a>
                 </x-slot:actions>
             </x-empty-state>

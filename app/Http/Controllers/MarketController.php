@@ -15,6 +15,16 @@ class MarketController extends Controller
 {
     public function __invoke(Request $request): View|JsonResponse
     {
+        // Accept "true"/"false" query strings as documented in A7 (R201) alongside "1"/"0".
+        if (is_string($request->query('fulltext'))) {
+            $normalized = match (strtolower($request->query('fulltext'))) {
+                'true' => '1',
+                'false' => '0',
+                default => $request->query('fulltext'),
+            };
+            $request->merge(['fulltext' => $normalized]);
+        }
+
         // Validate the rules, then create a MarketSearch instance with the filters. Get the listings, paginate them, and return either JSON or a view.
         $filters = $request->validate(MarketSearch::rules());
         $query = trim($filters['query'] ?? '');

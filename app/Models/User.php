@@ -180,6 +180,7 @@ class User extends Authenticatable
     public function followedAuctions(): BelongsToMany
     {
         return $this->belongsToMany(Listing::class, 'auction_follow', 'user_id', 'listing_id')->using(AuctionFollow::class)
+            ->where('listing.state', ListingState::Active)
             ->whereNull('listing.deleted_at');
     }
 

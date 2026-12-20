@@ -34,7 +34,9 @@ class ListingPolicy
             return Response::deny();
         }
 
-        return $listing->kind === ListingKind::Auction && $this->view($user, $listing)->allowed()
+        return $listing->kind === ListingKind::Auction
+            && $listing->isOpen()
+            && $listing->deadline->isFuture()
             ? Response::allow()
             : Response::denyAsNotFound();
     }
