@@ -102,8 +102,12 @@
                 </div>
                 <div class="flex gap-1">
                     @foreach ($exteriors as $exterior)
+                        @php
+                            $presetMin = max($exterior->minFloat(), (float) $item->min_float);
+                            $presetMax = min($exterior->maxFloat(), (float) $item->max_float);
+                        @endphp
                         <button class="btn btn-xs flex-1" type="button" data-wear-preset
-                            data-min="{{ $exterior->minFloat() }}" data-max="{{ $exterior->maxFloat() }}"
+                            data-min="{{ $presetMin }}" data-max="{{ $presetMax }}"
                             title="{{ $exterior->label() }}, {{ $exterior->floatRange() }}"
                             aria-pressed="false">{{ $exterior->shortLabel() }}<span class="sr-only">,
                                 {{ $exterior->label() }}</span></button>
