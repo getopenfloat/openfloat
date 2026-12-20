@@ -22,8 +22,6 @@ class FollowController extends Controller
         $listings = $query
             ->with(['leadingBid', ...Listing::ITEM_RELATIONS])
             ->withCount(['bids', 'followers'])
-            // Live auctions first, ended ones after them.
-            ->orderByRaw("listing.state <> 'active'")
             ->orderBy('listing.deadline')
             ->orderBy('listing.id')
             ->paginate(12)
