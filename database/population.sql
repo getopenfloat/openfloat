@@ -268,6 +268,48 @@ BEGIN
 END
 $$;
 
+-- Some buyers resold what they bought here, so those items change hands more than once.
+-- The Glock Fade goes from m0rena to Rodrigo Dias and then to Rodrigo Teixeira.
+-- Columns: item, edition, holder who bought it earlier, next buyer, title, price, how long ago it sold.
+DO $$
+DECLARE r record; copy bigint; created bigint; sold bigint; avail numeric;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+      ('skin-39fd4dd08be3', 'normal', 5, 2, 'Talon Knife Slaughter', 1180, interval '118 days'),
+      ('skin-657a59e6566b', 'normal', 3, 8, 'Karambit Fade', 2040, interval '41 days'),
+      ('skin-da5da69785da', 'normal', 6, 1, 'Glock-18 Fade', 1460, interval '47 days'),
+      ('skin-da5da69785da', 'normal', 1, 3, 'Glock-18 Fade, bought here last month', 1495, interval '12 days')
+    ) AS t (code, edition, holder, buyer, title, price, ago)
+  LOOP
+    SELECT c.id INTO copy
+    FROM sale_time st
+      JOIN purchase p ON p.id = st.purchase_id
+      JOIN listing l ON l.id = p.listing_id
+      JOIN item_snapshot s ON s.id = l.snapshot_id
+      JOIN item_instance o ON o.id = s.instance_id
+      JOIN item_variant v ON v.id = o.variant_id
+      JOIN item i ON i.id = v.item_id
+      JOIN item_instance c ON c.user_id = p.buyer_id AND c.available AND same_item(c, o)
+    WHERE p.buyer_id = r.holder AND i.catalogue_code = r.code AND v.edition = r.edition::special_variant
+      AND st.sold_at < now() - r.ago - interval '2 days'
+    ORDER BY st.sold_at DESC LIMIT 1;
+    IF copy IS NULL THEN
+      RAISE EXCEPTION 'No earlier purchase of % by user %', r.code, r.holder;
+    END IF;
+    created := create_listing_draft(r.holder, copy, 'fixed_price', r.title, r.price);
+    PERFORM publish_listing(r.holder, created);
+    avail := get_available_credit(r.buyer);
+    IF avail < r.price THEN
+      INSERT INTO credit_movement (user_id, kind, amount, created_at)
+      VALUES (r.buyer, 'top_up', ceil((r.price - avail) / 50) * 50 + 100, now() - r.ago - interval '5 hours');
+    END IF;
+    sold := buy_listing(r.buyer, created, r.price);
+    INSERT INTO sale_time VALUES (sold, created, now() - r.ago, now() - r.ago - interval '1 day 6 hours');
+  END LOOP;
+END
+$$;
+
 -- Credit for the current market, added two weeks ago, before any of the open bids.
 INSERT INTO credit_movement (user_id, kind, amount, created_at)
 SELECT t.user_id, 'top_up', t.amount, now() - interval '14 days'
@@ -467,6 +509,54 @@ BEGIN
         '', '{}', '{}', NULL, NULL),
       (6, 'collectible-6001', 'genuine', 'fixed_price', 'Genuine Dust II Pin', 155, '5 days', NULL,
         '', '{}', '{}', NULL, NULL),
+      (6, 'skin-91a429af4a60', 'stattrak', 'fixed_price', 'StatTrak Redline, no stickers', 74, '2 days', NULL,
+        'Cheaper than the crafted ones, same skin.', '{}', '{}', NULL, NULL),
+      (8, 'skin-09205674e246', 'stattrak', 'auction', 'StatTrak AK Asiimov auction', 130, '1 day', '3 days',
+        '', '{sticker-7891}', '{0}', NULL, NULL),
+      (9, 'skin-ba052cf18c66', 'normal', 'fixed_price', 'AK-47 Bloodsport, clean', 61, '3 days', NULL,
+        'No stickers, no charm.', '{}', '{}', NULL, NULL),
+      (9, 'skin-74e670c4b279', 'normal', 'auction', 'Neon Rider, no stickers', 45, '1 day', '2 days 12 hours',
+        '', '{}', '{}', NULL, NULL),
+      (2, 'skin-69390026d135', 'normal', 'auction', 'AWP Lightning Strike, plain', 480, '2 days', '6 days',
+        'No stickers. Starting below the last few sales.', '{}', '{}', NULL, NULL),
+      (4, 'skin-7b1ef066823d', 'normal', 'fixed_price', 'AWP Neo-Noir, 2x Boom Trail', 34, '4 days', NULL,
+        '', '{sticker-7895,sticker-7895}', '{0,0}', NULL, NULL),
+      (8, 'skin-e8144faeae9f', 'normal', 'auction', 'M4A4 Neo-Noir, Hot Howl charm', 40, '2 days', '1 day 20 hours',
+        'The charm alone is worth most of the starting price.', '{}', '{}', 'keychain-7', 18800),
+      (2, 'skin-ca4eb6f53d0e', 'normal', 'fixed_price', 'M4A4 Desolate Space', 14.5, '2 days', NULL,
+        '', '{sticker-7885,sticker-7885}', '{0,0}', NULL, NULL),
+      (3, 'skin-c879dd5925b2', 'normal', 'fixed_price', 'Glock Water Elemental', 9, '2 days', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (3, 'skin-99526dbb85e6', 'normal', 'fixed_price', 'Glock Umbral Rabbit', 3.2, '2 days', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (5, 'skin-87ee5eacc505', 'normal', 'fixed_price', 'Desert Eagle Code Red', 44, '3 days', NULL,
+        '', '{sticker-1568}', '{0}', NULL, NULL),
+      (6, 'skin-c01d561550ed', 'normal', 'fixed_price', 'P90 Asiimov', 5.9, '1 day', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (5, 'skin-d466b1683b88', 'normal', 'fixed_price', 'Bayonet Doppler Phase 4', 2050, '3 days', NULL,
+        'Phase 4, more blue than pink. Buy it now if the auction gets too expensive.', '{}', '{}', NULL, NULL),
+      (9, 'agent-5308', 'normal', 'fixed_price', 'Special Agent Ava', 27, '1 day', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (2, 'sticker-1941', 'normal', 'fixed_price', 'NiKo Foil, Atlanta 2017', 155, '3 days', NULL,
+        'Unapplied.', '{}', '{}', NULL, NULL),
+      (7, 'sticker-108', 'normal', 'auction', 'Headhunter (Foil), starts at 250', 250, '1 day', '2 days',
+        '', '{}', '{}', NULL, NULL),
+      (2, 'keychain-7', 'normal', 'auction', 'Hot Howl charm auction', 55, '1 day', '4 days',
+        '', '{}', '{}', NULL, NULL),
+      (9, 'keychain-11', 'normal', 'fixed_price', 'Diamond Dog charm', 21, '2 days', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (8, 'patch-4557', 'normal', 'fixed_price', 'Howl patch, unapplied', 6.2, '2 days', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (9, 'crate-4846', 'normal', 'fixed_price', 'Recoil Case from a weekly drop', 0.29, '1 day', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (2, 'crate-4880', 'normal', 'fixed_price', 'Revolution Case, cheap', 0.58, '2 days', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (5, 'crate-4904', 'normal', 'fixed_price', 'Kilowatt Case drop', 0.65, '4 days', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (6, 'key-1392', 'normal', 'fixed_price', 'Recoil key', 2.49, '1 day', NULL,
+        '', '{}', '{}', NULL, NULL),
+      (8, 'key-1394', 'normal', 'fixed_price', 'Kilowatt key, spare', 2.55, '3 days', NULL,
+        '', '{}', '{}', NULL, NULL),
       -- These four end in the past further down.
       (3, 'skin-b14c9f234bc5', 'stattrak', 'auction', 'StatTrak Vulcan, Kato 15 NiP', 450, '10 days', '30 days',
         'Bright colours, the counter works. Starting at a fair price.', '{sticker-326}', '{0.1}', NULL, NULL),
@@ -505,6 +595,94 @@ BEGIN
 END
 $$;
 
+-- Buyers relisting the exact item they bought here earlier, so these listings show an item history.
+-- Columns: seller who bought it, item, edition, kind, title, price, age, time left, description.
+DO $$
+DECLARE r record; copy bigint; created bigint;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+      (1, 'skin-5fd3ee42a6c4', 'normal', 'fixed_price', 'AK Case Hardened, gold with some blue', 395, '3 days', NULL,
+        'Bought it here last month. Mostly gold, with a blue patch near the magazine.'),
+      (1, 'skin-2599a8720f89', 'normal', 'auction', 'Fire Serpent, from my collection', 1150, '2 days', '5 days',
+        'Had it for three months, the item history shows where it came from. Selling to fund Katowice 2014 stickers.'),
+      (6, 'skin-6c3fbb89c658', 'normal', 'fixed_price', 'Butterfly Crimson Web, three webs', 1720, '4 days', NULL,
+        'Bought it from Rodrigo Dias a few weeks ago. Three webs on the blade, one of them centred.'),
+      (2, 'skin-39fd4dd08be3', 'normal', 'fixed_price', 'Talon Slaughter, two owners on OpenFloat', 1240, '5 days', NULL,
+        'Bought from frostbyte a few months ago. Clean diamonds on the blade.'),
+      (8, 'skin-657a59e6566b', 'normal', 'fixed_price', 'Karambit Fade, mostly pink', 2190, '3 days', NULL,
+        'Pink and purple with a small yellow tip. The item history shows both earlier sales.'),
+      (3, 'skin-da5da69785da', 'normal', 'fixed_price', 'Glock-18 Fade, three owners here', 1530, '2 days', NULL,
+        'Bought from Rodrigo Dias, who bought it from m0rena. Full fade on the slide.'),
+      (7, 'skin-509033032197', 'normal', 'fixed_price', 'Moto Gloves POW!, barely used', 690, '3 days', NULL,
+        'Bought them here two months ago and hardly played with them.'),
+      (3, 'skin-be400920aea9', 'normal', 'auction', 'Tiger Strike gloves, no reserve', 880, '2 days', '3 days 8 hours',
+        'Relisting the pair I bought here two months ago. Starting under the buy-now price.'),
+      (9, 'skin-02db706d8db0', 'normal', 'fixed_price', 'Golden Coil, bought here', 92, '1 day', NULL,
+        'Selling to make room for a Printstream.'),
+      (4, 'skin-0770dabcd885', 'normal', 'fixed_price', 'USP-S Neo-Noir', 34, '2 days', NULL,
+        ''),
+      (6, 'skin-e30d23329629', 'normal', 'auction', 'Deagle Blaze, bought here months ago', 560, '1 day', '9 days',
+        'Starting under the buy-now price of the other Blaze.'),
+      (8, 'skin-1b3ca668024e', 'normal', 'fixed_price', 'AK-47 The Empress', 79, '4 days', NULL,
+        '')
+    ) AS t (seller, code, edition, kind, title, price, age, time_left, description)
+  LOOP
+    SELECT c.id INTO copy
+    FROM sale_time st
+      JOIN purchase p ON p.id = st.purchase_id
+      JOIN listing l ON l.id = p.listing_id
+      JOIN item_snapshot s ON s.id = l.snapshot_id
+      JOIN item_instance o ON o.id = s.instance_id
+      JOIN item_variant v ON v.id = o.variant_id
+      JOIN item i ON i.id = v.item_id
+      JOIN item_instance c ON c.user_id = p.buyer_id AND c.available AND same_item(c, o)
+    WHERE p.buyer_id = r.seller AND i.catalogue_code = r.code AND v.edition = r.edition::special_variant
+      AND st.sold_at < now() - r.age::interval - interval '1 day'
+    ORDER BY st.sold_at DESC LIMIT 1;
+    IF copy IS NULL THEN
+      RAISE EXCEPTION 'No earlier purchase of % by user %', r.code, r.seller;
+    END IF;
+    created := create_listing_draft(r.seller, copy, r.kind::listing_kind, r.title, r.price,
+      clock_timestamp() + r.time_left::interval, r.description);
+    PERFORM publish_listing(r.seller, created);
+    INSERT INTO live_listing VALUES (r.title, created, r.age::interval);
+  END LOOP;
+END
+$$;
+
+-- The AWP Asiimov Rodrigo Dias sold to lowpingjoao left OpenFloat when that account closed.
+-- TapDancer later got it in a Steam trade, imported it and lists it again.
+DO $$
+DECLARE original item_instance; item bigint; created bigint;
+BEGIN
+  SELECT o.* INTO original
+  FROM purchase p
+    JOIN listing_owner w ON w.listing_id = p.listing_id
+    JOIN listing l ON l.id = p.listing_id
+    JOIN item_snapshot s ON s.id = l.snapshot_id
+    JOIN item_instance o ON o.id = s.instance_id
+    JOIN item_variant v ON v.id = o.variant_id
+    JOIN item i ON i.id = v.item_id
+  WHERE p.buyer_id = 11 AND w.seller_id = 1 AND i.catalogue_code = 'skin-bb633c21fc25' AND v.edition = 'normal'
+  ORDER BY p.id DESC LIMIT 1;
+  IF original.id IS NULL THEN
+    RAISE EXCEPTION 'No AWP Asiimov sale from Rodrigo Dias to lowpingjoao';
+  END IF;
+  INSERT INTO item_instance (user_id, variant_id, float_value, pattern_seed, origin, source_identity, asset_identifier)
+  VALUES (7, original.variant_id, original.float_value, original.pattern_seed, 'steam', '76561198114263870', '41228593016')
+  RETURNING id INTO item;
+  INSERT INTO item_snapshot (instance_id, observed_name, tradable, marketable)
+  VALUES (item, 'AWP | Asiimov (' || CASE get_exterior_from_float(original.float_value)
+    WHEN 'factory_new' THEN 'Factory New' WHEN 'minimal_wear' THEN 'Minimal Wear' WHEN 'field_tested' THEN 'Field-Tested'
+    WHEN 'well_worn' THEN 'Well-Worn' ELSE 'Battle-Scarred' END || ')', true, true);
+  created := create_listing_draft(7, item, 'fixed_price', 'AWP Asiimov, back from Steam', 128, NULL,
+    'Got it in a Steam trade and imported it. It turns out it was sold on OpenFloat before, see the item history.');
+  PERFORM publish_listing(7, created);
+  INSERT INTO live_listing VALUES ('AWP Asiimov, back from Steam', created, interval '1 day');
+END
+$$;
+
 -- Follows come before the bids, so followers hear about them.
 INSERT INTO auction_follow (user_id, listing_id)
 SELECT f.user_id, l.listing_id
@@ -517,7 +695,9 @@ FROM (VALUES
   (3, 'Driver Gloves King Snake'),
   (4, 'AWP Dragon Lore'), (4, 'Bayonet Doppler'), (4, 'CS:GO Weapon Case, the first one'), (4, 'StatTrak Deagle Printstream'),
   (6, 'M4A4 Howl'), (7, 'Five-SeveN Hyper Beast, no reserve'), (8, 'AWP Dragon Lore'), (9, 'Bayonet Doppler'),
-  (5, 'Skeleton Knife Case Hardened')
+  (5, 'Skeleton Knife Case Hardened'),
+  (1, 'Tiger Strike gloves, no reserve'), (1, 'Headhunter (Foil), starts at 250'),
+  (5, 'Fire Serpent, from my collection'), (6, 'Fire Serpent, from my collection'), (9, 'Deagle Blaze, bought here months ago')
 ) AS f (user_id, title)
 JOIN live_listing l ON l.title = f.title;
 
@@ -563,7 +743,17 @@ BEGIN
       (54, 6, 'Sport Gloves Vice, auction', 2200, false), (55, 9, 'Sport Gloves Vice, auction', 2250, false),
       (56, 3, 'Crown (Foil) sticker', 850, false), (57, 1, 'Crown (Foil) sticker', 870, false),
       (58, 9, 'CS:GO Weapon Case, the first one', 90, false), (59, 7, 'CS:GO Weapon Case, the first one', 95, false),
-      (60, 9, 'CS:GO Weapon Case, the first one', 100, false)
+      (60, 9, 'CS:GO Weapon Case, the first one', 100, false),
+      (61, 6, 'Fire Serpent, from my collection', 1150, false), (62, 9, 'Fire Serpent, from my collection', 1180, false),
+      (63, 5, 'Tiger Strike gloves, no reserve', 880, false), (64, 1, 'Tiger Strike gloves, no reserve', 900, false),
+      (65, 7, 'Tiger Strike gloves, no reserve', 930, false),
+      (66, 4, 'Hot Howl charm auction', 55, false),
+      (67, 3, 'Headhunter (Foil), starts at 250', 250, false), (68, 6, 'Headhunter (Foil), starts at 250', 260, false),
+      (69, 3, 'Headhunter (Foil), starts at 250', 275, false),
+      (70, 1, 'Neon Rider, no stickers', 45, false),
+      (71, 4, 'M4A4 Neo-Noir, Hot Howl charm', 40, false),
+      (72, 5, 'StatTrak AK Asiimov auction', 130, false), (73, 2, 'StatTrak AK Asiimov auction', 138, false),
+      (74, 5, 'StatTrak AK Asiimov auction', 145, false), (75, 7, 'StatTrak AK Asiimov auction', 150, false)
     ) AS t (seq, bidder, title, amount, auto)
     ORDER BY seq
   LOOP
@@ -1000,5 +1190,12 @@ SELECT create_listing_draft(1, (
 -- Asiimov draft above (139 credits) sends him a notification.
 SELECT create_price_alert(4, (SELECT id FROM item WHERE catalogue_code = 'skin-bb633c21fc25'),
   NULL, NULL, 140, NULL, NULL, NULL);
+
+-- Rodrigo Dias waits for a cheaper iBUYPOWER Holo for his Katowice 2014 collection, and for
+-- a Case Hardened AK with the 661 blue gem pattern.
+SELECT create_price_alert(1, (SELECT id FROM item WHERE catalogue_code = 'sticker-60'),
+  NULL, NULL, 30000, NULL, NULL, NULL);
+SELECT create_price_alert(1, (SELECT id FROM item WHERE catalogue_code = 'skin-5fd3ee42a6c4'),
+  'normal', NULL, 2500, NULL, NULL, 661);
 
 ANALYZE;
