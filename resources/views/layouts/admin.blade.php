@@ -7,6 +7,7 @@
         'admin.users' => 'Users',
         'admin.listings' => 'Listings',
         'admin.reports' => 'Reports',
+        'admin.design' => 'Design',
     ]" />
 @endsection
 

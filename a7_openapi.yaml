@@ -1823,6 +1823,19 @@ paths:
         '302':
           $ref: '#/components/responses/AdminSignInRedirect'
 
+  /admin/design:
+    get:
+      operationId: R211
+      summary: 'R211: Design system'
+      description: 'Browse colours, typography, icons and interactive components. Access: ADM.'
+      tags:
+        - 'M05: Administration'
+      responses:
+        '200':
+          description: 'Ok. Show the design system.'
+        '302':
+          $ref: '#/components/responses/AdminSignInRedirect'
+
   /admin/users:
     get:
       operationId: R505

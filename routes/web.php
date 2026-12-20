@@ -88,7 +88,6 @@ Route::prefix('fragments')->group(function () {
 Route::get('/', LandingController::class)->name('landing');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/contact', 'pages.contact')->name('contact');
-Route::get('/design-system', DesignSystemController::class)->name('design-system');
 Route::view('/skin-guide', 'pages.skin-guide')->name('skin-guide');
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
 
@@ -165,6 +164,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('auth:admin')->group(function () {
         Route::get('/home', AdminHomeController::class)->name('home');
+        Route::get('/design', DesignSystemController::class)->name('design');
         Route::get('/users', AdminUsersController::class)->name('users');
         Route::get('/users/create', [CreateUserController::class, 'create'])->name('users.create');
         Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
