@@ -6,6 +6,7 @@ use App\Models\Listing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -28,6 +29,8 @@ class FollowController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        abort_if($listings->currentPage() > $listings->lastPage(), 404);
+
         return view('pages.following', compact('listings', 'endingSoon'));
     }
 
@@ -35,11 +38,26 @@ class FollowController extends Controller
     {
         Gate::authorize('follow', $listing);
 
-        $changes = $request->user()->followedAuctions()->toggle($listing->id);
+        $userId = $request->user()->id;
+
+        $deleted = DB::table('auction_follow')
+            ->where('user_id', $userId)
+            ->where('listing_id', $listing->id)
+            ->delete();
+
+        if ($deleted > 0) {
+            $following = false;
+        } else {
+            DB::table('auction_follow')->insertOrIgnore([
+                'user_id' => $userId,
+                'listing_id' => $listing->id,
+            ]);
+            $following = true;
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
-                'following' => $changes['attached'] !== [],
+                'following' => $following,
                 'followers' => $listing->followers()->count(),
             ]);
         }
