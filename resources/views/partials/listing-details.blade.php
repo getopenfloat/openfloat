@@ -4,7 +4,8 @@
     $instance = $snapshot->instance;
 @endphp
 
-<div class="flex flex-col gap-6" data-live-card data-listing-id="{{ $listing->id }}">
+<div class="flex flex-col gap-6" data-live-card data-listing-id="{{ $listing->id }}"
+    data-live-price="{{ $listing->isOpen() ? \App\Support\Format::credit($listing->leadingBid?->amount ?? $listing->price) : '' }}">
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
         <section class="card flex min-w-0 flex-col gap-5 p-4" aria-label="Item">
             <x-item.image :instance="$instance" :snapshot="$snapshot" detailed />

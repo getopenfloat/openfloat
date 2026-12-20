@@ -35,9 +35,9 @@
                 <p class="text-foreground-muted mb-4 mt-1 text-sm">Get a notification when any
                     <strong class="text-foreground">{{ $alertItem->name }}</strong> listing matching your filters is on
                     sale at your price, not just this one.
-                    @if ($listing->isOpen())
-                        It's now <x-credit :amount="$listing->leadingBid?->amount ?? $listing->price" /> here.
-                    @endif
+                    <span data-live-price-copy @if (!$listing->isOpen()) hidden @endif>
+                        It's now <x-credit :amount="\App\Support\Format::credit($listing->leadingBid?->amount ?? $listing->price)" /> here.
+                    </span>
                 </p>
                 @include('partials.price-alert-form', [
                     'item' => $alertItem,

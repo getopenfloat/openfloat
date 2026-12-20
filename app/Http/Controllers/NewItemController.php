@@ -32,6 +32,8 @@ class NewItemController extends Controller
             ->paginate(24)
             ->withQueryString();
 
+        abort_if($variants->currentPage() > $variants->lastPage(), 404);
+
         return view('pages.new-item', compact('variants', 'query'));
     }
 
