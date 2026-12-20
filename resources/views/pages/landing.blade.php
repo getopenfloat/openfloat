@@ -52,7 +52,7 @@
         </div>
     </div>
 
-    <section class="mt-20">
+    <section class="mt-20 print:break-inside-avoid">
         <h2 class="text-2xl font-bold">What you can do</h2>
         <div class="mt-6 grid gap-4 md:grid-cols-2">
             <div class="bg-card flex flex-col rounded-xl p-6 shadow md:row-span-2">

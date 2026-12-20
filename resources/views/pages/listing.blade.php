@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('title', $listing->snapshot->observed_name . ' | OpenFloat')
+@section('og_title', $listing->snapshot->observed_name)
+@section('og_description', $listing->kind->label() . ' on OpenFloat, the Counter-Strike 2 item marketplace.')
+@section('og_type', 'product')
+@section('og_image', $listing->snapshot->instance->variant->image ?: $listing->snapshot->instance->variant->item->image
+    ?: '')
+@section('og_image_alt', $listing->snapshot->observed_name)
 
 @section('content')
     <div class="mb-5">

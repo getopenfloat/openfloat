@@ -8,6 +8,31 @@
 
     <title>@yield('title', config('app.name', 'OpenFloat'))</title>
 
+    @php
+        $ogTitle =
+            trim($__env->yieldContent('og_title')) ?:
+            trim($__env->yieldContent('title', config('app.name', 'OpenFloat')));
+        $ogDescription =
+            trim($__env->yieldContent('og_description')) ?:
+            'Buy, sell and auction Counter-Strike 2 items on OpenFloat, an open-source marketplace.';
+        $ogImage = trim($__env->yieldContent('og_image'));
+        $ogImageAlt = trim($__env->yieldContent('og_image_alt')) ?: ($ogImage ? $ogTitle : 'OpenFloat logo');
+    @endphp
+    <meta name="description" content="{{ $ogDescription }}">
+    <meta property="og:site_name" content="{{ config('app.name', 'OpenFloat') }}">
+    <meta property="og:type" content="{{ $__env->yieldContent('og_type', 'website') }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if ($ogImage)
+        <meta property="og:image" content="{{ url($ogImage) }}">
+    @else
+        <meta property="og:image" content="{{ asset('images/logo-full.png') }}">
+        <meta property="og:image:width" content="384">
+        <meta property="og:image:height" content="95">
+    @endif
+    <meta property="og:image:alt" content="{{ $ogImageAlt }}">
+
     <script>
         let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ?
             'dark' :
