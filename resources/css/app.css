@@ -518,3 +518,115 @@
     ) {
     pointer-events: auto;
 }
+
+@media print {
+    @page {
+        margin: 1cm;
+    }
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    nav[aria-label='Pagination'] {
+        display: none !important;
+    }
+    :root,
+    :root[data-theme='dark'] {
+        color-scheme: light;
+        --card: #fff;
+        --background: #fff;
+        --foreground: #000;
+        --foreground-muted: #333;
+        --border: #999;
+        --secondary: #eee;
+        --secondary-foreground: #000;
+        --input: #bbb;
+        --primary: oklch(50% 0.15 143);
+        --primary-foreground: oklch(99% 0.01 143);
+        --info: oklch(62% 0.17 250);
+        --info-foreground: oklch(98% 0.01 250);
+        --success: oklch(66% 0.19 145);
+        --success-foreground: oklch(18% 0.05 145);
+        --destructive: oklch(55% 0.22 25);
+        --destructive-foreground: oklch(98% 0.01 25);
+    }
+    body > header,
+    body > footer,
+    dialog,
+    [popover],
+    .btn,
+    .phpdebugbar {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+        color: #000;
+    }
+    /* Full-height layouts overflow the printable area and leave a blank second page. */
+    body,
+    main {
+        min-height: 0 !important;
+    }
+    main {
+        max-width: none;
+        padding: 0;
+    }
+    .card {
+        box-shadow: none;
+        border: 1px solid #999;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        /* Firefox can't reliably avoid breaks inside flex boxes; a block box fragments safely. */
+        display: block;
+    }
+    .grid:has(> .card),
+    .grid:has(> [data-live-card]) {
+        display: block;
+    }
+    .grid:has(> .card) > *,
+    .grid:has(> [data-live-card]) > * {
+        margin-bottom: 1rem;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    /* Card grids: two columns via multicol, which Firefox fragments reliably. */
+    .grid:has(> article.card),
+    [data-market-items] {
+        columns: 2;
+        column-gap: 1rem;
+    }
+    figure,
+    tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    section:has(> h2 + .card) {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    :root[data-theme='dark'] .rarity-color {
+        color: oklch(from var(--rarity-color) min(l, 0.45) c h);
+    }
+    /* Firefox fragments block-level replaced elements across pages; atomic inlines can't split.
+       In the utilities layer so display utilities like `hidden` still win. */
+    @layer utilities {
+        img {
+            display: inline-block;
+        }
+    }
+    main a[target='_blank']::after {
+        content: ' (' attr(href) ')';
+        font-size: 0.8em;
+    }
+    .overflow-y-auto {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    h2,
+    h3 {
+        break-after: avoid;
+    }
+    main > :last-child {
+        margin-bottom: 0 !important;
+    }
+}

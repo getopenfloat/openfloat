@@ -3,6 +3,8 @@
 @extends('layouts.app')
 
 @section('title', $user->display_name . ' | OpenFloat')
+@section('og_title', $user->display_name . ' on OpenFloat')
+@section('og_type', 'profile')
 
 @section('content')
     <section class="mb-12" aria-labelledby="profile-name">
