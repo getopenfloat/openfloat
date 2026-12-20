@@ -10,7 +10,9 @@
 @endphp
 
 <x-page-header class="mb-6" title="My inventory" :back="route('account.overview')">
-    <a class="btn btn-primary" href="{{ route('inventory.new') }}">New item</a>
+    @can('activeAccount', \App\Models\User::class)
+        <a class="btn btn-primary" href="{{ route('inventory.new') }}">New item</a>
+    @endcan
 </x-page-header>
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">

@@ -5,19 +5,23 @@
 @section('content')
     <x-page-header title="Price alerts" description="Get a notification when an item you want is on sale at your price."
         :back="route('account.overview')">
-        @if ($alerts->isNotEmpty())
-            <a class="btn btn-primary" href="{{ route('price-alerts.create') }}">
-                <x-icons.plus class="size-4" />New price alert</a>
-        @endif
+        @can('activeAccount', \App\Models\User::class)
+            @if ($alerts->isNotEmpty())
+                <a class="btn btn-primary" href="{{ route('price-alerts.create') }}">
+                    <x-icons.plus class="size-4" />New price alert</a>
+            @endif
+        @endcan
     </x-page-header>
 
     @if ($alerts->isEmpty())
         <x-empty-state title="You have no price alerts" image="empty-watchlist">
             Choose an item, your maximum price and, if you like, a float range or pattern. We'll tell you when one goes
             on sale.
-            <x-slot:actions>
-                <a class="btn btn-primary" href="{{ route('price-alerts.create') }}">New price alert</a>
-            </x-slot:actions>
+            @can('activeAccount', \App\Models\User::class)
+                <x-slot:actions>
+                    <a class="btn btn-primary" href="{{ route('price-alerts.create') }}">New price alert</a>
+                </x-slot:actions>
+            @endcan
         </x-empty-state>
     @else
         <ul class="flex flex-col gap-4">

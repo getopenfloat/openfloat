@@ -41,6 +41,12 @@
 
     @section('main')
         <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
+            @if (auth()->getDefaultDriver() !== 'admin' && auth()->user()?->state === \App\Enums\AccountState::Blocked)
+                <x-alert type="warning" class="mb-8">Your account is blocked. You can still browse the market and view
+                    your
+                    history, but trading, creating items or alerts, and editing your profile are disabled.</x-alert>
+            @endif
+
             @foreach (['success', 'warning', 'info'] as $flash)
                 @if (session($flash))
                     <x-alert :type="$flash" class="mb-8">{{ session($flash) }}</x-alert>

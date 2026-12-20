@@ -22,7 +22,13 @@
             ],
             [
                 ['My profile', route('profile.show', auth()->user()), ['profile/' . auth()->id()]],
-                ['Account settings', route('profile.edit'), ['me/profile', 'me/notifications', 'me/credit']],
+                [
+                    'Account settings',
+                    auth()->user()->can('update', auth()->user())
+                        ? route('profile.edit')
+                        : route('notifications.settings'),
+                    ['me/profile', 'me/notifications', 'me/credit'],
+                ],
             ],
         ];
     }
