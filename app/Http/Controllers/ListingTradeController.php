@@ -18,14 +18,17 @@ class ListingTradeController extends Controller
         $data = $request->validate(['amount' => $this->money()]);
 
         try {
-            DB::transaction(fn () => DB::select('SELECT place_bid(?, ?, ?)', [$request->user()->id, $listing->id, $data['amount']]));
+            $leader = DB::transaction(function () use ($request, $listing, $data) {
+                DB::select('SELECT place_bid(?, ?, ?)', [$request->user()->id, $listing->id, $data['amount']]);
+
+                return $listing->leadingBid()->first();
+            });
         } catch (QueryException $e) {
             return redirect()->route('listings.show', $listing)->withErrors(['trade' => $this->databaseRule($e)]);
         }
 
         $amount = Format::credit($data['amount']);
 
-        $leader = $listing->leadingBid()->first();
         if ($leader && (int) $leader->bidder_id !== $request->user()->id) {
             return redirect()->route('listings.show', $listing)
                 ->with('warning', "Your bid of {$amount} was placed, but you were outbid right away by an automatic bid.");
