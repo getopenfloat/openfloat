@@ -27,7 +27,7 @@
         <ul class="divide-border max-h-80 divide-y overflow-y-auto" data-notification-list>
             @forelse ($events as $event)
                 @php($listingId = $event->kind === NotificationKind::Deleted ? null : $event->listing_id ?? $event->purchase?->listing_id)
-                <li @class(['relative px-4 py-3', 'hover:bg-foreground/5' => $listingId])>
+                <li data-event-id="{{ $event->id }}" @class(['relative px-4 py-3', 'hover:bg-foreground/5' => $listingId])>
                     @if ($listingId)
                         {{-- Stretched over the whole item, so the summary and time are clickable. --}}
                         <a class="absolute inset-0" href="{{ route('listings.show', $listingId) }}"

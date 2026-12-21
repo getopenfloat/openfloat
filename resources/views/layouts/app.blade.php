@@ -125,6 +125,11 @@
             </div>
         </footer>
     @show
+    @auth
+        <div role="status" data-notification-status hidden
+            class="border-border bg-card pointer-events-none fixed bottom-2 right-3 z-50 max-w-xs rounded-lg border px-4 py-3 text-sm shadow-lg">
+        </div>
+    @endauth
 </body>
 
 </html>

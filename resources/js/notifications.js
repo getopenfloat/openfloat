@@ -6,6 +6,11 @@ const dropdown = trigger?.closest('[data-dropdown]');
 if (dropdown) {
     let source;
     let version = 0;
+    const notice = document.querySelector('[data-notification-status]');
+    let latest = Number(
+        dropdown.querySelector('[data-event-id]')?.dataset.eventId ?? 0,
+    );
+    let hideNotice;
 
     function stop() {
         source?.close();
@@ -31,6 +36,26 @@ if (dropdown) {
                 '[data-notifications]',
             );
             if (!fresh) return;
+
+            const event = template.content.querySelector('[data-event-id]');
+            const id = Number(event?.dataset.eventId);
+            if (id > latest) {
+                latest = id;
+                if (
+                    notice &&
+                    fresh.querySelector('[data-unread-dot]') &&
+                    trigger.getAttribute('aria-expanded') !== 'true'
+                ) {
+                    notice.textContent = event
+                        .querySelector('p')
+                        .textContent.trim();
+                    notice.hidden = false;
+                    clearTimeout(hideNotice);
+                    hideNotice = setTimeout(() => {
+                        notice.hidden = true;
+                    }, 5000);
+                }
+            }
 
             trigger.setAttribute(
                 'aria-label',
