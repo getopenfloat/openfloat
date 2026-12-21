@@ -86,7 +86,7 @@
                         fn($detail) => $detail !== null,
                     );
                 @endphp
-                <x-item-row :variant="$instance->variant" :name="$snapshot?->observed_name ?? $instance->variant->item->name" :href="$url">
+                <x-item-row :variant="$instance->variant" :name="$instance->nameWithoutExterior($snapshot)" :href="$url">
                     <p class="truncate">{{ implode(' · ', $details) }}</p>
                     @if ($bought = $instance->acquiredPurchase)
                         <p class="truncate">Bought from {{ $bought->listing->seller->display_name }} for

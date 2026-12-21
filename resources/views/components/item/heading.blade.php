@@ -6,7 +6,7 @@
 @php
     $variant = $instance->variant;
     $item = $variant->item;
-    $name = $snapshot?->observed_name ?? $item->name;
+    $name = $instance->nameWithoutExterior($snapshot);
     $color = $item->rarity?->color;
     $category = $item->category;
     $categoryName = $category->name === 'Other' ? $category->parent?->name ?? $category->name : $category->name;
@@ -56,7 +56,7 @@
             @endif
             <span class="text-foreground-muted">{{ $subtitle }}</span>
         </p>
-        @if ($detailed && $title && $title !== $name)
+        @if ($detailed && $title && $title !== $name && $title !== $snapshot?->observed_name)
             <p class="text-foreground-muted mt-2 break-words">“{{ $title }}”</p>
         @endif
     </div>

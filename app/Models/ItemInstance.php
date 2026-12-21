@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ItemInstance extends Model
 {
@@ -42,6 +43,14 @@ class ItemInstance extends Model
         }
 
         return Exterior::forFloat($this->float_value);
+    }
+
+    public function nameWithoutExterior(?ItemSnapshot $snapshot): string
+    {
+        $name = $snapshot?->observed_name ?? $this->variant->item->name;
+        $exterior = $this->exterior()?->label();
+
+        return $exterior === null ? $name : Str::chopEnd($name, " ({$exterior})");
     }
 
     public function owner(): BelongsTo
