@@ -87,6 +87,8 @@ paths:
                 302Error:
                   description: 'Failed authentication. Redirect to the login form.'
                   value: '/login'
+        '429':
+          description: 'Too many login attempts.'
 
   /logout:
     post:
@@ -179,7 +181,7 @@ paths:
         - 'M01: Authentication'
       responses:
         '200':
-          description: Show the email verification notice.
+          description: Show the email verification notice (UI06).
         '302':
           description: Redirect guests without a pending registration to /register.
 
@@ -209,7 +211,7 @@ paths:
         - 'M01: Authentication'
       responses:
         '200':
-          description: Show the confirmation form.
+          description: Show the registration confirmation form (UI06).
         '410':
           description: Show a link warning with a way back to email verification or registration.
         '429':
@@ -330,6 +332,8 @@ paths:
                 302Error:
                   description: 'Invalid password, or the link is invalid, expired or already used. Redirect to the setup form (R106).'
                   value: '/password/setup/{token}'
+        '429':
+          description: 'Too many password setup attempts.'
   # M02: Marketplace and Public Content
 
   /market:
@@ -453,18 +457,36 @@ paths:
                     description: URL of the next batch, or null after the last one.
         '302':
           description: 'Invalid filters on a page request. Redirect back with errors.'
+        '422':
+          description: 'Invalid filters on a JSON request. Return validation errors by field.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, errors]
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
   /listings/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
     get:
       operationId: R202
       summary: 'R202: View listing details'
-      description: 'Show the item card, seller, price and outcome of a published listing, with the bid or buy form for signed-in users and edit or withdraw for its owner (UI08). Auctions also show the leading bid and bid history. Access: PUB.'
+      description: 'Show the item, seller, price and outcome (UI08). Buyers can bid or buy. Owners can edit or withdraw. Include bids, item and edition sales history, and similar listings when available. Access: PUB.'
       tags:
         - 'M02: Marketplace and Public Content'
       responses:
         '200':
           description: 'Ok. Show the listing details.'
+        '404':
+          description: 'The listing does not exist, is a draft or has been deleted.'
 
   /fragments/listings/{listing}/bids:
     get:
@@ -552,7 +574,7 @@ paths:
     get:
       operationId: R206
       summary: 'R206: Home page'
-      description: 'Show the main features, how trading works, a featured listing and frequently asked questions (UI01). Access: PUB.'
+      description: 'Show a featured listing (UI01), how trading works (UI03) and frequently asked questions (UI04). Access: PUB.'
       tags:
         - 'M02: Marketplace and Public Content'
       responses:
@@ -585,7 +607,7 @@ paths:
     get:
       operationId: R209
       summary: 'R209: Skin guide'
-      description: 'Help page that explains item properties such as wear, float value, pattern seed, attachments and rarity, and how to read a listing. Access: PUB.'
+      description: 'Explain wear, float, pattern seed, attachments, rarity and how to read a listing (UI04). Access: PUB.'
       tags:
         - 'M02: Marketplace and Public Content'
       responses:
@@ -693,6 +715,8 @@ paths:
           description: 'Ok. Show the inventory.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Page past the end.'
     post:
       operationId: R303
       summary: 'R303: Add new item action'
@@ -741,6 +765,7 @@ paths:
           required: false
           schema:
             type: string
+            maxLength: 100
           description: Part of the item name.
         - $ref: '#/components/parameters/page'
       responses:
@@ -750,6 +775,8 @@ paths:
           $ref: '#/components/responses/SignInRedirect'
         '403':
           description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'Page past the end.'
 
   /me/inventory/steam:
     get:
@@ -784,12 +811,76 @@ paths:
     get:
       operationId: R322
       summary: 'R322: Complete Steam account connection'
-      description: 'Handle the Steam OpenID callback, link the verified Steam account to the signed-in user and redirect to the inventory (UI10), then run a first inventory sync in the background. Access: USR.'
+      description: 'Verify the Steam OpenID response, link the account and start the first sync in the background. Access: USR.'
       tags:
         - 'M03: Trading'
+      parameters:
+        - name: openid.ns
+          in: query
+          required: true
+          description: OpenID 2.0 namespace.
+          schema:
+            type: string
+            enum: ['http://specs.openid.net/auth/2.0']
+        - name: openid.mode
+          in: query
+          required: true
+          description: Steam returns id_res for a successful sign-in.
+          schema:
+            type: string
+            enum: ['id_res']
+        - name: openid.op_endpoint
+          in: query
+          required: true
+          description: Steam OpenID endpoint.
+          schema:
+            type: string
+            enum: ['https://steamcommunity.com/openid/login']
+        - name: openid.claimed_id
+          in: query
+          required: true
+          description: Steam account URL.
+          schema:
+            type: string
+        - name: openid.identity
+          in: query
+          required: true
+          description: Same URL as openid.claimed_id.
+          schema:
+            type: string
+        - name: openid.return_to
+          in: query
+          required: true
+          description: Callback URL supplied when starting the connection.
+          schema:
+            type: string
+        - name: openid.response_nonce
+          in: query
+          required: true
+          description: Timestamped nonce from Steam.
+          schema:
+            type: string
+        - name: openid.assoc_handle
+          in: query
+          required: true
+          description: OpenID association handle.
+          schema:
+            type: string
+        - name: openid.signed
+          in: query
+          required: true
+          description: Comma-separated names of the signed fields.
+          schema:
+            type: string
+        - name: openid.sig
+          in: query
+          required: true
+          description: Signature supplied by Steam.
+          schema:
+            type: string
       responses:
         '302':
-          description: 'Redirect to the inventory after linking the Steam account.'
+          description: 'Redirect to inventory (UI10) with a confirmation or an error.'
           headers:
             Location:
               schema:
@@ -968,11 +1059,13 @@ paths:
           description: 'Ok. Show the listings.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Page past the end.'
   /me/listings/{listing}/edit:
     get:
       operationId: R310
       summary: 'R310: Edit listing form'
-      description: 'Provide the editor for an active listing that has no bids or purchase. Access: OWN.'
+      description: 'Provide the editor for an active listing that has no bids or purchase (UI11). Access: OWN.'
       tags:
         - 'M03: Trading'
       parameters:
@@ -981,7 +1074,9 @@ paths:
         '200':
           description: 'Ok. Show the listing editor.'
         '403':
-          description: 'Forbidden. The account is not active.'
+          description: 'The account is inactive, the listing has bids or a purchase, or the auction deadline has passed.'
+        '404':
+          description: 'No active listing with this id belongs to the user.'
   /me/listings/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
@@ -1003,9 +1098,11 @@ paths:
                   maxLength: 250
                 description:
                   type: string
+                  maxLength: 2000
                 price:
                   type: number
                   minimum: 0.01
+                  multipleOf: 0.01
                   maximum: 9999999999.99
                   description: Asking price, or starting price of an auction.
               required:
@@ -1023,10 +1120,12 @@ paths:
                   description: 'Listing saved. Redirect to the listing.'
                   value: '/listings/{id}'
                 302Error:
-                  description: 'Invalid data, or the listing received a bid or purchase. Redirect back with errors.'
+                  description: 'Invalid data or a database rule prevented the update. Redirect back with errors.'
                   value: '/me/listings/{id}/edit'
         '403':
-          description: 'Forbidden. The account is not active.'
+          description: 'The account is inactive, the listing has bids or a purchase, or the auction deadline has passed.'
+        '404':
+          description: 'No active listing with this id belongs to the user.'
     delete:
       operationId: R312
       summary: 'R312: Withdraw listing action'
@@ -1070,6 +1169,7 @@ paths:
                 amount:
                   type: number
                   minimum: 0.01
+                  multipleOf: 0.01
                   maximum: 9999999999.99
               required:
                 - amount
@@ -1089,11 +1189,13 @@ paths:
                   value: '/listings/{id}'
         '403':
           description: "Forbidden. The account is not active, or the listing is the user's own (BR.103)."
+        '404':
+          description: 'No published auction with this id exists.'
   /listings/{listing}/automatic-bid:
     patch:
       operationId: R324
       summary: 'R324: Set automatic bid limit action'
-      description: 'Set, change or turn off a private maximum bid on an active auction (US54). OpenFloat then bids for the user up to that limit. The limit must reach the next valid bid and fit the available credit; with disable it is removed and accepted bids stay. Access: USR.'
+      description: 'Set or change a private bid limit (US54, D11 on UI08). Disabling it keeps accepted bids in place. Access: USR.'
       tags:
         - 'M03: Trading'
       parameters:
@@ -1108,8 +1210,9 @@ paths:
                 maximum_amount:
                   type: number
                   minimum: 0.01
+                  multipleOf: 0.01
                   maximum: 9999999999.99
-                  description: Required unless disable is set.
+                  description: Required unless disable is true. The limit cannot exceed available credit.
                 disable:
                   type: boolean
                   description: Turn automatic bidding off.
@@ -1153,6 +1256,7 @@ paths:
                 price:
                   type: number
                   minimum: 0.01
+                  multipleOf: 0.01
                   maximum: 9999999999.99
                   description: Asking price shown to the buyer. The purchase fails if the price changed.
               required:
@@ -1173,6 +1277,8 @@ paths:
                   value: '/listings/{id}'
         '403':
           description: "Forbidden. The account is not active, or the listing is the user's own (BR.103)."
+        '404':
+          description: 'No published fixed-price listing with this id exists.'
   /me/trades/{side}:
     get:
       operationId: R315
@@ -1201,14 +1307,16 @@ paths:
     get:
       operationId: R316
       summary: 'R316: Rate seller form'
-      description: 'Provide the seller rating form for an unrated purchase (D05). Access: OWN.'
+      description: 'Provide the seller rating form for an unrated purchase (D05 on UI17). Access: OWN.'
       tags:
         - 'M03: Trading'
       responses:
         '200':
           description: 'Ok. Show the rating form.'
         '403':
-          description: 'Forbidden. The account is not active.'
+          description: 'The account is inactive or the purchase has already been rated.'
+        '404':
+          description: 'No purchase with this id belongs to the user.'
     post:
       operationId: R317
       summary: 'R317: Rate seller action'
@@ -1228,6 +1336,7 @@ paths:
                   maximum: 5
                 comment:
                   type: string
+                  maxLength: 1000
               required:
                 - score
       responses:
@@ -1242,15 +1351,17 @@ paths:
                   description: 'Rating saved. Redirect to the purchases.'
                   value: '/me/trades/purchases'
                 302Error:
-                  description: 'Invalid score. Redirect back with errors.'
+                  description: 'Invalid score or comment. Redirect back with errors.'
                   value: '/me/trades/purchases/{id}/rating'
         '403':
-          description: 'Forbidden. The account is not active.'
+          description: 'The account is inactive or the purchase has already been rated.'
+        '404':
+          description: 'No purchase with this id belongs to the user.'
   /me/watchlist:
     get:
       operationId: R318
       summary: 'R318: View followed auctions'
-      description: 'Show the auctions the signed-in user follows, ending soonest first (UI14), or with view=ending-soon the active auctions ending within 24 hours that the user created or bid on (UI15). Access: USR.'
+      description: 'Show followed auctions in deadline order (UI14). Access: USR.'
       tags:
         - 'M03: Trading'
       parameters:
@@ -1260,28 +1371,30 @@ paths:
           schema:
             type: string
             enum: [ending-soon]
-          description: Set to ending-soon to show the user's own or bidded auctions ending within 24 hours (UI15).
+          description: Show auctions ending within 24 hours that the user owns, follows or has bid on (UI15).
         - $ref: '#/components/parameters/page'
       responses:
         '200':
           description: 'Ok. Show the followed or ending-soon auctions.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
+        '404':
+          description: 'Page past the end.'
   /me/price-alerts:
     get:
-      operationId: R324
-      summary: 'R324: View price alerts'
-      description: "Show the signed-in user's price alerts, each with the listings on sale right now that match it at their current price. Access: USR."
+      operationId: R325
+      summary: 'R325: View price alerts'
+      description: 'List saved price alerts. Access: USR.'
       tags:
         - 'M03: Trading'
       responses:
         '200':
-          description: 'Ok. Show the price alerts.'
+          description: 'Show the number of matches and up to three listings per alert, cheapest first.'
         '302':
           $ref: '#/components/responses/SignInRedirect'
     post:
-      operationId: R326
-      summary: 'R326: Create price alert action'
+      operationId: R327
+      summary: 'R327: Create price alert action'
       description: 'Save a price alert for an item. The user is notified when a matching listing is published or its price drops to max_price or less. Empty filters match any value. At most 25 alerts per user. Access: USR.'
       tags:
         - 'M03: Trading'
@@ -1297,6 +1410,7 @@ paths:
                 max_price:
                   type: number
                   minimum: 0.01
+                  multipleOf: 0.01
                   maximum: 9999999999.99
                 edition:
                   type: string
@@ -1306,6 +1420,7 @@ paths:
                   type: string
                   enum: [fixed_price, auction]
                 min_float:
+                  description: Float filters require an item with a float value and must stay within its range.
                   type: number
                   minimum: 0
                   maximum: 1
@@ -1313,7 +1428,7 @@ paths:
                   type: number
                   minimum: 0
                   maximum: 1
-                  description: At least min_float.
+                  description: Must be within the item range and at least min_float.
                 pattern_seed:
                   type: integer
                   minimum: 0
@@ -1342,9 +1457,9 @@ paths:
           description: 'Forbidden. The account is not active.'
   /me/price-alerts/new:
     get:
-      operationId: R325
-      summary: 'R325: New price alert form'
-      description: 'Without item, search the catalogue by name to choose the item. With item, show the alert form for it. Access: USR.'
+      operationId: R326
+      summary: 'R326: New price alert form'
+      description: 'Show the alert form for a valid item (D10 on UI08). Otherwise, search the catalogue by name. Access: USR.'
       tags:
         - 'M03: Trading'
       parameters:
@@ -1353,6 +1468,7 @@ paths:
           required: false
           schema:
             type: string
+            maxLength: 100
           description: Item name to search for (case-insensitive substring).
         - name: item
           in: query
@@ -1368,10 +1484,12 @@ paths:
           $ref: '#/components/responses/SignInRedirect'
         '403':
           description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'Page past the end.'
   /me/price-alerts/{alert}:
     delete:
-      operationId: R327
-      summary: 'R327: Delete price alert action'
+      operationId: R328
+      summary: 'R328: Delete price alert action'
       description: "Delete one of the signed-in user's price alerts. Someone else's alert is a 404. Access: OWN."
       tags:
         - 'M03: Trading'
@@ -1415,7 +1533,7 @@ paths:
         '403':
           description: 'Forbidden. The account is not active.'
         '404':
-          description: 'Not found. The listing does not exist, is not visible to the user, or is not an auction.'
+          description: 'The listing does not exist or is not an open auction with a future deadline.'
 
   /listings/{listing}/reports:
     post:
@@ -1456,6 +1574,8 @@ paths:
                   value: '/listings/{id}'
         '403':
           description: 'Forbidden. The user owns the listing, the account is not active, or the listing cannot be reported.'
+        '404':
+          description: 'The listing does not exist, is a draft or has been deleted.'
   /profile/{user}:
     get:
       operationId: R210
@@ -1482,6 +1602,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the user profile.'
+        '404':
+          description: 'The account does not exist, is still invited, or the requested listings or ratings page is past the end.'
   /me/profile:
     get:
       operationId: R402
@@ -1828,6 +1950,7 @@ paths:
                 amount:
                   type: number
                   minimum: 0.01
+                  multipleOf: 0.01
                   maximum: 10000
                   description: Amount of credit to add (up to 2 decimal places).
               required:
@@ -1925,6 +2048,8 @@ paths:
                 302Error:
                   description: 'Failed authentication. Redirect to the administrator login form.'
                   value: '/admin/login'
+        '429':
+          description: 'Too many administrator login attempts.'
 
   /admin/logout:
     post:
@@ -1946,9 +2071,25 @@ paths:
     get:
       operationId: R504
       summary: 'R504: Administrator overview'
-      description: 'Show marketplace totals, open reports and recent moderation actions (UI22). Access: ADM.'
+      description: 'Show marketplace totals and daily activity charts (UI22). Access: ADM.'
       tags:
         - 'M05: Administration'
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [actions]
+          description: Show open reports and recent moderation actions instead of charts.
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [7, 30, 90]
+            default: 30
+          description: Chart period in days. Other values default to 30.
       responses:
         '200':
           description: 'Ok. Show the overview.'
@@ -1996,11 +2137,19 @@ paths:
             type: string
             format: date
         - name: created_to
+          description: Inclusive end date, on or after created_from.
           in: query
           required: false
           schema:
             type: string
             format: date
+        - name: created_timezone
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Time zone for date filters. Defaults to the app time zone.
+          example: Europe/Lisbon
         - $ref: '#/components/parameters/page'
       responses:
         '200':
@@ -2010,11 +2159,15 @@ paths:
               schema:
                 type: string
         '302':
-          description: 'Invalid filters on a page request. Redirect back with errors.'
+          description: 'Invalid filters. Redirect to the user list with errors.'
         '404':
           description: 'Page past the end.'
         '422':
-          description: 'Invalid filter sent by a script, as plain text.'
+          description: 'Invalid filters on an XMLHttpRequest.'
+          content:
+            text/plain:
+              schema:
+                type: string
     post:
       operationId: R508
       summary: 'R508: Create user account action'
@@ -2118,6 +2271,8 @@ paths:
                 302Error:
                   description: 'Invalid data. Redirect to the edit form with errors.'
                   value: '/admin/users/{id}/edit'
+        '404':
+          description: 'User not found.'
   /admin/users/{user}/edit:
     get:
       operationId: R509
@@ -2149,6 +2304,8 @@ paths:
                 type: string
         '302':
           description: 'Closed account. Redirect to the account.'
+        '404':
+          description: 'User not found or inventory page past the end.'
   /admin/users/{user}/block:
     post:
       operationId: R511
@@ -2174,6 +2331,8 @@ paths:
                 302Error:
                   description: 'Missing reason or account not active. Redirect with errors.'
                   value: '/admin/users/{id}/edit'
+        '404':
+          description: 'User not found.'
   /admin/users/{user}/unblock:
     post:
       operationId: R512
@@ -2199,6 +2358,8 @@ paths:
                 302Error:
                   description: 'Missing reason or account not blocked. Redirect with errors.'
                   value: '/admin/users/{id}/edit'
+        '404':
+          description: 'User not found.'
   /admin/users/{user}/close:
     post:
       operationId: R513
@@ -2224,6 +2385,8 @@ paths:
                 302Error:
                   description: 'Missing reason or account already closed. Redirect with errors.'
                   value: '/admin/users/{id}/edit'
+        '404':
+          description: 'User not found.'
   /admin/users/{user}/reinvite:
     post:
       operationId: R523
@@ -2247,6 +2410,8 @@ paths:
                 302Error:
                   description: 'Invitation has not expired, account is not invited, or email could not be sent.'
                   value: '/admin/users/{id}'
+        '404':
+          description: 'User not found.'
   /admin/users/{user}/cancel-invitation:
     post:
       operationId: R524
@@ -2272,6 +2437,8 @@ paths:
                 302Error:
                   description: 'Missing reason or account is not invited. Redirect with errors.'
                   value: '/admin/users/{id}/edit'
+        '404':
+          description: 'User not found.'
   /admin/listings:
     get:
       operationId: R514
@@ -2330,6 +2497,8 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the listing.'
+        '404':
+          description: 'Listing not found.'
   /admin/listings/{listing}/stop:
     post:
       operationId: R516
@@ -2370,6 +2539,8 @@ paths:
               schema:
                 type: string
               example: '/admin/listings/{id}'
+        '404':
+          description: 'Listing not found.'
   /admin/listings/{listing}/redact-rating:
     post:
       operationId: R521
@@ -2389,6 +2560,8 @@ paths:
               schema:
                 type: string
               example: '/admin/listings/{id}'
+        '404':
+          description: 'Listing not found.'
   /admin/reports:
     get:
       operationId: R518
@@ -2416,7 +2589,7 @@ paths:
         '200':
           description: 'Ok. Show the matching reports, or only the results table for scripts.'
         '302':
-          description: 'Invalid filter. Redirect to the reports list with the error.'
+          description: 'Invalid filters redirect to the reports list. Out-of-range pages redirect to the last page.'
           headers:
             Location:
               schema:
