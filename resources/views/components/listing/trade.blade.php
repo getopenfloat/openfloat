@@ -23,19 +23,28 @@
 @endif
 
 @if ($canTrade && $isAuction && !$isWinning)
+    @php($bidAmount = old('amount', $minimumBid))
     <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.bid', $listing) }}"
         data-confirm="Bid {amount} on {{ $listing->snapshot->observed_name }}? The amount stays on hold until you're outbid or the auction ends.">
         @csrf
         <label class="text-sm font-medium" for="bid-amount">Your bid</label>
         <div class="flex gap-2">
-            <input class="input min-w-0 flex-1" id="bid-amount" name="amount" type="number" step="0.01"
-                min="{{ $minimumBid }}" value="{{ $minimumBid }}" required>
+            <input @class([
+                'input min-w-0 flex-1',
+                'border-destructive' => $errors->has('amount'),
+            ]) id="bid-amount" name="amount" type="number" step="0.01"
+                min="{{ $minimumBid }}" value="{{ is_scalar($bidAmount) ? $bidAmount : '' }}" required
+                @error('amount') aria-invalid="true" aria-describedby="bid-amount-error" @enderror>
             <button class="btn btn-primary" type="submit" data-listing-action>Place bid</button>
         </div>
+        @error('amount')
+            <x-alert type="error" id="bid-amount-error" class="p-2 text-sm">{{ $message }}</x-alert>
+        @enderror
     </form>
 @endif
 
 @if ($canTrade && $isAuction)
+    @php($maximumAmount = old('maximum_amount', $bidLimit))
     <form class="flex flex-col gap-2" method="POST" action="{{ route('listings.automatic-bid', $listing) }}">
         @csrf
         @method('PATCH')
@@ -48,8 +57,9 @@
                 'input min-w-0 flex-1',
                 'border-destructive' => $errors->has('maximum_amount'),
             ]) id="maximum_amount" name="maximum_amount" type="number" step="0.01"
-                min="{{ $isWinning ? $leading->amount : $minimumBid }}" value="{{ old('maximum_amount', $bidLimit) }}"
-                required>
+                min="{{ $isWinning ? $leading->amount : $minimumBid }}"
+                value="{{ is_scalar($maximumAmount) ? $maximumAmount : '' }}" required
+                @error('maximum_amount') aria-invalid="true" aria-describedby="maximum_amount-error" @enderror>
             <button class="btn" type="submit" data-listing-action>Save</button>
             @if ($bidLimit !== null)
                 <button class="btn btn-ghost" type="submit" name="disable" value="1" formnovalidate
@@ -57,7 +67,7 @@
             @endif
         </div>
         @error('maximum_amount')
-            <x-alert type="error" class="p-2 text-sm">{{ $message }}</x-alert>
+            <x-alert type="error" id="maximum_amount-error" class="p-2 text-sm">{{ $message }}</x-alert>
         @enderror
         @if ($bidLimit !== null)
             <p class="text-xs">Your limit: <x-credit :amount="$bidLimit" /> ·

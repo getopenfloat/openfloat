@@ -101,6 +101,11 @@ export function initializeLiveListings() {
                             );
                             if (!replacement) return;
                             replacement.classList.add('border-destructive');
+                            replacement.setAttribute('aria-invalid', 'true');
+                            replacement.setAttribute(
+                                'aria-describedby',
+                                errorId,
+                            );
                             replacement.parentElement?.after(
                                 error.cloneNode(true),
                             );

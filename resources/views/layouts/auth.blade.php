@@ -4,7 +4,7 @@
 @endsection
 
 @section('main')
-    <main id="content" class="bg-background text-foreground grid min-h-dvh flex-1 md:grid-cols-[40%_1fr]">
+    <main id="content" tabindex="-1" class="bg-background text-foreground grid min-h-dvh flex-1 md:grid-cols-[40%_1fr]">
         <div class="relative hidden after:absolute after:inset-0 after:bg-black/30 md:block" aria-hidden="true">
             <img class="absolute inset-0 size-full object-cover object-[60%_center]" src="{{ asset('images/ancient.webp') }}"
                 alt="" width="2048" height="1152" loading="lazy">

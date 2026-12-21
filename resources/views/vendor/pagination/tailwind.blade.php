@@ -1,8 +1,7 @@
 @if ($paginator->hasPages())
     <nav class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2" aria-label="Pagination">
         @if ($paginator->onFirstPage())
-            <span class="btn btn-sm border-border w-24 cursor-not-allowed border opacity-40"
-                aria-disabled="true">Previous</span>
+            <button type="button" class="btn btn-sm border-border w-24 border" disabled>Previous</button>
         @else
             <a class="btn btn-sm border-border bg-card hover:bg-background w-24 border"
                 href="{{ $paginator->previousPageUrl() }}" rel="prev">Previous</a>
@@ -35,8 +34,7 @@
             <a class="btn btn-sm border-border bg-card hover:bg-background w-24 border"
                 href="{{ $paginator->nextPageUrl() }}" rel="next">Next</a>
         @else
-            <span class="btn btn-sm border-border w-24 cursor-not-allowed border opacity-40"
-                aria-disabled="true">Next</span>
+            <button type="button" class="btn btn-sm border-border w-24 border" disabled>Next</button>
         @endif
     </nav>
 @endif

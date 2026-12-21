@@ -69,8 +69,7 @@
                     {{-- Edition checkboxes section --}}
                     <div class="filter-section">
                         <fieldset>
-                            {{-- The legend aria-label keeps the help tip out of this heading's accessible name --}}
-                            <legend class="filter-heading" aria-label="Edition"><x-help-tip
+                            <legend class="filter-heading"><x-help-tip
                                     text="StatTrak™ items count kills. Souvenir items come from Major tournaments. Each edition is priced separately.">Edition</x-help-tip>
                             </legend>
                             <div class="grid grid-cols-2 gap-2">
@@ -95,8 +94,7 @@
                     {{-- Wear selection section --}}
                     <div class="filter-section relative" data-wear-section>
                         <fieldset>
-                            {{-- The legend aria-label keeps the help tip out of this heading's accessible name --}}
-                            <legend class="filter-heading" aria-label="Wear"><x-help-tip
+                            <legend class="filter-heading"><x-help-tip
                                     text="Float measures wear from 0 to 1. Lower values look cleaner.">Wear</x-help-tip>
                             </legend>
                             <button class="btn btn-ghost btn-xs absolute right-0 top-3" type="button"

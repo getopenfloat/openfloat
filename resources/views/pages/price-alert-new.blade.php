@@ -42,7 +42,8 @@
             @foreach ($items as $result)
                 <x-catalogue-card :image="$result->image" :name="$result->name" :color="$result->rarity?->color">
                     <a class="btn btn-sm w-full"
-                        href="{{ route('price-alerts.create', ['item' => $result->id]) }}">Choose</a>
+                        href="{{ route('price-alerts.create', ['item' => $result->id]) }}">Choose<span class="sr-only">
+                            {{ $result->name }}</span></a>
                 </x-catalogue-card>
             @endforeach
         </x-catalogue-search>

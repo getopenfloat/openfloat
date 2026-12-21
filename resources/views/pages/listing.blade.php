@@ -13,7 +13,7 @@
         @include('partials.listing-breadcrumbs', ['listing' => $listing])
     </div>
 
-    @foreach (['trade', 'listing', 'amount', 'price', 'reason'] as $field)
+    @foreach (['trade', 'listing', 'price'] as $field)
         @error($field)
             <x-alert type="error" class="mb-5">{{ $message }}</x-alert>
         @enderror
@@ -56,7 +56,7 @@
         <form method="POST" action="{{ route('listings.report', $listing) }}">
             @csrf
             <x-confirm-dialog id="report-listing" title="Report this listing?" confirm="Send report" :action="route('listings.report', $listing)" reason
-                reasonLabel="What is wrong with it?">
+                reason-label="What is wrong with it?" :reason-error="$errors->first('reason')">
                 An administrator will review it.
             </x-confirm-dialog>
         </form>

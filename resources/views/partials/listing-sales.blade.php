@@ -11,8 +11,8 @@
 @if ($sales->isNotEmpty())
     <x-panel title="Sales of this edition">
         @if ($points->count() > 1)
-            <div class="mb-4 aspect-[3/2] sm:aspect-[5/2]">
-                <canvas data-price-chart data-points='@json($points)' role="img"
+            <div class="relative mb-4 aspect-[3/2] overflow-hidden sm:aspect-[5/2]">
+                <canvas class="absolute inset-0" data-price-chart data-points='@json($points)' role="img"
                     aria-label="Sale price of this edition over time"></canvas>
             </div>
         @endif

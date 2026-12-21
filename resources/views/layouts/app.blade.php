@@ -65,7 +65,7 @@
     @show
 
     @section('main')
-        <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
+        <main id="content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-8">
             @if (auth()->getDefaultDriver() !== 'admin' && auth()->user()?->state === \App\Enums\AccountState::Blocked)
                 <x-alert type="warning" class="mb-8">Your account is blocked. You can still browse the market and view
                     your

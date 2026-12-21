@@ -70,8 +70,9 @@
                         <li>
                             <a class="hover:bg-foreground/5 flex items-center gap-3 px-4 py-3 transition-colors"
                                 href="{{ $url }}">
-                                <x-dynamic-component class="text-foreground-muted size-5 shrink-0" :component="'icons.' . $icon"
-                                    aria-hidden="true" />
+                                <span aria-hidden="true" class="text-foreground-muted shrink-0">
+                                    <x-dynamic-component class="size-5" :component="'icons.' . $icon" />
+                                </span>
                                 <span class="flex-1 font-medium">{{ $label }}</span>
                                 @if ($badge)
                                     <span class="badge badge-warning">{{ $badge }}</span>

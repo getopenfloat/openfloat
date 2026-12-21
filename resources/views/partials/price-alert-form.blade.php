@@ -6,7 +6,9 @@
 @use('App\Enums\Exterior')
 
 @php
-    $idPrefix ??= 'alert';
+    if (!isset($idPrefix)) {
+        $idPrefix = 'alert';
+    }
     $editions = $item->variants
         ->pluck('edition')
         ->unique()
@@ -85,10 +87,12 @@
                         :max="$item->max_float" />
                     <div class="wear-dim left-0" style="width: calc(var(--min) * 100%)"></div>
                     <div class="wear-dim right-0" style="width: calc((1 - var(--max)) * 100%)"></div>
-                    <input class="wear-range" type="range" min="0" max="1" step="0.01"
-                        value="{{ $minFloat ?? 0 }}" aria-label="Lowest float" data-wear-range="min">
-                    <input class="wear-range" type="range" min="0" max="1" step="0.01"
-                        value="{{ $maxFloat ?? 1 }}" aria-label="Highest float" data-wear-range="max">
+                    <label class="sr-only" for="{{ $field('min_float_range') }}">Lowest float</label>
+                    <input id="{{ $field('min_float_range') }}" class="wear-range" type="range" min="0"
+                        max="1" step="0.01" value="{{ $minFloat ?? 0 }}" data-wear-range="min">
+                    <label class="sr-only" for="{{ $field('max_float_range') }}">Highest float</label>
+                    <input id="{{ $field('max_float_range') }}" class="wear-range" type="range" min="0"
+                        max="1" step="0.01" value="{{ $maxFloat ?? 1 }}" data-wear-range="max">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     @foreach (['min_float' => ['Lowest', '0.00', $minFloat, 'min'], 'max_float' => ['Highest', '1.00', $maxFloat, 'max']] as $name => [$label, $placeholder, $value, $end])

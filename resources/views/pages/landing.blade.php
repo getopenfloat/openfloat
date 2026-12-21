@@ -40,9 +40,9 @@
                             <a href="{{ route('listings.show', $featuredListing) }}" aria-hidden="true" tabindex="-1"></a>
                         @endfor
                     </div>
-                    <img class="-rotate-15 pointer-events-none absolute -right-8 -top-14 z-10 w-28"
-                        src="{{ asset('images/skin-guide/chameleon-inspecting.webp') }}" width="320" height="320"
-                        alt="" aria-hidden="true">
+                    <span class="-rotate-15 pointer-events-none absolute -right-8 -top-14 z-10 aspect-square w-28"
+                        aria-hidden="true"
+                        style="background: url('{{ asset('images/skin-guide/chameleon-inspecting.webp') }}') center / contain no-repeat"></span>
                 </div>
             @else
                 <div class="bg-card flex min-h-72 w-full max-w-80 items-center justify-center rounded-xl shadow">
@@ -107,9 +107,8 @@
             <p class="text-foreground-muted mt-2 text-sm">Short answers about credit, buying, auctions and selling.</p>
         </div>
         <div class="relative mt-14 flex flex-col gap-3 lg:col-span-2 lg:mt-0">
-            <img class="pointer-events-none absolute -top-20 right-0 w-24"
-                src="{{ asset('images/chameleon-questioning.webp') }}" width="384" height="384" loading="lazy"
-                alt="" aria-hidden="true">
+            <span class="pointer-events-none absolute -top-20 right-0 aspect-square w-24" aria-hidden="true"
+                style="background: url('{{ asset('images/chameleon-questioning.webp') }}') center / contain no-repeat"></span>
             <x-accordion title="Can I sell items for real money?" name="landing-faq" open>
                 <p>No. OpenFloat uses <strong class="text-primary">test credit</strong>. Spend what you earn on other
                     items within the platform. You cannot withdraw cash or transfer items to Steam.</p>

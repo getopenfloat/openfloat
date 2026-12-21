@@ -16,7 +16,7 @@
                             href="https://github.com/{{ $github }}" target="_blank" rel="noopener noreferrer"
                             aria-label="GitHub profile of {{ $name }}" title="GitHub profile">
                             {{-- GitHub mark from https://simpleicons.org/?q=github --}}
-                            <x-icons.github class="size-5 fill-current" />
+                            <x-icons.github class="size-5" />
                         </a>
                     </div>
                     <a class="text-foreground-muted hover:text-foreground mt-1 block text-sm underline"

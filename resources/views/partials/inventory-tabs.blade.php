@@ -22,10 +22,13 @@
         @if ($current !== 'items')
             <input type="hidden" name="status" value="{{ $current }}">
         @endif
-        <x-icons.search
-            class="text-foreground-muted pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
         <label class="sr-only" for="inventory-search">Search your items</label>
         <input class="input w-full pl-9" id="inventory-search" name="search" type="search" value="{{ $search }}"
             maxlength="100" placeholder="Search by item name">
+        <button
+            class="text-foreground-muted hover:text-foreground absolute inset-y-0 left-0 grid w-9 place-items-center"
+            type="submit" aria-label="Search">
+            <x-icons.search class="size-4" />
+        </button>
     </form>
 </div>
