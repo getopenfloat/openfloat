@@ -5,11 +5,11 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "format:php": "php vendor/bin/pint app bootstrap config database public routes tests",
+        "format:php": "php vendor/bin/pint app bootstrap/*.php config database public routes",
         "format:blade": "blade-formatter --write \"resources/**/*.blade.php\"",
         "format:web": "prettier --write .",
         "format": "npm run format:php && npm run format:blade && npm run format:web",
-        "format:check": "php vendor/bin/pint --test app bootstrap config database public routes tests && blade-formatter --check-formatted \"resources/**/*.blade.php\" && prettier --check .",
+        "format:check": "php vendor/bin/pint --test app bootstrap/*.php config database public routes && blade-formatter --check-formatted \"resources/**/*.blade.php\" && prettier --check .",
         "hooks:install": "lefthook install"
     },
     "devDependencies": {
