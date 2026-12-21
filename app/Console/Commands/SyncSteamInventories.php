@@ -49,6 +49,7 @@ class SyncSteamInventories extends Command
         $properties = [];
         $start = null;
         $pages = 0;
+        $total = null;
 
         do {
             // Retry after 10 s and 30 s, e.g. when Steam rate-limits us (429).
@@ -66,12 +67,14 @@ class SyncSteamInventories extends Command
             }
 
             $page = $response->json();
-            if (! is_array($page) || ($page['success'] ?? null) !== 1 || (($page['total_inventory_count'] ?? 0) > 0 && empty($page['assets']))) {
+            $count = $page['total_inventory_count'] ?? null;
+            if (($page['success'] ?? null) !== 1 || ! is_int($count) || ($total !== null && $count !== $total)) {
                 $this->recordSync($connection, RefreshResult::Failed, 'Steam returned an unexpected response.');
 
                 return;
             }
 
+            $total = $count;
             array_push($assets, ...$page['assets'] ?? []);
             foreach ($page['descriptions'] ?? [] as $description) {
                 $descriptions[$description['classid'].'_'.$description['instanceid']] = $description;
@@ -91,6 +94,13 @@ class SyncSteamInventories extends Command
 
             sleep(5); // Steam rate-limits inventory requests per IP, so for now we do this (this is sort of assuming we won't have hundreds of users as it could eventually grow past the 15-minute sync window - for production this would have to run in different IPs/machines etc.).
         } while ($hasMore);
+
+        $assetIds = array_filter(array_column($assets, 'assetid'));
+        if (count($assets) !== $total || count(array_unique($assetIds)) !== $total) {
+            $this->recordSync($connection, RefreshResult::Failed, 'Steam returned an incomplete inventory.');
+
+            return;
+        }
 
         $skipped = 0;
         foreach ($assets as $asset) {
@@ -115,7 +125,9 @@ class SyncSteamInventories extends Command
             try {
                 $data = $certificate ? InspectLink::deserialize($certificate) : null;
             } catch (Throwable) {
-                $data = null;
+                $skipped++;
+
+                continue;
             }
 
             $snapshot = [
@@ -128,6 +140,12 @@ class SyncSteamInventories extends Command
             ];
 
             $instance = ItemInstance::where('user_id', $connection->user_id)->where('source_identity', $steamId)->where('asset_identifier', $asset['assetid'])->first();
+
+            if (! $data && $instance?->currentSnapshot?->inspect_link) {
+                $skipped++;
+
+                continue;
+            }
 
             try {
                 if ($instance) {
@@ -161,7 +179,6 @@ class SyncSteamInventories extends Command
 
         // Items that left the Steam inventory can no longer be sold (BR.142).
         // Could have been sold, stickers used in skins, etc.
-        $assetIds = array_column($assets, 'assetid');
         $missing = ItemInstance::where('user_id', $connection->user_id)->where('source_identity', $steamId);
         if ($assetIds !== []) {
             $missing->whereNotIn('asset_identifier', $assetIds);

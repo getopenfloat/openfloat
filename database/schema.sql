@@ -1391,6 +1391,13 @@ BEGIN
     WHERE id = target;
     RETURN NULL;
   END IF;
+  IF NOT (SELECT i.available FROM item_snapshot s JOIN item_instance i ON i.id = s.instance_id
+          WHERE s.id = sale.snapshot_id FOR UPDATE OF i) THEN
+    UPDATE listing
+    SET state = 'stopped', ended_at = clock_timestamp(), stop_reason = 'Item is unavailable'
+    WHERE id = target;
+    RETURN NULL;
+  END IF;
   -- Award the winning bid.
   INSERT INTO purchase (listing_id, buyer_id, winning_bid_id, amount)
     VALUES (target, winner.bidder_id, winner.id, winner.amount)
