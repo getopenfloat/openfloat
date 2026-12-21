@@ -462,6 +462,8 @@
     }
 }
 
+/* Admin dashboard */
+
 .dashboard-tabs {
     @apply gap-0 overflow-visible;
     .tab {
@@ -486,6 +488,7 @@
     th:last-child {
         @apply w-28;
     }
+
     @media (width < 40rem) {
         thead {
             @apply sr-only;
