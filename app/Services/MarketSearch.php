@@ -80,7 +80,9 @@ class MarketSearch
             ->when($fulltext, fn (Builder $builder) => $builder
                 ->whereHas('search', fn (Builder $search) => $search->whereRaw("search_document @@ websearch_to_tsquery('simple', ?)", [$query])))
             ->when($exact, fn (Builder $builder) => $builder
-                ->whereHas('snapshot', fn (Builder $snapshot) => $snapshot->whereRaw('lower(observed_name) = lower(?)', [$query])))
+                ->whereHas('snapshot', fn (Builder $snapshot) => $snapshot
+                    ->whereRaw('lower(observed_name) = lower(?)', [$query])
+                    ->orWhereHas('instance.variant.item', fn (Builder $item) => $item->whereRaw('lower(item.name) = lower(?)', [$query]))))
             ->when($skipFacet !== 'kind' ? ($filters['kind'] ?? null) : null, fn (Builder $builder, string $kind) => $builder->where('kind', $kind))
             ->when(isset($filters['min_price']), fn (Builder $builder) => $builder->where('current_price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn (Builder $builder) => $builder->where('current_price', '<=', $filters['max_price']))
