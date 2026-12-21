@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
-#[Name('Open Float Server')]
+#[Name('OpenFloat')]
 #[Version('0.0.1')]
 #[Instructions('OpenFloat is a marketplace for Counter-Strike 2 items. Use get_market_filters to discover search values, then search_listings to find public listing IDs. Prices are in OpenFloat credits.')]
 class OpenFloatServer extends Server
