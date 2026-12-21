@@ -1,6 +1,8 @@
 const draftForm = document.querySelector('[data-listing-draft]');
 
 if (draftForm) {
+    const canPublish =
+        draftForm.querySelector('button[value="publish"]') !== null;
     const kind = draftForm.querySelector('[name="kind"]');
     const priceLabel = draftForm.querySelector('label[for="price"]');
     const deadline = draftForm.querySelector('[data-auction-deadline]');
@@ -24,18 +26,16 @@ if (draftForm) {
         `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
     // the server rendered in UTC, show it in local time
-    const savedInstant = Date.parse(deadline.dataset.deadlineIso);
-    const savedLocal = localInputValue(new Date(savedInstant));
     const savedValues = JSON.parse(draftForm.dataset.savedValues);
     if (savedValues.deadline !== null) {
+        const savedLocal = localInputValue(
+            new Date(deadline.dataset.deadlineIso),
+        );
+        if (deadlineInput.value === savedValues.deadline)
+            deadlineInput.value = savedLocal;
         savedValues.deadline = savedLocal;
         draftForm.dataset.savedValues = JSON.stringify(savedValues);
     }
-    if (
-        deadlineInput.value ===
-        new Date(savedInstant).toISOString().slice(0, 16)
-    )
-        deadlineInput.value = savedLocal;
 
     function deadlineMessage(minutes) {
         if (!Number.isFinite(minutes)) return 'Auction duration';
@@ -62,7 +62,6 @@ if (draftForm) {
         const formatted = Number.isFinite(timestamp)
             ? endTime.format(timestamp)
             : '';
-        deadlineDisplay.toggleAttribute('hidden', !formatted);
         if (deadlineDisplay.textContent !== formatted) {
             deadlineDisplay.textContent = formatted;
         }
@@ -93,7 +92,7 @@ if (draftForm) {
             : 'Selling price (credits)';
         deadline.hidden = !isAuction;
         deadlineInput.disabled = !isAuction;
-        deadlineInput.required = isAuction;
+        deadlineInput.required = canPublish && isAuction;
         updateDeadline();
     };
 

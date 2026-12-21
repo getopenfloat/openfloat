@@ -700,10 +700,12 @@ paths:
           description: 'Ok. Show the listing editor.'
         '403':
           description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'No available item with this id belongs to the user.'
     post:
       operationId: R305
       summary: 'R305: Create listing draft action'
-      description: 'Save an auction or fixed-price listing draft for the item. The draft is not public until it is published (R307). Access: OWN.'
+      description: 'Save an incomplete auction or fixed-price draft. Only the listing kind is required. The draft is not public until it is published (R307). Access: OWN.'
       tags:
         - 'M03: Trading'
       requestBody:
@@ -728,6 +730,8 @@ paths:
                   value: '/me/inventory/{instance}/listing-draft'
         '403':
           description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'No available item with this id belongs to the user.'
   /me/listing-drafts/{listing}/edit:
     get:
       operationId: R306
@@ -742,13 +746,15 @@ paths:
           description: 'Ok. Show the draft editor.'
         '403':
           description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'The user does not own this draft or its item is unavailable.'
   /me/listing-drafts/{listing}:
     parameters:
       - $ref: '#/components/parameters/listingId'
     patch:
       operationId: R307
       summary: 'R307: Update or publish listing draft action'
-      description: 'Save the draft, or with action=publish save it and publish it to the Market after checking that the item is still available. Access: OWN.'
+      description: 'Save an incomplete draft or publish it with action=publish. Publication requires an available item, title, price and, for auctions, a future deadline. Access: OWN.'
       tags:
         - 'M03: Trading'
       requestBody:
@@ -783,6 +789,8 @@ paths:
                   value: '/me/listing-drafts/{id}/edit'
         '403':
           description: 'Forbidden. The account is not active.'
+        '404':
+          description: 'The user does not own this draft or its item is unavailable.'
     delete:
       operationId: R308
       summary: 'R308: Delete listing draft action'
@@ -2217,6 +2225,8 @@ paths:
               schema:
                 type: string
               example: '/admin/listings/{id}'
+        '404':
+          description: 'Listing not found.'
   /admin/listings/{listing}/redact:
     post:
       operationId: R517
@@ -2445,27 +2455,31 @@ components:
           type: string
           enum: [auction, fixed_price]
         title:
+          nullable: true
           type: string
           maxLength: 250
         description:
+          nullable: true
           type: string
+          maxLength: 2000
         price:
+          nullable: true
           type: number
           minimum: 0.01
+          multipleOf: 0.01
           maximum: 9999999999.99
           description: Asking price, or starting price of an auction.
         deadline:
+          nullable: true
           type: string
           example: '2026-12-01T18:00'
-          description: Auction end, local time in YYYY-MM-DDTHH:MM format (see deadline_timezone), in the future. Required for auctions and ignored for fixed-price listings.
+          description: Auction end, local time in YYYY-MM-DDTHH:MM format (see deadline_timezone), in the future. Required to publish an auction and ignored for fixed-price listings.
         deadline_timezone:
           type: string
           example: 'Europe/Lisbon'
           description: Timezone name the deadline wall time is expressed in. Must be a valid timezone name; if omitted, the server timezone (UTC) is assumed.
       required:
         - kind
-        - title
-        - price
     UserEdit:
       type: object
       properties:

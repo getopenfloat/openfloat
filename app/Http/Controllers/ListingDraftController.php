@@ -35,8 +35,8 @@ class ListingDraftController extends Controller
                 $request->user()->id,
                 $item->id,
                 $data['kind'],
-                $data['title'],
-                $data['price'],
+                $data['title'] ?? null,
+                $data['price'] ?? null,
                 $data['deadline'],
                 $data['description'],
             ]);
@@ -59,7 +59,7 @@ class ListingDraftController extends Controller
     public function update(Request $request, int $listing): RedirectResponse
     {
         $publish = $request->input('action') === 'publish';
-        $data = $this->validatedDraft($request);
+        $data = $this->validatedDraft($request, $publish);
 
         try {
             DB::transaction(function () use ($request, $listing, $publish, $data) {
@@ -117,23 +117,24 @@ class ListingDraftController extends Controller
             ->whereNull('listing.deleted_at');
     }
 
-    private function validatedDraft(Request $request): array
+    private function validatedDraft(Request $request, bool $publish = false): array
     {
+        $presence = $publish ? 'required' : 'nullable';
         $data = $request->validate([
             'kind' => ['required', Rule::enum(ListingKind::class)],
-            'title' => ['required', 'string', 'max:250'],
+            'title' => [$presence, 'string', 'max:250'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
-            'deadline' => ['exclude_unless:kind,auction', 'required', 'date_format:Y-m-d\TH:i'],
+            'price' => [$presence, 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
+            'deadline' => ['exclude_unless:kind,auction', $presence, 'date_format:Y-m-d\TH:i'],
             'deadline_timezone' => ['nullable', 'timezone'],
         ]);
 
         if (! isset($data['description'])) {
             $data['description'] = '';
         }
-        // convert the local time to an absolute instant without a timezone
+        // Eloquent drops timezone offsets.
         $deadline = isset($data['deadline'])
-            ? Carbon::parse($data['deadline'], $data['deadline_timezone'] ?? config('app.timezone'))
+            ? Carbon::parse($data['deadline'], $data['deadline_timezone'] ?? config('app.timezone'))->utc()
             : null;
         if ($deadline !== null && ! $deadline->isFuture()) {
             throw ValidationException::withMessages(['deadline' => 'The deadline must be in the future.']);

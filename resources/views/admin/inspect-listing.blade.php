@@ -9,6 +9,9 @@
     @endphp
     <div class="flex flex-wrap items-center gap-2">
         <a class="btn btn-sm" href="{{ route('admin.listings', $filters) }}">Back to listings</a>
+        @if ($listing->state === \App\Enums\ListingState::Active && !$listing->deleted_at)
+            @include('admin.stop-listing')
+        @endif
         @if ($listing->description !== '')
             <form method="POST" action="{{ route('admin.listings.redact', $params) }}">
                 @csrf
@@ -98,15 +101,6 @@
                     </dd>
                 @endif
             </dl>
-
-            @if ($errors->has('stop') && $listing->state === \App\Enums\ListingState::Active)
-                <form class="grid max-w-sm gap-2" method="POST"
-                    action="{{ route('admin.listings.stop', ['listing' => $listing, ...$filters]) }}">
-                    @csrf
-                    <x-form-field name="reason" label="Moderation reason" required />
-                    <button class="btn btn-destructive" type="submit">Stop listing</button>
-                </form>
-            @endif
         </div>
 
         @if ($image)

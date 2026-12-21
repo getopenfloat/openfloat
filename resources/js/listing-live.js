@@ -40,14 +40,18 @@ export function initializeLiveListings() {
                     const cardSelector = `[data-live-card][data-listing-id="${id}"]`;
                     const card = container.querySelector(cardSelector);
                     if (!card) continue;
-                    // Was the listing removed?
                     if (html === null) {
-                        card.remove();
+                        const notice = document.createElement('p');
+                        notice.className = 'card text-foreground-muted p-6';
+                        notice.setAttribute('role', 'status');
+                        card.replaceWith(notice);
+                        notice.textContent = 'This listing was deleted.';
                         if (container.dataset.context === 'details') {
-                            const priceCopy = document.querySelector(
-                                '#price-alert [data-live-price-copy]',
-                            );
-                            if (priceCopy) priceCopy.hidden = true;
+                            document
+                                .querySelector('#form-confirm[open]')
+                                ?.close();
+                            document.querySelector('#price-alert')?.remove();
+                            document.querySelector('#report-listing')?.remove();
                         }
                     } else {
                         // Keep whatever is being typed, field errors, and the focus, when the card is replaced!
@@ -126,12 +130,7 @@ export function initializeLiveListings() {
                 initializePriceCharts();
                 updateCountdowns();
                 updateLocalTimes();
-                const remaining =
-                    container.querySelectorAll('[data-live-card]').length;
-                // Looked up each time, the market filters replace the empty message along with the cards
-                const empty = container.querySelector('[data-live-empty]');
-                if (empty) empty.hidden = remaining > 0;
-                if (remaining === 0) stop();
+                if (!container.querySelector('[data-live-card]')) stop();
             };
         }
 

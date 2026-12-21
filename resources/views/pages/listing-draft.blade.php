@@ -6,21 +6,19 @@
 
 @section('content')
     @php
-        $defaultDeadlineAt = now()->addDays(7)->ceilMinute();
-        $defaultDeadline = $defaultDeadlineAt->format('Y-m-d\TH:i');
-        $savedDeadlineIso = ($draft?->deadline ?? $defaultDeadlineAt)->toIso8601String();
+        $canPublish = $draft && auth()->user()->can('publish', $draft);
         $savedValues = [
             'kind' => $draft?->kind->value ?? ListingKind::Auction->value,
             'title' => $draft?->title,
             'price' => $draft?->price,
-            'deadline' => $draft ? $draft->deadline?->format('Y-m-d\TH:i') : $defaultDeadline,
+            'deadline' => $draft?->deadline?->format('Y-m-d\TH:i'),
             'description' => $draft?->description,
         ];
         $selectedKind = old('kind', $savedValues['kind']);
         $isAuction = $selectedKind !== ListingKind::FixedPrice->value;
     @endphp
     <x-item-form-page :title="$draft ? 'Edit draft' : 'Create listing draft'" :instance="$instance" :snapshot="$snapshot"
-        description="Drafts stay private until you publish them.">
+        description="Save a private draft now and finish the details before publishing.">
         @error('draft')
             <x-alert type="error">{{ $message }}</x-alert>
         @enderror
@@ -35,7 +33,7 @@
 
             <div class="flex flex-col gap-2">
                 <label class="text-sm font-medium" for="kind">Listing type</label>
-                <select @class(['input', 'border-destructive' => $errors->has('kind')]) name="kind" id="kind" required>
+                <select @class(['input', 'border-destructive' => $errors->has('kind')]) name="kind" id="kind">
                     @foreach (ListingKind::cases() as $kind)
                         <option value="{{ $kind->value }}" @selected($selectedKind === $kind->value)>{{ $kind->label() }}</option>
                     @endforeach
@@ -45,13 +43,13 @@
                 @enderror
             </div>
 
-            <x-listing-fields :listing="$draft" :is-auction="$isAuction">
+            <x-listing-fields :listing="$draft" :is-auction="$isAuction" :required="$canPublish">
                 @if ($referencePrice !== null)
                     <p class="text-foreground-muted text-sm">Lowest similar listing: <span
                             class="text-foreground font-semibold tabular-nums">{{ number_format($referencePrice, 2) }}
                             credits</span></p>
                 @endif
-                <div data-auction-deadline data-deadline-iso="{{ $savedDeadlineIso }}"
+                <div data-auction-deadline data-deadline-iso="{{ $draft?->deadline?->toIso8601String() }}"
                     @if (!$isAuction) hidden @endif>
                     <p class="mb-2 text-sm font-medium" id="deadline-summary" role="status">Auction duration</p>
                     <div class="mb-2 flex flex-wrap gap-2" role="group" aria-label="Quick set auction deadline">
@@ -61,11 +59,11 @@
                             </button>
                         @endforeach
                     </div>
-                    <x-form-field name="deadline" label="End date and time" type="datetime-local" :value="old('deadline', $savedValues['deadline'] ?? $defaultDeadline)"
-                        :disabled="!$isAuction" :required="$isAuction" class="peer" aria-describedby="deadline-summary">
+                    <x-form-field name="deadline" label="End date and time" type="datetime-local" :value="old('deadline', $savedValues['deadline'])"
+                        :disabled="!$isAuction" :required="$canPublish && $isAuction" class="peer" aria-describedby="deadline-summary">
                         <span
-                            class="bg-card pointer-events-none absolute inset-y-px left-px right-10 flex items-center rounded-l-lg px-3 peer-focus-within:hidden"
-                            id="deadline-display" aria-hidden="true" hidden></span>
+                            class="bg-card pointer-events-none absolute inset-y-px left-px right-10 flex items-center rounded-l-lg px-3 empty:hidden peer-focus-within:hidden"
+                            id="deadline-display" aria-hidden="true"></span>
                     </x-form-field>
                     <input type="hidden" name="deadline_timezone" data-timezone-input data-timezone-labels="deadline"
                         value="{{ config('app.timezone') }}">
@@ -73,8 +71,8 @@
             </x-listing-fields>
 
             <div class="flex flex-wrap gap-3">
-                <button class="btn btn-primary" type="submit">Save draft</button>
-                @if ($draft && auth()->user()->can('publish', $draft))
+                <button class="btn btn-primary" type="submit" formnovalidate>Save draft</button>
+                @if ($canPublish)
                     <button class="btn" type="submit" name="action" value="publish"
                         data-confirm="Publish this listing? It will be visible on the market.">Publish listing</button>
                 @endif

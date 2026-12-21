@@ -310,7 +310,7 @@
                 data-live-listings data-context="market" data-events-url="{{ route('listings.live.events') }}">
                 @include('partials.market-listings', ['listings' => $listings])
                 @if ($listings->isEmpty())
-                    <p class="card text-foreground-muted col-span-full p-6" data-live-empty>
+                    <p class="card text-foreground-muted col-span-full p-6">
                         No listings match your search and filters.
                     </p>
                 @endif

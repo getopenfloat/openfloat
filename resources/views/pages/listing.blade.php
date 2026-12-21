@@ -21,8 +21,6 @@
 
     <div data-live-listings data-context="details" data-events-url="{{ route('listings.live.events') }}">
         @include('partials.listing-details', ['listing' => $listing])
-        <p class="card text-foreground-muted p-6" data-live-empty hidden>
-            This listing is no longer available.</p>
     </div>
 
     @if (auth()->user()?->isActive() && $listing->snapshot->instance->user_id !== auth()->id())

@@ -1,8 +1,8 @@
-@props(['listing' => null, 'isAuction' => false])
+@props(['listing' => null, 'isAuction' => false, 'required' => true])
 
-<x-form-field name="title" label="Title" :value="old('title', $listing?->title)" maxlength="250" required />
+<x-form-field name="title" label="Title" :value="old('title', $listing?->title)" maxlength="250" :required="$required" />
 <x-form-field name="price" :label="$isAuction ? 'Starting bid (credits)' : 'Selling price (credits)'" type="number" :value="old('price', $listing?->price)" min="0.01" max="9999999999.99"
-    step="0.01" required />
+    step="0.01" :required="$required" />
 
 {{ $slot }}
 
