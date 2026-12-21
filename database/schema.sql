@@ -329,7 +329,9 @@ BEGIN
   ON CONFLICT (reference)
     DO NOTHING
   RETURNING id INTO event_id;
-  IF event_id IS NULL THEN
+  IF event_id IS NULL AND event_kind = 'ending' THEN
+    SELECT id INTO event_id FROM event WHERE reference = event_ref;
+  ELSIF event_id IS NULL THEN
     RETURN;
   END IF;
   INSERT INTO notification (recipient_id, event_id)

@@ -42,7 +42,7 @@ class Event extends Model
             NotificationKind::Deleted => "{$item} was deleted.",
             NotificationKind::Stopped => "{$item} was stopped.",
             NotificationKind::Purchase => $buyer === 'you' ? "You bought {$item} for {$price}." : "{$buyer} bought your {$item} for {$price}.",
-            NotificationKind::PriceAlert => "{$item} is on sale for ".Format::credit($listing?->price ?? 0).' credits, within your price alert.',
+            NotificationKind::PriceAlert => "{$item} matched your price alert.",
         };
     }
 
