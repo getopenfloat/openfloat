@@ -250,6 +250,12 @@ All commands should run without errors.
 
 ---
 
-## Next Steps
+## Local configuration
 
-Once everything is installed, follow the main [README.md](README.md) to **set up and run your LBAW project**.
+For local development, set these values in `.env` as needed.
+
+- Set `APP_URL` to the URL you open in the browser. The example uses `http://localhost:8000`. Steam checks the callback host against this value.
+- Registration, password resets and invitations require a working mail transport and access to its inbox. The example expects an SMTP server at `127.0.0.1:2525`. Docker Compose does not start one. Configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD` for your SMTP server. The app rejects the `log` and `array` mailers.
+- For optional Steam imports, set `STEAM_CLIENT_SECRET` to a Steam Web API key and make your CS2 inventory public. Catalogue items need no Steam account.
+
+To run the published image instead, follow [Running with Docker](README.md#running-with-docker). That command uses `http://localhost:8001` and the shared production database.

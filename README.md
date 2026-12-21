@@ -21,9 +21,10 @@
 <p align="center">Discover, buy, sell and auction CS2 skins on an open-source marketplace.</p>
 
 <p align="center">
-  <img src="assets/market-concept.svg" alt="Concept design for the OpenFloat marketplace" width="900">
-  <br>
-  <em>Early design concept of the marketplace.</em>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/market-dark.png">
+    <img src="assets/market.png" alt="OpenFloat Market showing item filters, fixed-price listings and an auction" width="900">
+  </picture>
 </p>
 
 ## Why OpenFloat?
@@ -45,14 +46,18 @@ Features:
 
 ## Running with Docker
 
-The image is published in the GitLab Container Registry and uses the production database:
+The GitLab Container Registry image needs network access to the shared production database. Changes made through the local app affect that database.
 
 ```bash
-docker run -d --name lbaw2621 -p 8001:80 gitlab.up.pt:5050/lbaw/lbaw2627/lbaw2621
+docker run -d --name lbaw2621 -p 8001:80 -e APP_URL=http://localhost:8001 gitlab.up.pt:5050/lbaw/lbaw2627/lbaw2621
 ```
 
 - App: http://localhost:8001
 - Admin area: http://localhost:8001/admin/login
+
+Use the demo accounts below to sign in without email access. The image sends registration links, password resets and invitations to the shared Mailtrap sandbox. The private PA report includes the inbox login and local SMTP settings in the Mailtrap access appendix.
+
+Steam import is optional. It requires a valid Steam Web API key (`STEAM_CLIENT_SECRET`) and a public CS2 inventory. Keep `APP_URL` equal to the address you open in the browser so Steam callbacks work. You can also add items from the catalogue.
 
 ## Demo accounts
 
