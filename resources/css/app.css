@@ -212,6 +212,17 @@
         .navbar-menu {
             @apply invisible grid basis-full grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none;
         }
+        @media (scripting: none) {
+            [data-navbar-toggle],
+            .navbar-menu [data-theme-toggle],
+            .navbar-menu [data-dropdown-trigger] {
+                display: none;
+            }
+
+            .navbar-menu {
+                @apply visible grid-rows-[1fr] opacity-100;
+            }
+        }
         .navbar-menu[data-open] {
             @apply visible grid-rows-[1fr] opacity-100;
         }
