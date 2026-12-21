@@ -241,24 +241,70 @@ paths:
         '429':
           description: Too many registration or resend requests.
 
+  /forgot-password:
+    get:
+      operationId: R112
+      summary: 'R112: Password recovery form'
+      description: 'Ask for the email address linked to the account. Access: PUB (signed-out visitors only).'
+      tags:
+        - 'M01: Authentication'
+      responses:
+        '200':
+          description: 'Ok. Show the password recovery form (UI06).'
+    post:
+      operationId: R113
+      summary: 'R113: Password recovery action'
+      description: 'Send a one-hour reset link (R106) if the account is active. Access: PUB (signed-out visitors only).'
+      tags:
+        - 'M01: Authentication'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 250
+              required:
+                - email
+      responses:
+        '302':
+          description: 'Redirect to the recovery form.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Show the same confirmation whether or not the account exists.'
+                  value: '/forgot-password'
+                302Error:
+                  description: 'Missing or invalid email. Redirect to the form with errors.'
+                  value: '/forgot-password'
+        '429':
+          description: Too many password recovery requests.
+
   /password/setup/{token}:
     parameters:
       - $ref: '#/components/parameters/token'
     get:
       operationId: R106
       summary: 'R106: Password setup form'
-      description: 'Provide the initial password form, opened from the setup link emailed when an administrator creates an account (R508) or resends an expired invitation (R523). Access: PUB.'
+      description: 'Show the setup password form using the token received by email after an account invitation (R508 or R523) or a password reset (R113). Access: PUB (signed-out visitors only).'
       tags:
         - 'M01: Authentication'
       responses:
         '200':
-          description: 'Ok. Show the password setup form.'
+          description: 'Ok. Show the password setup form (UI06).'
         '400':
           description: 'The link is invalid or has expired. Show a message with a link to sign in.'
     post:
       operationId: R107
       summary: 'R107: Password setup action'
-      description: 'Set the initial password of an invited account created by an administrator. Accepts a form or a JSON body. Access: PUB.'
+      description: 'Set or reset a password. Reject previously used passwords. Access: PUB (signed-out visitors only).'
       tags:
         - 'M01: Authentication'
       requestBody:
@@ -545,6 +591,84 @@ paths:
       responses:
         '200':
           description: 'Ok. Show the skin guide.'
+
+  /mcp:
+    post:
+      operationId: R212
+      summary: 'R212: MCP server'
+      description: 'Read-only Model Context Protocol server for public market data over JSON-RPC 2.0. GET and DELETE return 405. Access: PUB.'
+      tags:
+        - 'M02: Marketplace and Public Content'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jsonrpc:
+                  type: string
+                  enum: ['2.0']
+                id:
+                  description: Omit for notifications.
+                  oneOf:
+                    - type: integer
+                    - type: string
+                method:
+                  type: string
+                  example: tools/call
+                params:
+                  type: object
+                  description: Parameters for the requested method.
+                  properties:
+                    name:
+                      type: string
+                      description: |
+                        Required for tools/call. Available tools include search_listings, get_listing,
+                        get_market_filters, get_price_history, get_similar_listings and get_attachment_prices.
+                    arguments:
+                      type: object
+                      additionalProperties: true
+                  additionalProperties: true
+              required:
+                - jsonrpc
+                - method
+            example:
+              jsonrpc: '2.0'
+              id: 'search-1'
+              method: tools/call
+              params:
+                name: search_listings
+                arguments:
+                  query: AWP Asiimov
+                  per_page: 1
+      responses:
+        '200':
+          description: 'JSON-RPC result. Invalid tool arguments and unavailable listings set result.isError to true.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jsonrpc:
+                    type: string
+                  id:
+                    description: The request id, with its original type.
+                    oneOf:
+                      - type: integer
+                      - type: string
+                  result:
+                    type: object
+        '202':
+          description: 'Notification accepted, with no content.'
+        '400':
+          description: 'Invalid JSON-RPC request, parameters or MCP headers.'
+        '403':
+          description: 'Request from a web page on disallowed origin.'
+        '404':
+          description: 'Unknown JSON-RPC method.'
+        '500':
+          description: 'Internal JSON-RPC error.'
 
   # M03: Trading
 
